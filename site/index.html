@@ -114,6 +114,20 @@ button{font-family:inherit;color:inherit;cursor:pointer}
   .md{flex:none;min-height:50px}.md.sel{min-height:92px}
 }
 
+
+.search{position:relative;z-index:6}
+.avb{flex:0 0 auto;width:34px;height:34px;margin-left:-10px;border-radius:50%;border:1px solid #cfc9bd;background:var(--paper2);padding:0;display:grid;place-items:center;overflow:hidden;color:var(--mute);cursor:pointer}
+.avb img{width:100%;height:100%;display:block}
+.avb svg{width:16px;height:16px}
+.avpop{display:none;position:absolute;left:0;top:calc(100% + 8px);padding:10px;background:var(--paper);border-radius:22px;box-shadow:0 14px 40px rgba(0,0,0,.45);grid-template-columns:repeat(3,64px);gap:8px;z-index:20}
+.avpop.on{display:grid}
+.avpop button{width:64px;height:64px;border-radius:50%;border:3px solid transparent;padding:0;background:none;cursor:pointer;transition:.15s}
+.avpop button img{width:100%;height:100%;border-radius:50%;display:block}
+.avpop button:hover{transform:scale(1.06)}.avpop button.sel{border-color:var(--ink)}
+#hAv{width:34px;height:34px;border-radius:50%;flex:0 0 auto;display:none}
+#hAv.on{display:block}
+.ava img{width:100%;height:100%;border-radius:50%;display:block}
+.ava{overflow:hidden}
 /* ---------- GAME ---------- */
 #game{flex-direction:column;background:var(--bg)}
 #hdr{display:flex;align-items:center;gap:8px;padding:8px 10px;background:var(--bg);border-bottom:1px solid var(--line);flex:0 0 auto;min-height:56px}
@@ -255,7 +269,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
   </main>
 
   <section class="right">
-   <label class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.500-3.500"/></svg><input id="n1" maxlength="14" placeholder="Twoje imię" autocomplete="off"></label>
+   <div class="search" id="srch"><button type="button" class="avb" id="avBtn" aria-label="Wybierz awatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.500-3.500"/></svg></button><input id="n1" maxlength="14" placeholder="Twoje imię" autocomplete="off"><div class="avpop" id="avPop"></div></div>
    <div class="modes" id="modes"></div>
    <button class="tile" id="go">
      <div class="h">Gramy!</div><div class="sm" id="tMode"></div><div class="bst" id="best"></div>
@@ -271,6 +285,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 <section id="game" class="screen">
  <div id="hdr">
   <button class="hb" id="bMenu" title="Wróć do menu">⌂</button>
+  <img id="hAv" alt="">
   <div id="hTitle"></div>
   <span class="pill" id="hScore">Wynik 0</span>
   <span class="pill" id="hTime">0:00</span>
@@ -319,6 +334,22 @@ function lsGet(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.pa
 function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 const BEST=lsGet('wypatrz.best',{});
 $('#n1').value=lsGet('wypatrz.name','');
+/* ---------- awatary ---------- */
+const AV=[1,2,3,4,5,6].map(n=>`img/av${n}.webp`);let avSel=lsGet('wypatrz.av',-1);
+function paintAv(){
+  const has=avSel>=0&&avSel<AV.length,src=has?AV[avSel]:'';
+  const svgHtml=$('#avBtn').dataset.svg;
+  $('#avBtn').innerHTML=has?`<img src="${src}" alt="">`:svgHtml;
+  if(has)$('#ava').innerHTML=`<img src="${src}" alt="">`;else syncAva();
+  const h=$('#hAv');if(h){h.src=src;h.classList.toggle('on',has)}
+  document.querySelectorAll('#avPop button').forEach((b,i)=>b.classList.toggle('sel',i===avSel));
+}
+$('#avBtn').dataset.svg=$('#avBtn').innerHTML;
+AV.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Awatar '+(i+1));b.innerHTML=`<img src="${s}" alt="">`;b.onclick=e=>{e.stopPropagation();avSel=i;lsSet('wypatrz.av',i);paintAv();$('#avPop').classList.remove('on')};$('#avPop').appendChild(b)});
+$('#avBtn').onclick=e=>{e.stopPropagation();$('#avPop').classList.toggle('on')};
+document.addEventListener('click',e=>{if(!e.target.closest('#avPop'))$('#avPop').classList.remove('on')});
+paintAv();
+
 /* ---------- pozycje celów (domyślne + własne poprawki z edytora) ---------- */
 BOARDS.forEach(b=>b.items.forEach(it=>{it.dx=it.x;it.dy=it.y;it.dr=it.r}));
 const POS=lsGet('wypatrz.pos',{});
@@ -396,7 +427,7 @@ $('#nBest').onclick=()=>{
 };
 function syncSnd(){$('#bSnd').style.opacity=muted?.45:1;$('#bSnd').textContent=muted?'Cisza':'Dźwięk';$('#nSnd').style.opacity=muted?.4:1}
 $('#nSnd').onclick=()=>{muted=!muted;syncSnd()};
-function syncAva(){const v=$('#n1').value.trim();$('#ava').textContent=v?v[0].toUpperCase():'·'}
+function syncAva(){if(avSel>=0)return;const v=$('#n1').value.trim();$('#ava').textContent=v?v[0].toUpperCase():'·'}
 $('#n1').addEventListener('input',syncAva);
 
 /* ---------- board view: zoom & pan ---------- */
