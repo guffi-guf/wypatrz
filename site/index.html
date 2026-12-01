@@ -186,11 +186,23 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 @media (max-width:860px){
   #hTitle{visibility:hidden}
   #tray{padding:8px 8px max(8px,env(safe-area-inset-bottom))}
-  #panel{top:auto;bottom:0;padding:10px 10px max(12px,env(safe-area-inset-bottom))}
-  #game.edit #panel{top:60px;bottom:auto;padding:0 10px}
   #zoom{top:50%;bottom:auto;transform:translateY(-50%);right:10px}
   #result.mini{padding-bottom:max(14px,env(safe-area-inset-bottom))}
 }
+
+/* panel = obrazek/komunikat w czarnym pasku pod mapą (mapa się dopasowuje) */
+#panel{position:static;flex:0 0 auto;background:#000;border-top:1px solid var(--line);padding:8px 10px;z-index:4}
+#panel:empty{display:none}
+#panel .box,#panel .box.edp{background:transparent;box-shadow:none;border-radius:0;padding:0;flex-direction:row;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 12px;max-width:100%;text-align:left;color:#f2efe9}
+#panel .box>div:not(.row):not(.turn):not(.bar){display:flex;flex-direction:column;gap:3px;align-items:flex-start}
+#panel .big,#panel .box.edp .big{width:52px;height:52px;border-radius:10px;padding:3px}
+#panel .msg{font-size:15px;text-align:left;color:#f2efe9}
+#panel .sub{font-size:12px;color:#a8a399}
+#panel .row{gap:6px}
+#panel .slot{width:40px;height:40px;border-radius:9px;font-size:18px}
+#panel .slot i{font-size:12px;right:3px}
+#panel .bar{width:min(120px,30vw);background:rgba(255,255,255,.2)}
+#panel .turn{padding:2px 12px;font-size:12px}
 /* ---------- RESULT ---------- */
 #result{position:absolute;inset:0;z-index:20;display:none;place-items:center;background:rgba(8,8,10,.72);backdrop-filter:blur(5px);padding:14px}
 #result.on{display:grid}
@@ -265,9 +277,9 @@ button{font-family:inherit;color:inherit;cursor:pointer}
  </div>
  <div id="stageWrap">
   <div id="view"><div id="world"></div></div>
-  <div id="panel"></div>
   <div id="zoom"><button id="zIn" aria-label="Przybliż">+</button><button id="zOut" aria-label="Oddal">−</button><button id="zFit" aria-label="Cała plansza" style="font-size:20px">⤢</button></div>
  </div>
+ <div id="panel"></div>
  <div id="tray">
   <div id="trayTop"><span id="trayInfo">Do znalezienia:</span><button class="hb" id="bHint" disabled>Podpowiedź</button></div>
   <div id="edBar">
@@ -406,7 +418,8 @@ function vZoomAt(cx,cy,ns){
 }
 function vZoomBtn(f){vZoomAt(view.clientWidth/2,view.clientHeight/2,V.s*f)}
 $('#zIn').onclick=()=>vZoomBtn(1.5);$('#zOut').onclick=()=>vZoomBtn(1/1.5);$('#zFit').onclick=vFit;
-window.addEventListener('resize',()=>{if($('#game').classList.contains('on')){vMin();if(V.s<V.min)V.s=V.min;vApply()}});
+const refit=()=>{if(!$('#game').classList.contains('on')||!view.clientWidth)return;const was=V.s<=V.min*1.02;vMin();if(was)vFit();else{if(V.s<V.min)V.s=V.min;vApply()}};
+window.addEventListener('resize',refit);if(window.ResizeObserver)new ResizeObserver(refit).observe(view);
 view.addEventListener('wheel',e=>{e.preventDefault();const r=view.getBoundingClientRect();vZoomAt(e.clientX-r.left,e.clientY-r.top,V.s*Math.exp(-e.deltaY*.0016))},{passive:false});
 
 const ptrs=new Map();let gest={};
