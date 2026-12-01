@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <title>Wypatrz! – gra w szukanie</title>
+<link rel="icon" type="image/png" href="img/icon.png">
+<link rel="apple-touch-icon" href="img/icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -65,7 +67,8 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 #n2:focus{outline:0;border-color:var(--ink)}
 .edbtn{margin-top:8px;padding:7px 18px;border-radius:999px;border:1px solid #b9b3a6;background:transparent;font-weight:500;font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink);transition:.2s}
 .edbtn:hover{background:var(--ink);color:var(--paper);border-color:var(--ink)}
-.right{display:grid;grid-template-rows:auto minmax(0,1fr) 196px;gap:10px;min-height:0}
+.right{display:grid;grid-template-rows:auto auto minmax(0,1fr) 196px;gap:10px;min-height:0}
+.wlogo{display:block;height:64px;width:auto;max-width:100%;object-fit:contain;justify-self:center;margin:-4px 0 -2px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35));user-select:none;-webkit-user-drag:none}
 .search{display:flex;align-items:center;gap:10px;background:var(--paper);border-radius:999px;height:46px;padding:0 18px}
 .search svg{width:18px;height:18px;flex:0 0 auto;color:var(--mute)}
 .search input{flex:1;min-width:0;border:0;outline:0;background:none;font:inherit;font-size:15px;color:var(--ink)}
@@ -93,6 +96,18 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .fan img:nth-child(3){right:0;transform:rotate(7deg)}
 .tile:hover .fan img:nth-child(1){transform:rotate(-14deg) translateY(-4px)}
 .tile:hover .fan img:nth-child(3){transform:rotate(12deg) translateY(-4px)}
+.mbox input{display:block;width:100%;margin:8px 0;padding:11px 14px;border:1px solid #bdb7aa;border-radius:12px;background:#fff;font:inherit;font-size:15px;color:var(--ink)}
+.mbox .arow{display:flex;gap:8px;flex-wrap:wrap}.mbox .arow button.g{background:transparent;color:var(--ink);border:1px solid var(--ink)}.mbox button[disabled]{opacity:.5;pointer-events:none}
+.aerr{color:#b3261e;font-size:13.5px;min-height:18px;margin-top:8px}
+.astat{margin:14px 0 4px;font-size:14px;color:var(--mute)}
+.alist{display:grid;gap:8px;margin-top:6px}
+.ach{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:14px;background:#fff;border:1px solid #d6d0c4;opacity:.72}
+.ach.got{opacity:1;background:#fff6d6;border-color:#e0c25a}
+.ach i{font-style:normal;font-size:22px;line-height:1.2}.ach div{flex:1;min-width:0}.ach b{display:block;font-size:14.5px}.ach small{display:block;margin-top:2px}
+.ach .pb{display:block;height:6px;border-radius:99px;background:#e4dfd3;margin-top:8px;overflow:hidden}.ach .pb u{display:block;height:100%;background:var(--ink);border-radius:99px}.ach em{font-style:normal;font-size:11.5px;color:var(--mute)}
+#toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-160%);z-index:80;background:#101013;color:#f3efe6;border:1px solid rgba(255,255,255,.18);border-radius:16px;padding:10px 20px;display:flex;flex-direction:column;align-items:center;box-shadow:0 12px 40px rgba(0,0,0,.5);transition:transform .35s cubic-bezier(.3,1,.4,1);pointer-events:none;max-width:calc(100vw - 24px);text-align:center}
+#toast.on{transform:translate(-50%,0)}#toast b{font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}#toast span{font-family:var(--serif);font-size:20px}
+.ava{cursor:pointer}
 #modal{position:fixed;inset:0;z-index:60;display:none;place-items:center;background:rgba(8,8,10,.7);backdrop-filter:blur(4px);padding:16px}
 #modal.on{display:grid}
 .mbox{background:var(--paper);color:var(--ink);border-radius:22px;padding:24px 26px;max-width:480px;width:100%;max-height:90vh;overflow:auto}
@@ -108,6 +123,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
   .stage,.right{display:contents}
   .side{order:0;flex-direction:row;align-items:center}
   .logo{width:48px;height:48px}.logo svg{width:24px;height:24px}
+  .wlogo{order:-1;height:72px;margin:2px 0}
   .rail{flex-direction:row;padding:0 10px;height:48px;gap:4px;border-radius:999px;justify-content:space-between}
   .rail .sp{display:none}.rail button{width:36px;height:36px}.ava{width:36px;height:36px;font-size:17px}
   .search{order:1}.maps{order:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;overflow:visible;gap:10px;height:auto;flex:none}
@@ -298,6 +314,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
   </main>
 
   <section class="right">
+   <img class="wlogo" src="img/logo.webp" alt="Wypatrz!" width="720" height="245">
    <div class="search" id="srch"><button type="button" class="avb" id="avBtn" aria-label="Wybierz awatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.500-3.500"/></svg></button><input id="n1" maxlength="14" placeholder="Twoje imię" autocomplete="off"><div class="avpop" id="avPop"></div></div>
    <div class="modes" id="modes"></div>
    <button class="tile" id="go">
@@ -308,6 +325,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
  </div>
 </section>
 
+<div id="toast" role="status"></div>
 <div id="lobby"><div class="lcard">
  <div class="lt">Pokój online</div><div class="lcode" id="lCode">----</div><div class="lsub" id="lSub">Podaj znajomym kod albo link</div>
  <div class="lpl" id="lPl"></div><div class="lmaps" id="lMaps"></div><div class="lmsg" id="lMsg"></div>
@@ -373,7 +391,7 @@ function paintAv(){
   document.querySelectorAll('#avPop button').forEach((b,i)=>b.classList.toggle('sel',i===avSel));
 }
 $('#avBtn').dataset.svg=$('#avBtn').innerHTML;
-AV.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Awatar '+(i+1));b.innerHTML=`<img src="${s}" alt="">`;b.onclick=e=>{e.stopPropagation();avSel=i;lsSet('wypatrz.av',i);paintAv();$('#avPop').classList.remove('on')};$('#avPop').appendChild(b)});
+AV.forEach((s,i)=>{const b=document.createElement('button');b.type='button';b.setAttribute('aria-label','Awatar '+(i+1));b.innerHTML=`<img src="${s}" alt="">`;b.onclick=e=>{e.stopPropagation();avSel=i;lsSet('wypatrz.av',i);paintAv();scheduleSync();$('#avPop').classList.remove('on')};$('#avPop').appendChild(b)});
 $('#avBtn').onclick=e=>{e.stopPropagation();$('#avPop').classList.toggle('on')};
 document.addEventListener('click',e=>{if(!e.target.closest('#avPop'))$('#avPop').classList.remove('on')});
 paintAv();
@@ -754,7 +772,7 @@ function onlineMsg(m){
       setTime(`${m.i+1}/${m.n}`);onlinePanel(m.i,m.n,G.cur,m.secs);snd([440,660],.08);break}
     case 'won':{
       if(!G||G.mode!=='online')break;G.live=false;setScores(m.scores);
-      const it=onItem(m.item),p=ON.room.players.find(x=>x.id===m.by);
+      const it=onItem(m.item),p=ON.room.players.find(x=>x.id===m.by);if(m.by===ON.you){STATS.onlineRounds++;commit()}
       world.querySelectorAll('.mk').forEach(e=>e.remove());mkItem('ok',it);onlinePanel(m.i,0,it,0);
       if(m.by===ON.you){sDing();bigMsg('Punkt dla Ciebie!',1500)}else{sBonk();bigMsg(`${p?p.name:'Ktoś'} był szybszy`,1500)}break}
     case 'timeout':{
@@ -763,6 +781,7 @@ function onlineMsg(m){
     case 'end':{
       if(!G||G.mode!=='online')break;G.over=true;G.live=false;G.tap=null;
       const rk=m.rank||[],top=rk.length?rk[0].score:0,winners=rk.filter(x=>x.score===top),mine=winners.some(x=>x.id===ON.you);
+      if(!m.aborted){STATS.onlineGames++;STATS.modes.online=1;if(mine&&winners.length===1&&rk.length>=2)STATS.onlineWins++;commit()}
       $('#rTtl').textContent=m.aborted?'Gra przerwana':winners.length>1?'Remis!':`Wygrywa ${winners[0].name}!`;
       $('#rSc').innerHTML=rk.map((p,i)=>`${i+1}. ${esc(p.name)} – ${p.score} pkt`).join('<br>');
       $('#rLn').textContent=m.aborted?'Zostało za mało graczy.':'';$('#rBest').textContent='';
@@ -809,6 +828,7 @@ function finish(){
     else bt=g.mode==='free'?`Rekord: ${fmt(old)}`:`Rekord: ${g.mode==='timed'?Math.floor(old/1000):old}`;
   }
   $('#rBest').textContent=bt;
+  track(g,el);
   $('#panel').innerHTML='';setTime('Koniec');
   setTimeout(()=>{ $('#result').classList.remove('mini');$('#result').classList.add('on');if(stars>=2){sWin();confetti(stars===3?36:18)} else sBonk() },g.mode==='timed'&&g.found.size<total?900:350);
 }
@@ -821,6 +841,85 @@ $('#bMenu').onclick=toMenu;
 function toMenu(){if(ON.ws)closeOnline();$('#rAgain').textContent='Jeszcze raz';stopGame();$('#game').classList.remove('on');$('#menu').classList.add('on');$('#result').classList.remove('on','mini');$('#rShow').textContent='Plansza';showBest()}
 $('#bHint').addEventListener('click',()=>{});
 $('#go').onclick=startGame;
+
+/* ---------- konto i osiągnięcia ---------- */
+const STAT0=()=>({found:0,games:0,flawless:0,timedOk:0,timedFast:0,flashPerfect:0,fivePerfect:0,onlineRounds:0,onlineWins:0,onlineGames:0,maps:{},modes:{}});
+let STATS=Object.assign(STAT0(),lsGet('wypatrz.stats',{}));STATS.maps=STATS.maps||{};STATS.modes=STATS.modes||{};
+let ACH=lsGet('wypatrz.ach',{}),ACC=lsGet('wypatrz.acc',null);
+const nm=s=>Object.keys(s.maps).length;
+const ACHS=[
+ {id:'first',n:'Pierwszy trop',d:'Znajdź pierwszą rzecz.',p:s=>[s.found,1]},
+ {id:'f50',n:'Bystre oko',d:'Znajdź łącznie 50 rzeczy.',p:s=>[s.found,50]},
+ {id:'f250',n:'Łowca',d:'Znajdź łącznie 250 rzeczy.',p:s=>[s.found,250]},
+ {id:'f1000',n:'Mistrz wypatrywania',d:'Znajdź łącznie 1000 rzeczy.',p:s=>[s.found,1000]},
+ {id:'m1',n:'Pierwsza mapa',d:'Znajdź wszystko na jednej planszy (Wolna zabawa).',p:s=>[nm(s),1]},
+ {id:'m5',n:'Odkrywca',d:'Ukończ 5 różnych map.',p:s=>[nm(s),5]},
+ {id:'m10',n:'Podróżnik',d:'Ukończ 10 różnych map.',p:s=>[nm(s),10]},
+ {id:'m20',n:'Kolekcjoner',d:'Ukończ wszystkie mapy.',p:s=>[nm(s),BOARDS.length]},
+ {id:'flaw',n:'Bez pudła',d:'Ukończ Wolną zabawę bez żadnej pomyłki.',p:s=>[s.flawless,1]},
+ {id:'t1',n:'Zdążyłem!',d:'Znajdź wszystko w trybie Na czas.',p:s=>[s.timedOk,1]},
+ {id:'t2',n:'Z zapasem',d:'Skończ Na czas, mając jeszcze co najmniej minutę.',p:s=>[s.timedFast,1]},
+ {id:'fl',n:'Refleks',d:'Trafij wszystkie karty w Błysku.',p:s=>[s.flashPerfect,1]},
+ {id:'fv',n:'Pamięć słonia',d:'Trafij wszystkie miejsca w Zestawie.',p:s=>[s.fivePerfect,1]},
+ {id:'g10',n:'Stały bywalec',d:'Zagraj 10 partii.',p:s=>[s.games,10]},
+ {id:'g50',n:'Weteran',d:'Zagraj 50 partii.',p:s=>[s.games,50]},
+ {id:'modes',n:'Wszechstronny',d:'Zagraj we wszystkie 5 trybów.',p:s=>[Object.keys(s.modes).length,5]},
+ {id:'o1',n:'Pierwsza runda online',d:'Wygraj rundę w grze online.',p:s=>[s.onlineRounds,1]},
+ {id:'o10',n:'Szybki palec',d:'Wygraj 10 rund online.',p:s=>[s.onlineRounds,10]},
+ {id:'ow',n:'Mistrz pokoju',d:'Wygraj całą grę online.',p:s=>[s.onlineWins,1]}
+];
+let toastQ=[],toastOn=false;
+function toast(a){toastQ.push(a);if(!toastOn)nextToast()}
+function nextToast(){const a=toastQ.shift();if(!a){toastOn=false;return}toastOn=true;const t=$('#toast');t.innerHTML=`<b>🏆 Osiągnięcie!</b><span>${esc(a.n)}</span>`;t.classList.add('on');setTimeout(()=>{t.classList.remove('on');setTimeout(nextToast,400)},3200)}
+function checkAch(){ACHS.forEach(a=>{if(!ACH[a.id]){const [c,m]=a.p(STATS);if(c>=m){ACH[a.id]=Date.now();toast(a)}}});lsSet('wypatrz.ach',ACH)}
+function commit(){lsSet('wypatrz.stats',STATS);checkAch();scheduleSync()}
+function track(g,el){
+  const S=STATS;S.games++;S.modes[g.mode]=1;
+  if(g.mode==='free'){S.found+=g.list.length;S.maps[g.board.id]=1;if(g.miss===0)S.flawless++}
+  else if(g.mode==='timed'){S.found+=g.found.size;if(g.found.size===g.list.length){S.timedOk++;if(g.opt.t-el-g.penalty>=60)S.timedFast++}}
+  else if(g.mode==='flash'){S.found+=g.score;if(g.score===g.cards.length)S.flashPerfect++}
+  else if(g.mode==='five'){S.found+=g.score;if(g.score===g.N)S.fivePerfect++}
+  commit();
+}
+async function apiCall(p,body,tok){
+  const r=await fetch('/api/'+p,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})},body:body===undefined?undefined:JSON.stringify(body)});
+  let j={};try{j=await r.json()}catch(e){}
+  if(!r.ok){const e=new Error(j.err||'Błąd połączenia z serwerem.');e.status=r.status;throw e}
+  return j}
+function adopt(d){
+  d=d||{};const s=d.stats||{};
+  Object.keys(STAT0()).forEach(k=>{if(k==='maps'||k==='modes')Object.assign(STATS[k],s[k]||{});else STATS[k]=Math.max(STATS[k]||0,s[k]||0)});
+  Object.keys(d.ach||{}).forEach(k=>{ACH[k]=ACH[k]?Math.min(ACH[k],d.ach[k]):d.ach[k]});
+  Object.entries(d.best||{}).forEach(([k,v])=>{const o=BEST[k],free=k.split('|')[1]==='free';if(o==null||(free?v<o:v>o))BEST[k]=v});
+  if(Number.isInteger(d.av)&&d.av>=0&&d.av<AV.length&&d.av!==avSel){avSel=d.av;lsSet('wypatrz.av',avSel);paintAv()}
+  lsSet('wypatrz.stats',STATS);lsSet('wypatrz.ach',ACH);lsSet('wypatrz.best',BEST);showBest()}
+let syncT=0;
+function scheduleSync(){if(!ACC)return;clearTimeout(syncT);syncT=setTimeout(doSync,800)}
+function dropSession(){ACC=null;lsSet('wypatrz.acc',null);lockName()}
+async function doSync(){if(!ACC)return;try{const j=await apiCall('sync',{stats:STATS,ach:ACH,best:BEST,av:avSel},ACC.token);adopt(j.data)}catch(e){if(e.status===401)dropSession()}}
+function lockName(){const n=$('#n1');if(ACC){n.value=ACC.name;n.readOnly=true;n.title='Zalogowano jako '+ACC.name;lsSet('wypatrz.name',ACC.name)}else{n.readOnly=false;n.title=''}syncAva();$('#ava').title=ACC?'Konto: '+ACC.name:'Konto i osiągnięcia'}
+async function authDo(kind){
+  const name=$('#aN').value.trim(),pass=$('#aP').value,er=$('#aErr');er.textContent='';
+  if(!name||!pass){er.textContent='Wpisz nick i hasło.';return}
+  const bt=[...document.querySelectorAll('#aF button')];bt.forEach(b=>b.disabled=true);
+  try{const j=await apiCall(kind,{name,pass,data:{stats:STATS,ach:ACH,best:BEST}});
+    ACC={name:j.name,token:j.token};lsSet('wypatrz.acc',ACC);adopt(j.data);checkAch();lockName();scheduleSync();openAcc()}
+  catch(e){er.textContent=e.message||'Nie udało się połączyć.';bt.forEach(b=>b.disabled=false)}}
+async function logout(){
+  const t=ACC&&ACC.token;ACC=null;lsSet('wypatrz.acc',null);STATS=STAT0();ACH={};lsSet('wypatrz.stats',STATS);lsSet('wypatrz.ach',ACH);
+  try{if(t)await apiCall('logout',{},t)}catch(e){}
+  $('#n1').value='';lsSet('wypatrz.name','');lockName();openAcc()}
+function openAcc(){
+  const done=ACHS.filter(a=>ACH[a.id]).length;
+  const top=ACC?`<p>Zalogowano jako <b>${esc(ACC.name)}</b>. Osiągnięcia i rekordy zapisują się na koncie.</p><button type="button" id="aOut">Wyloguj</button>`
+   :`<p>Zaloguj się lub załóż konto – osiągnięcia i rekordy będą zapisane i dostępne na każdym urządzeniu.</p><form id="aF"><input id="aN" placeholder="Nick" maxlength="14" autocomplete="username" autocapitalize="off"><input id="aP" type="password" placeholder="Hasło (min. 4 znaki)" autocomplete="current-password"><div class="arow"><button type="submit">Zaloguj</button><button type="button" id="aReg" class="g">Załóż konto</button></div><div class="aerr" id="aErr"></div></form>`;
+  const list=ACHS.map(a=>{const [c,m]=a.p(STATS),got=!!ACH[a.id],pc=Math.min(100,Math.round(c/m*100));
+    return `<div class="ach${got?' got':''}"><i>${got?'🏆':'🔒'}</i><div><b>${esc(a.n)}</b><small>${esc(a.d)}</small>${got?'':`<span class="pb"><u style="width:${pc}%"></u></span><em>${Math.min(c,m)} / ${m}</em>`}</div></div>`}).join('');
+  modal('Konto i osiągnięcia',top+`<div class="astat">Zdobyte: <b>${done}</b> z ${ACHS.length}</div><div class="alist">${list}</div>`);
+  const f=$('#aF');if(f){f.onsubmit=e=>{e.preventDefault();authDo('login')};$('#aReg').onclick=()=>authDo('register')}
+  const o=$('#aOut');if(o)o.onclick=logout}
+$('#ava').onclick=openAcc;
+if(ACC){lockName();apiCall('me',undefined,ACC.token).then(j=>{adopt(j.data);checkAch();scheduleSync()}).catch(e=>{if(e.status===401)dropSession()})}else lockName();
 
 try{const q=new URLSearchParams(location.search).get('room');if(q&&/^[A-Za-z]{4}$/.test(q)){ST.mode='online';RC.value=q.toUpperCase()}}catch(e){}
 buildMenu();showBest();syncAva();

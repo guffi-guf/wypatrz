@@ -2,6 +2,9 @@ wypatrz.practice-guffi.tech {
 	root * /srv/site
 	encode gzip
 	header Cache-Control "no-cache"
+	handle /api/* {
+		reverse_proxy api:3000
+	}
 	handle /ws* {
 		reverse_proxy api:3000
 	}

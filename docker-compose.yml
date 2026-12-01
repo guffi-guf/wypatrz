@@ -8,8 +8,8 @@ services:
     image: node:22-alpine
     restart: unless-stopped
     depends_on: {fetch: {condition: service_completed_successfully}}
-    environment: {PORT: "3000"}
-    volumes: [repo:/srv:ro]
+    environment: {PORT: "3000", DATA_DIR: /data}
+    volumes: [repo:/srv:ro, userdata:/data]
     command: ["node","/srv/server/server.js"]
   web:
     image: caddy:2
@@ -18,4 +18,4 @@ services:
     ports: ["80:80","443:443","443:443/udp"]
     volumes: [repo:/srv:ro, caddy_data:/data, caddy_config:/config]
     entrypoint: ["caddy","run","--config","/srv/server/Caddyfile","--adapter","caddyfile"]
-volumes: {repo: , caddy_data: , caddy_config: }
+volumes: {repo: , caddy_data: , caddy_config: , userdata: }

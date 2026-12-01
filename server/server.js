@@ -106,10 +106,80 @@ function onMsg(c,m){
   }
 }
 
+
+/* ---------- konta (plik JSON w wolumenie /data) ---------- */
+const DATA=process.env.DATA_DIR||path.join(__dirname,'..','data');
+try{fs.mkdirSync(DATA,{recursive:true})}catch(e){}
+const UF=path.join(DATA,'users.json');
+let DB={users:{},tokens:{}};
+try{DB=JSON.parse(fs.readFileSync(UF,'utf8'));DB.users=DB.users||{};DB.tokens=DB.tokens||{}}catch(e){}
+let saving=false,dirty=false;
+function save(){dirty=true;if(saving)return;saving=true;dirty=false;const tmp=UF+'.tmp';
+  fs.writeFile(tmp,JSON.stringify(DB),e=>{if(e){saving=false;return}fs.rename(tmp,UF,()=>{saving=false;if(dirty)save()})})}
+const sha=s=>crypto.createHash('sha256').update(s).digest('hex');
+const scrypt=(pw,salt)=>new Promise((ok,no)=>crypto.scrypt(pw,salt,32,{N:16384},(e,k)=>e?no(e):ok(k.toString('hex'))));
+const NAME_RE=/^[\p{L}\p{N}][\p{L}\p{N} _-]{1,13}$/u;
+const hits=new Map();
+function limited(ip,max){const now=Date.now(),h=hits.get(ip)||{n:0,t:now};if(now-h.t>600000){h.n=0;h.t=now}h.n++;hits.set(ip,h);return h.n>max}
+setInterval(()=>{const now=Date.now();hits.forEach((h,k)=>{if(now-h.t>600000)hits.delete(k)})},600000);
+const STAT_KEYS=['found','games','flawless','timedOk','timedFast','flashPerfect','fivePerfect','onlineRounds','onlineWins','onlineGames'];
+const emptyData=()=>({stats:{maps:{},modes:{}},ach:{},best:{},av:-1});
+const num=v=>Number.isFinite(+v)?Math.max(0,Math.min(1e6,Math.floor(+v))):0;
+function mergeData(d,inc){
+  d.stats=d.stats||{};d.stats.maps=d.stats.maps||{};d.stats.modes=d.stats.modes||{};d.ach=d.ach||{};d.best=d.best||{};
+  const st=(inc&&inc.stats)||{};
+  STAT_KEYS.forEach(k=>{d.stats[k]=Math.max(num(d.stats[k]),num(st[k]))});
+  ['maps','modes'].forEach(g=>{const src=st[g];if(src&&typeof src==='object')Object.keys(src).slice(0,80).forEach(k=>{if(/^[a-z0-9]{1,24}$/.test(k)&&src[k])d.stats[g][k]=1})});
+  if(inc&&inc.ach&&typeof inc.ach==='object')Object.keys(inc.ach).slice(0,80).forEach(k=>{if(/^[a-z0-9]{1,24}$/.test(k)){const t=num(inc.ach[k])||Date.now();d.ach[k]=d.ach[k]?Math.min(d.ach[k],t):t}});
+  if(inc&&inc.best&&typeof inc.best==='object')Object.keys(inc.best).slice(0,2000).forEach(k=>{
+    if(!/^[a-z0-9]{1,24}\|[a-z]{3,8}\|.{0,80}$/.test(k))return;const v=+inc.best[k];if(!Number.isFinite(v)||v<0||v>1e9)return;
+    const o=d.best[k],free=k.split('|')[1]==='free';
+    if(o==null||(free?v<o:v>o))d.best[k]=v});
+  if(inc&&Number.isInteger(inc.av)&&inc.av>=0&&inc.av<12)d.av=inc.av;
+  return d;
+}
+const pubUser=u=>({name:u.name,data:u.data});
+function authUser(req){const m=/^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization||'');if(!m)return null;const t=DB.tokens[sha(m[1])];return t&&DB.users[t.u]?{u:DB.users[t.u],th:sha(m[1])}:null}
+function newToken(key){const t=crypto.randomBytes(32).toString('hex');DB.tokens[sha(t)]={u:key,ts:Date.now()};return t}
+function readJson(req,res,cb){let n=0;const ch=[];req.on('data',d=>{n+=d.length;if(n>60000){req.destroy();return}ch.push(d)});
+  req.on('end',()=>{let o=null;try{o=JSON.parse(Buffer.concat(ch).toString('utf8'))}catch(e){}if(!o||typeof o!=='object'){res.statusCode=400;res.end('{"err":"Błędne dane."}');return}cb(o)})}
+function api(req,res){
+  res.setHeader('Content-Type','application/json; charset=utf-8');res.setHeader('Cache-Control','no-store');
+  const ip=String(req.headers['x-forwarded-for']||req.socket.remoteAddress||'').split(',')[0].trim();
+  const out=(code,o)=>{res.statusCode=code;res.end(JSON.stringify(o))};
+  const url=req.url.split('?')[0];
+  if(req.method==='GET'&&url==='/api/me'){const a=authUser(req);if(!a)return out(401,{err:'Sesja wygasła.'});return out(200,pubUser(a.u))}
+  if(req.method!=='POST')return out(404,{err:'Nie ma takiej akcji.'});
+  if(url==='/api/logout'){const a=authUser(req);if(a){delete DB.tokens[a.th];save()}return out(200,{ok:1})}
+  if(url==='/api/sync'){const a=authUser(req);if(!a)return out(401,{err:'Sesja wygasła.'});
+    return readJson(req,res,b=>{mergeData(a.u.data,b);save();out(200,pubUser(a.u))})}
+  if(url==='/api/register'||url==='/api/login'){
+    if(limited(ip,20))return out(429,{err:'Za dużo prób. Spróbuj za kilka minut.'});
+    return readJson(req,res,async b=>{
+      const name=String(b.name==null?'':b.name).trim().replace(/\s+/g,' '),pass=String(b.pass==null?'':b.pass),key=name.toLowerCase();
+      if(!NAME_RE.test(name))return out(400,{err:'Nick: 2–14 znaków (litery, cyfry, spacja, _ lub -).'});
+      if(pass.length<4||pass.length>64)return out(400,{err:'Hasło ma mieć od 4 do 64 znaków.'});
+      try{
+        if(url==='/api/register'){
+          if(DB.users[key])return out(409,{err:'Taki nick jest już zajęty.'});
+          if(Object.keys(DB.users).length>50000)return out(503,{err:'Rejestracja jest chwilowo wyłączona.'});
+          const salt=crypto.randomBytes(16).toString('hex'),hash=await scrypt(pass,salt);
+          if(DB.users[key])return out(409,{err:'Taki nick jest już zajęty.'});
+          const u=DB.users[key]={name,salt,hash,created:Date.now(),data:mergeData(emptyData(),b.data)};
+          const token=newToken(key);save();return out(200,{token,...pubUser(u)})}
+        const u=DB.users[key];
+        const hash=u?await scrypt(pass,u.salt):await scrypt(pass,'0000000000000000');
+        if(!u||!crypto.timingSafeEqual(Buffer.from(hash,'hex'),Buffer.from(u.hash,'hex')))return out(401,{err:'Zły nick lub hasło.'});
+        mergeData(u.data,b.data);const token=newToken(key);save();return out(200,{token,...pubUser(u)});
+      }catch(e){console.error(e);return out(500,{err:'Błąd serwera.'})}
+    })}
+  out(404,{err:'Nie ma takiej akcji.'});
+}
 /* ---------- HTTP (pliki statyczne tylko do testów lokalnych) ---------- */
 const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
 const server=http.createServer((req,res)=>{
   if(req.url==='/health'){res.end('ok');return}
+  if(req.url.startsWith('/api/')){api(req,res);return}
   let p=decodeURIComponent(req.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';
   const f=path.normalize(path.join(SITE,p));
   if(!f.startsWith(SITE)){res.statusCode=403;res.end();return}
