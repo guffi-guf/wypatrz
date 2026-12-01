@@ -383,10 +383,61 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 #pw input::placeholder{color:rgba(255,255,255,.55)}
 #pw button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:13px 24px;cursor:pointer}
 #pw .pgo{width:100%;background:linear-gradient(120deg,#f59e0b,#e11d48);color:#fff;font-size:16px}
+#pw .psolo{background:#fff!important;color:#2a1f4a!important}
 #pw .por{text-align:center;font-size:12.5px;opacity:.7;margin:16px 0 10px;letter-spacing:.06em}
 #pw .pj{display:flex;gap:8px}#pw .pj input{margin:0;text-transform:uppercase;letter-spacing:.3em;text-align:center;font-family:'Ultra',Georgia,serif}
 #pw .pj button{background:#fff;color:#2a1f4a}#pw .pj button[disabled]{opacity:.4;cursor:default}
 #pw .pcl{position:absolute;top:14px;right:14px;width:34px;height:34px;padding:0!important;border-radius:50%!important;background:rgba(255,255,255,.15);color:#fff;font-size:22px;line-height:1;display:grid;place-items:center}
+/* ===== QUIZ ===== */
+#quiz{flex-direction:column;background:radial-gradient(ellipse at 50% 0,#0f3d5e,#0a1a33 72%);color:#fff;font-family:'Poppins',Inter,sans-serif}
+#quiz .qh{display:flex;align-items:center;gap:10px;padding:10px 14px}
+#quiz .qh button{width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:18px;cursor:pointer}
+#quiz .qh button.off{opacity:.45}
+#qTitle{flex:1;font-family:'Ultra',Georgia,serif;font-size:19px}
+#qSc{font-weight:700;font-size:14px;background:rgba(255,255,255,.12);padding:8px 14px;border-radius:999px}
+#quiz .qbar{height:6px;margin:0 14px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}#qBar{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#a3e635);transition:width .4s}
+#quiz .qbody{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;max-width:680px;width:100%;margin:0 auto}
+#qNo{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;opacity:.7;font-weight:600}
+#qImg{width:100%;max-width:420px;max-height:34vh;object-fit:cover;border-radius:18px;border:2px solid rgba(255,255,255,.2);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#qQ{font-family:'Ultra',Georgia,serif;font-size:clamp(19px,4.6vw,28px);line-height:1.25;text-align:center}
+#qAns{display:grid;gap:10px;width:100%}
+.qa{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:18px;border:2px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:600;font-size:clamp(15px,3.8vw,19px);text-align:left;cursor:pointer;transition:transform .15s,background .2s,border-color .2s}
+.qa:active{transform:scale(.98)}
+.qa i{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);font-style:normal;font-family:'Ultra',Georgia,serif;font-size:15px}
+.qa.say{border-color:#22d3ee;background:rgba(34,211,238,.18)}
+.qa.ok{border-color:#a3e635;background:rgba(163,230,53,.28)}.qa.ok i{background:#a3e635;color:#10240a}
+.qa.bad{border-color:#fb7185;background:rgba(251,113,133,.26)}.qa.bad i{background:#fb7185;color:#2a0a10}
+.qa.dim{opacity:.45}
+#qFb{min-height:30px;font-weight:700;font-size:18px;text-align:center}
+#qFb.ok{color:#bef264}#qFb.bad{color:#fda4af}
+#qAct{display:flex;gap:10px}
+#qAct button,.qgo{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px 24px;cursor:pointer;background:#fff;color:#0a1a33;font-size:15px}
+#qAct .qnx{background:linear-gradient(120deg,#22d3ee,#84cc16);color:#06251a}
+#qStart,#qEnd{position:absolute;inset:0;z-index:3;display:none;place-items:center;background:rgba(6,14,30,.88);backdrop-filter:blur(6px);padding:16px}
+#qStart.on,#qEnd.on{display:grid}
+.qcard{position:relative;background:linear-gradient(160deg,#0f3d5e,#1e3a8a 60%,#4c1d95);border-radius:26px;padding:26px;width:100%;max-width:400px;box-shadow:0 30px 80px rgba(0,0,0,.5);text-align:center}
+.qcard h2{font-family:'Ultra',Georgia,serif;font-weight:400;font-size:26px;margin:0 0 8px}
+.qcard p{font-size:14px;line-height:1.45;opacity:.85;margin:0 0 16px}
+.qcard .qlen{display:flex;gap:8px;justify-content:center;margin-bottom:16px}
+.qcard .qlen button{font:inherit;font-weight:700;border:2px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:999px;padding:8px 18px;cursor:pointer}
+.qcard .qlen button.on{background:#fff;color:#0a1a33;border-color:#fff}
+.qgo{width:100%;background:linear-gradient(120deg,#22d3ee,#84cc16);color:#06251a;font-size:17px;margin-top:4px}
+.qcard .qsc{font-family:'Ultra',Georgia,serif;font-size:54px;margin:6px 0}
+.qcard .qsub{margin:0 0 18px;font-size:15px}
+.qcard .qbt{display:grid;gap:8px}.qcard .qbt button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:12px;cursor:pointer;background:rgba(255,255,255,.16);color:#fff}
+.qcard .qbt button:first-child{background:#fff;color:#0a1a33}
+.qtab{display:flex;gap:6px;background:rgba(255,255,255,.12);border-radius:999px;padding:4px;margin-bottom:14px}
+.qtab button{flex:1;font:inherit;font-weight:700;border:0;border-radius:999px;padding:9px;background:transparent;color:#fff;cursor:pointer}.qtab button.on{background:#fff;color:#0a1a33}
+#qOn input,#qOn button{font:inherit}
+#qOn input{display:block;width:100%;padding:12px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font-size:16px;margin-bottom:12px;box-sizing:border-box}
+#qOn input::placeholder{color:rgba(255,255,255,.55)}
+.qor{font-size:12.5px;opacity:.7;margin:16px 0 10px;letter-spacing:.06em}
+.qj{display:flex;gap:8px}.qj input{margin:0!important;text-transform:uppercase;letter-spacing:.3em;text-align:center;font-family:'Ultra',Georgia,serif}
+.qj button{border:0;border-radius:999px;padding:12px 22px;font-weight:700;background:#fff;color:#0a1a33;cursor:pointer}.qj button[disabled]{opacity:.4;cursor:default}
+#quiz .mp.ans{border-color:#22d3ee}#quiz .mp{color:#fff}
+.qa .pk{display:flex;gap:3px;margin-left:auto}.qa .pk img{width:24px;height:24px;border-radius:50%;object-fit:cover;background:#fff2}
+.qa.mine{border-color:#22d3ee;background:rgba(34,211,238,.18)}
+#qHint{font-size:12px;opacity:.7;margin-top:10px}
 </style>
 </head>
 <body>
@@ -402,7 +453,8 @@ button{font-family:inherit;color:inherit;cursor:pointer}
     <button id="nSnd" title="Dźwięk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></button>
     <button id="nHelp" title="Jak grać"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.4-1 .9-1 1.700M12 17h.01"/></svg></button>
     <span class="sp"></span>
-    <button id="nPary" title="Pary online"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="10" height="13" rx="2" transform="rotate(-10 8 12)"/><rect x="11" y="5" width="10" height="13" rx="2" transform="rotate(10 16 11)"/><path d="M15.500 10.500v.01M16.500 13.500v.01"/></svg></button>
+    <button id="nQuiz" title="Quiz z głosem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.6.300-1 .8-1 1.500"/><path d="M12 16.500v.01"/></svg></button>
+    <button id="nPary" title="Gra w pary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="10" height="13" rx="2" transform="rotate(-10 8 12)"/><rect x="11" y="5" width="10" height="13" rx="2" transform="rotate(10 16 11)"/><path d="M15.500 10.500v.01M16.500 13.500v.01"/></svg></button>
     <div class="ava" id="ava">·</div>
    </nav>
   </aside>
@@ -461,9 +513,38 @@ button{font-family:inherit;color:inherit;cursor:pointer}
  </div></div>
 </section>
 
+<!-- ================= QUIZ ================= -->
+<section id="quiz" class="screen">
+ <div class="qh"><button type="button" id="qHome" title="Wyjdź">⌂</button><div id="qTitle">Quiz z głosem</div><button type="button" id="qVoice" title="Czytanie na głos">🔊</button><span id="qSc">0 pkt</span></div>
+ <div class="mpl" id="qPl" style="display:none"></div>
+ <div class="qbar"><span id="qBar"></span></div>
+ <div class="qbody">
+  <div id="qNo"></div>
+  <img id="qImg" alt="" style="display:none"><div id="qQ"></div>
+  <div id="qAns"></div>
+  <div id="qFb"></div>
+  <div id="qAct"><button type="button" id="qRe">🔁 Przeczytaj jeszcze raz</button><button type="button" class="qnx" id="qNx" style="display:none">Dalej →</button></div>
+ </div>
+ <div id="qStart" class="on"><div class="qcard"><h2>Quiz z głosem</h2>
+  <div class="qtab"><button type="button" data-t="solo" class="on">Solo</button><button type="button" data-t="on">Online</button></div>
+  <div id="qSolo"><p>Przeczytam pytanie i trzy odpowiedzi. Stuknij tę, którą uważasz za dobrą – powiem, czy miałeś rację. Pytania o bajki i filmy animowane.</p>
+  <div class="qlen"><button type="button" data-n="10" class="on">10 pytań</button><button type="button" data-n="25">25</button><button type="button" data-n="50">Wszystkie 50</button></div>
+  <button type="button" class="qgo" id="qGo">Zaczynamy!</button></div>
+  <div id="qOn" style="display:none"><p>10 pytań, 2–6 graczy. Każdy słyszy je na swoim telefonie. Pierwsza dobra odpowiedź to 2 punkty, kolejne po 1.</p>
+  <input id="qName" maxlength="14" placeholder="Twoje imię" autocomplete="off">
+  <button type="button" class="qgo" id="qNew">Utwórz pokój</button>
+  <div class="qor">albo dołącz do znajomych</div>
+  <div class="qj"><input id="qCode" maxlength="4" placeholder="KOD" autocomplete="off" autocapitalize="characters"><button type="button" id="qJoin" disabled>Dołącz</button></div></div>
+  <div id="qHint"></div></div></div>
+ <div id="qEnd"><div class="qcard"><div id="qEt" style="font-size:15px;opacity:.8"></div><div class="qsc" id="qEs"></div><p class="qsub" id="qEm"></p>
+  <div class="qbt"><button type="button" id="qEa">Jeszcze raz</button><button type="button" id="qEm2">Menu</button></div></div></div>
+</section>
+
 <div id="pw"><div class="pcard"><button type="button" class="pcl" id="pwX" aria-label="Zamknij">×</button>
- <div class="ptt">Pary online</div><p>30 kart, 15 par. Odkrywasz dwie karty – jeśli pasują, zabierasz parę, dostajesz punkt i grasz dalej. 2–4 graczy.</p>
+ <div class="ptt">Gra w pary</div><p>30 kart, 15 par. Odkrywasz dwie karty – jeśli pasują, zabierasz parę i grasz dalej. Samemu albo online (2–4 graczy).</p>
  <input id="pwName" maxlength="14" placeholder="Twoje imię" autocomplete="off">
+ <button type="button" class="pgo psolo" id="pwSolo">Graj sam (offline)</button>
+ <div class="por">albo online ze znajomymi</div>
  <button type="button" class="pgo" id="pwNew">Utwórz pokój</button>
  <div class="por">albo dołącz do znajomych</div>
  <div class="pj"><input id="pwCode" maxlength="4" placeholder="KOD" autocomplete="off" autocapitalize="characters"><button type="button" id="pwJoin" disabled>Dołącz</button></div>
@@ -829,7 +910,7 @@ function closeOnline(){
   $('#lobby').classList.remove('on');
 }
 function onlineStart(){
-  closeMemo();
+  closeMemo();closeQz();
   const name=$('#n1').value.trim();lsSet('wypatrz.name',name);
   const code=(RC.value||'').trim().toUpperCase();
   if(code&&code.length!==4){modal('Online','<p>Kod pokoju ma 4 litery. Zostaw pole puste, żeby utworzyć nowy pokój.</p>');return}
@@ -919,10 +1000,10 @@ function onlineMsg(m){
       setTimeout(()=>{$('#result').classList.remove('mini');$('#result').classList.add('on');$('#rAgain').textContent='Do pokoju';if(mine&&!m.aborted){sWin();confetti(30)}},700);break}
   }
 }
-$('#lStart').onclick=()=>MS.on?msend({t:'memo:start'}):osend({t:'start'});
-$('#lLeave').onclick=()=>{if(MS.on)closeMemo();else closeOnline()};
+$('#lStart').onclick=()=>QS.on?qsend({t:'quiz:start'}):MS.on?msend({t:'memo:start'}):osend({t:'start'});
+$('#lLeave').onclick=()=>{if(QS.on)closeQz();else if(MS.on)closeMemo();else closeOnline()};
 $('#lCopy').onclick=()=>{
-  const rm=MS.on?MS.room:ON.room;if(!rm)return;const url=location.origin+location.pathname+'?room='+rm.code+(MS.on?'&g=pary':'');
+  const rm=QS.on?QS.room:MS.on?MS.room:ON.room;if(!rm)return;const url=location.origin+location.pathname+'?room='+rm.code+(QS.on?'&g=quiz':MS.on?'&g=pary':'');
   const done=()=>{$('#lCopy').textContent='Skopiowano ✓';setTimeout(()=>{$('#lCopy').textContent='Kopiuj link'},1800)};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done,()=>modal('Link do pokoju',`<p>Skopiuj i wyślij znajomym:</p><textarea rows="2" readonly onfocus="this.select()">${url}</textarea>`));
   else modal('Link do pokoju',`<p>Skopiuj i wyślij znajomym:</p><textarea rows="2" readonly onfocus="this.select()">${url}</textarea>`);
@@ -930,9 +1011,9 @@ $('#lCopy').onclick=()=>{
 
 /* ---------- PARY (memory online) ---------- */
 const MS={ws:null,on:false,room:null,you:null,in:false,ended:false,turn:null,upN:0,hb:0,cards:[]};
-const msend=o=>{try{if(MS.ws&&MS.ws.readyState===1)MS.ws.send(JSON.stringify(o))}catch(e){}};
+const msend=o=>{if(MS.solo){memoLocal(o);return}try{if(MS.ws&&MS.ws.readyState===1)MS.ws.send(JSON.stringify(o))}catch(e){}};
 function closeMemo(){
-  clearInterval(MS.hb);const w=MS.ws;MS.ws=null;MS.on=false;MS.room=null;MS.in=false;MS.ended=false;MS.turn=null;
+  clearInterval(MS.hb);if(MS.solo)memoSoloStop();const w=MS.ws;MS.ws=null;MS.on=false;MS.room=null;MS.in=false;MS.ended=false;MS.turn=null;
   if(w){try{w.send(JSON.stringify({t:'memo:leave'}))}catch(e){}try{w.close()}catch(e){}}
   $('#memo').classList.remove('on');$('#mEnd').classList.remove('on');
   if(!ON.room)$('#lobby').classList.remove('on');
@@ -941,7 +1022,7 @@ function memoStart(code){
   const name=$('#n1').value.trim();lsSet('wypatrz.name',name);
   code=(code||'').trim().toUpperCase();
   if(code&&code.length!==4){modal('Pary','<p>Kod pokoju ma 4 litery. Zostaw pole puste, żeby utworzyć nowy pokój.</p>');return}
-  closeOnline();closeMemo();
+  closeOnline();closeMemo();closeQz();$('#mEa').textContent='Do pokoju';$('#mTitle').textContent='Pary online';
   let w;try{w=new WebSocket(wsUrl())}catch(e){modal('Pary','<p>Nie udało się połączyć z serwerem gry.</p>');return}
   MS.ws=w;MS.on=true;
   w.onopen=()=>{MS.hb=setInterval(()=>msend({t:'ping'}),25000);msend(code?{t:'memo:join',code,name,av:avSel}:{t:'memo:create',name,av:avSel})};
@@ -967,7 +1048,7 @@ function memoPl(){
 function memoScores(sc){if(!MS.room||!sc)return;MS.room.players.forEach(p=>{if(sc[p.id]!=null)p.score=sc[p.id]})}
 function memoFit(){
   const w=$('#mWrap'),g=$('#mGrid');if(!w||!MS.cards.length)return;
-  const W=w.clientWidth-8,H=w.clientHeight-8,land=W>=H*1.1,c=land?6:5,r=land?5:6,gap=8;
+  const cs=getComputedStyle(w),W=w.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-2,H=w.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-2,land=W>=H*1.1,c=land?6:5,r=land?5:6,gap=8;
   const s=Math.max(30,Math.floor(Math.min((W-gap*(c-1))/c,(H-gap*(r-1))/r)));
   g.style.gridTemplateColumns=`repeat(${c},${s}px)`;g.style.gridTemplateRows=`repeat(${r},${s}px)`;g.style.setProperty('--s',s+'px');
 }
@@ -980,6 +1061,46 @@ function memoBuild(n){
     b.onclick=()=>memoTap(i);g.appendChild(b);MS.cards.push(b)}
   $('#menu').classList.remove('on');$('#game').classList.remove('on');$('#lobby').classList.remove('on');$('#memo').classList.add('on');$('#mEnd').classList.remove('on');
   requestAnimationFrame(memoFit);
+}
+/* --- Pary solo (offline): lokalny „serwer” zasila te same komunikaty co serwer online --- */
+const SO={cards:[],up:[],gone:0,moves:0,lock:false,t0:0,tm:0};
+function memoSoloStop(){clearTimeout(SO.tm);MS.solo=false;$('.mbar').style.display=''}
+function memoSoloStart(){
+  const name=$('#pwName').value.trim()||'Ty';lsSet('wypatrz.name',$('#pwName').value.trim());
+  closeOnline();closeMemo();try{closeQz()}catch(e){}
+  MS.solo=true;MS.on=true;MS.you='me';MS.name=name;$('.mbar').style.display='none';memoSoloBegin();
+}
+function memoSoloBegin(){
+  clearTimeout(SO.tm);MS.ended=false;
+  const ids=[];for(let i=0;i<15;i++)ids.push(i,i);
+  for(let i=ids.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ids[i],ids[j]]=[ids[j],ids[i]]}
+  SO.cards=ids;SO.up=[];SO.gone=0;SO.moves=0;SO.lock=false;SO.t0=Date.now();
+  MS.room={t:'memo:room',code:'',host:'me',state:'play',you:'me',players:[{id:'me',name:MS.name,av:avSel,score:0}]};
+  MS.in=true;memoMsg({t:'memo:start',n:30});memoMsg({t:'memo:turn',turn:'me',secs:0,scores:{me:0}});
+  $('#mTitle').textContent='Pary · solo';
+}
+function memoLocal(o){
+  if(o.t!=='memo:flip'||SO.lock)return;
+  const i=o.i;if(!Number.isInteger(i)||i<0||i>=30||SO.up.includes(i))return;
+  const c=MS.cards[i];if(!c||c.classList.contains('gone'))return;
+  SO.up.push(i);memoMsg({t:'memo:flip',i,face:SO.cards[i],by:'me'});
+  if(SO.up.length<2)return;
+  SO.lock=true;SO.moves++;const [a,b]=SO.up;
+  if(SO.cards[a]===SO.cards[b]){
+    SO.tm=setTimeout(()=>{SO.gone++;SO.up=[];SO.lock=false;MS.room.players[0].score=SO.gone;
+      memoMsg({t:'memo:match',a,b,by:'me',scores:{me:SO.gone}});
+      if(SO.gone>=15)SO.tm=setTimeout(memoSoloEnd,700)},800);
+  }else{
+    SO.tm=setTimeout(()=>{SO.up=[];SO.lock=false;memoMsg({t:'memo:hide',a,b})},1300);
+  }
+}
+function memoSoloEnd(){
+  const secs=Math.round((Date.now()-SO.t0)/1000),best=lsGet('wypatrz.pbest',0),rec=!best||SO.moves<best;
+  if(rec)lsSet('wypatrz.pbest',SO.moves);
+  memoMsg({t:'memo:end',rank:[{id:'me',name:MS.name,av:avSel,score:15}]});
+  $('#mEt').textContent=rec?'Nowy rekord!':'Wszystkie pary znalezione!';
+  $('#mEr').innerHTML=`<div class="mrow"><span class="mn">Ruchy: ${SO.moves}</span><b>${Math.floor(secs/60)}:${String(secs%60).padStart(2,'0')}</b></div><div class="mrow"><span class="mn">Twój rekord (ruchy)</span><b>${rec?SO.moves:best}</b></div>`;
+  $('#mEa').textContent='Jeszcze raz';MS.in=false;
 }
 function memoTap(i){
   if(!MS.in||MS.turn!==MS.you||MS.upN>=2)return;
@@ -1030,12 +1151,13 @@ $('#pwX').onclick=()=>$('#pw').classList.remove('on');
 $('#pw').addEventListener('click',e=>{if(e.target.id==='pw')$('#pw').classList.remove('on')});
 $('#pwName').oninput=()=>{if(!$('#n1').readOnly){$('#n1').value=$('#pwName').value;syncAva()}};
 $('#pwCode').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');$('#pwJoin').disabled=e.target.value.length!==4};
+$('#pwSolo').onclick=()=>{$('#pw').classList.remove('on');memoSoloStart()};
 $('#pwNew').onclick=()=>{$('#pw').classList.remove('on');memoStart('')};
 $('#pwJoin').onclick=()=>{const c=$('#pwCode').value;if(c.length!==4)return;$('#pw').classList.remove('on');memoStart(c)};
 if(window.__pary)openPw(window.__pary);
 $('#mHome').onclick=()=>{closeMemo();$('#menu').classList.add('on')};
 $('#mEm').onclick=$('#mHome').onclick;
-$('#mEa').onclick=()=>{MS.ended=false;$('#mEnd').classList.remove('on');$('#memo').classList.remove('on');$('#menu').classList.remove('on');if(MS.room){$('#lobby').classList.add('on');renderMemoLobby()}};
+$('#mEa').onclick=()=>{if(MS.solo){memoSoloBegin();return}MS.ended=false;$('#mEnd').classList.remove('on');$('#memo').classList.remove('on');$('#menu').classList.remove('on');if(MS.room){$('#lobby').classList.add('on');renderMemoLobby()}};
 
 /* ---------- wynik ---------- */
 function finish(){
@@ -1157,13 +1279,204 @@ function openAcc(){
 $('#ava').onclick=openAcc;
 if(ACC){lockName();apiCall('me',undefined,ACC.token).then(j=>{adopt(j.data);checkAch();scheduleSync()}).catch(e=>{if(e.status===401)dropSession()})}else lockName();
 
-try{const q=new URLSearchParams(location.search).get('room');if(q&&/^[A-Za-z]{4}$/.test(q)){if(new URLSearchParams(location.search).get('g')==='pary'){openPw(q.toUpperCase())}else{ST.mode='online';RC.value=q.toUpperCase()}}}catch(e){}
+try{const q=new URLSearchParams(location.search).get('room');if(q&&/^[A-Za-z]{4}$/.test(q)){if(new URLSearchParams(location.search).get('g')==='pary'){openPw(q.toUpperCase())}else if(new URLSearchParams(location.search).get('g')==='quiz'){window.__quiz=q.toUpperCase()}else{ST.mode='online';RC.value=q.toUpperCase()}}}catch(e){}
 buildMenu();showBest();syncAva();
 window.__dbg={get G(){return G},ST,OPT,V}; // pomoc przy testowaniu
 </script>
 <script>
 function fitModes(){document.querySelectorAll('#modes .mt').forEach(t=>{t.style.fontSize='';let f=parseFloat(getComputedStyle(t).fontSize);while(t.scrollWidth>t.clientWidth+1&&f>9){f-=.5;t.style.fontSize=f+'px'}})}
 addEventListener('resize',fitModes);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitModes);
+</script>
+<script src="quiz.js"></script>
+<script>
+/* ===== QUIZ: czytanie pytań na głos ===== */
+const QZ={n:10,list:[],i:0,score:0,locked:true,cur:null,tok:0,voice:lsGet('wypatrz.qvoice',true),best:lsGet('wypatrz.qbest',{})};
+const TTS={ok:'speechSynthesis' in window,v:null,
+  pick(){if(!this.ok)return;const l=speechSynthesis.getVoices();this.v=l.find(x=>/^pl/i.test(x.lang)&&x.localService)||l.find(x=>/^pl/i.test(x.lang))||null},
+  say(txt,cb,onStart){
+    if(!this.ok||!QZ.voice){setTimeout(()=>cb&&cb(),0);return}
+    const u=new SpeechSynthesisUtterance(txt.replace(/[„”"]/g,'').replace(/WALL-E/g,'Wolli').replace(/\bEVE\b/g,'Ewa'));
+    u.lang='pl-PL';if(this.v)u.voice=this.v;u.rate=.92;u.pitch=1.05;
+    let done=false,t;const fin=()=>{if(done)return;done=true;clearTimeout(t);cb&&cb()};
+    u.onstart=()=>onStart&&onStart();u.onend=fin;u.onerror=fin;
+    t=setTimeout(fin,Math.max(5000,txt.length*140));
+    speechSynthesis.speak(u)},
+  stop(){if(this.ok)try{speechSynthesis.cancel()}catch(e){}}};
+if(TTS.ok){TTS.pick();speechSynthesis.onvoiceschanged=()=>TTS.pick()}
+function qShuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const QL=['A','B','C'];
+function qImg(id){const im=$('#qImg');im.style.display='none';if(!id)return;im.onload=()=>{im.style.display=''};im.onerror=()=>{im.style.display='none'};im.src='img/q/'+String(id).padStart(2,'0')+'.webp'}
+function qVoiceBtn(){const b=$('#qVoice');b.textContent=QZ.voice?'🔊':'🔇';b.classList.toggle('off',!QZ.voice)}
+function qTab(t){
+  $('#qSolo').style.display=t==='solo'?'':'none';$('#qOn').style.display=t==='on'?'':'none';
+  document.querySelectorAll('.qtab button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  if(t==='on'){const n=$('#n1');$('#qName').value=n.value;$('#qName').readOnly=n.readOnly}
+}
+function qOpen(tab,code){
+  closeOnline();closeMemo();closeQz();
+  $('#menu').classList.remove('on');$('#quiz').classList.add('on');$('#lobby').classList.remove('on');
+  QZ.online=false;$('#qPl').style.display='none';$('#qNx').style.display='none';
+  $('#qEnd').classList.remove('on');$('#qStart').classList.add('on');qVoiceBtn();qTab(tab||'solo');
+  if(code){$('#qCode').value=code;$('#qJoin').disabled=code.length!==4}
+  $('#qHint').textContent=TTS.ok?(TTS.v?'':'Na tym urządzeniu może nie być polskiego głosu – wtedy pytania będą tylko na ekranie.'):'Ta przeglądarka nie umie czytać na głos – pytania będą tylko na ekranie.';
+}
+function qClose(){TTS.stop();QZ.tok++;closeQz();$('#quiz').classList.remove('on');$('#menu').classList.add('on')}
+function qBegin(){
+  $('#qSc').style.display='';
+  TTS.stop();$('#qEa').textContent='Jeszcze raz';
+  QZ.list=qShuf(window.QUIZ.map((r,i)=>r.concat([i+1]))).slice(0,QZ.n).map(r=>({id:r[4],q:r[0],a:qShuf([{t:r[1],ok:true},{t:r[2]},{t:r[3]}])}));
+  QZ.online=false;QZ.i=0;QZ.score=0;$('#qStart').classList.remove('on');$('#qEnd').classList.remove('on');qShow();
+}
+function qShow(){
+  const tok=++QZ.tok;QZ.cur=QZ.list[QZ.i];QZ.locked=true;TTS.stop();
+  $('#qNo').textContent='Pytanie '+(QZ.i+1)+' z '+QZ.list.length;
+  $('#qSc').textContent=QZ.score+' pkt';$('#qBar').style.width=(QZ.i/QZ.list.length*100)+'%';
+  $('#qQ').textContent=QZ.cur.q;qImg(QZ.cur.id);$('#qFb').textContent='';$('#qFb').className='';
+  $('#qNx').style.display='none';$('#qRe').style.display='';
+  $('#qAns').innerHTML=QZ.cur.a.map((x,k)=>`<button type="button" class="qa" data-k="${k}"><i>${QL[k]}</i><span>${esc(x.t)}</span></button>`).join('');
+  qRead(tok);
+}
+function qRead(tok){
+  const c=QZ.cur,btns=[...document.querySelectorAll('#qAns .qa')];
+  btns.forEach(b=>b.classList.remove('say'));
+  QZ.locked=false;                       // odpowiedź można stuknąć od razu, także w trakcie czytania
+  const seq=[[c.q,-1],...c.a.map((x,k)=>['Odpowiedź '+QL[k]+': '+x.t,k])];
+  let n=0;
+  const next=()=>{if(tok!==QZ.tok||QZ.locked)return;if(n>=seq.length){btns.forEach(b=>b.classList.remove('say'));return}
+    const [txt,k]=seq[n++];btns.forEach((b,j)=>b.classList.toggle('say',j===k));
+    TTS.say(txt,()=>setTimeout(next,k<0?350:150))};
+  next();
+}
+function qPick(k){
+  if(QZ.online){
+    if(QZ.locked||QS.answered)return;QS.answered=true;QZ.locked=true;TTS.stop();QZ.tok++;
+    document.querySelectorAll('#qAns .qa').forEach((b,j)=>{b.classList.remove('say');if(j===k)b.classList.add('mine');else b.classList.add('dim')});
+    $('#qFb').textContent='Odpowiedź przyjęta. Czekamy na pozostałych…';$('#qFb').className='';$('#qRe').style.display='none';qsend({t:'quiz:ans',k});return}
+  if(QZ.locked)return;QZ.locked=true;TTS.stop();const tok=++QZ.tok;
+  const c=QZ.cur,good=c.a.findIndex(x=>x.ok),btns=[...document.querySelectorAll('#qAns .qa')];
+  btns.forEach((b,j)=>{b.classList.remove('say');if(j===good)b.classList.add('ok');else if(j===k)b.classList.add('bad');else b.classList.add('dim')});
+  const fb=$('#qFb'),ok=k===good;
+  if(ok){QZ.score++;$('#qSc').textContent=QZ.score+' pkt';fb.textContent='Dobrze! +1 punkt';fb.className='ok';sDing();confetti(18)}
+  else{fb.textContent='Niestety, źle. Dobra odpowiedź: '+c.a[good].t;fb.className='bad';sBonk()}
+  $('#qRe').style.display='none';$('#qNx').style.display='';
+  const say=ok?['Dobrze!','Świetnie!','Brawo, to poprawna odpowiedź!','Tak jest!'][Math.floor(Math.random()*4)]:'Niestety, to zła odpowiedź. Poprawna odpowiedź to: '+c.a[good].t;
+  TTS.say(say,()=>{if(tok===QZ.tok)setTimeout(()=>{if(tok===QZ.tok)qNext()},ok?900:1600)});
+}
+function qNext(){
+  TTS.stop();QZ.tok++;QZ.i++;
+  if(QZ.i>=QZ.list.length)return qFinish();
+  qShow();
+}
+function qFinish(){
+  const n=QZ.list.length,s=QZ.score,key=String(n);
+  const prev=QZ.best[key]||0,rec=s>prev;if(rec){QZ.best[key]=s;lsSet('wypatrz.qbest',QZ.best)}
+  $('#qBar').style.width='100%';
+  $('#qEt').textContent='Koniec quizu';$('#qEs').textContent=s+' / '+n;
+  const r=s/n;const msg=r===1?'Wszystko dobrze! Mistrz bajek!':r>=.8?'Super wynik!':r>=.5?'Nieźle! Spróbuj jeszcze raz.':'Następnym razem pójdzie lepiej!';
+  $('#qEm').textContent=msg+(rec&&s>0?' Nowy rekord!':prev?' Twój rekord: '+prev+' / '+n+'.':'');
+  $('#qEnd').classList.add('on');
+  if(r>=.5){sWin();confetti(30)}
+  TTS.say('Koniec quizu. Twój wynik to '+s+' na '+n+'. '+msg);
+}
+$('#nQuiz').onclick=()=>qOpen('solo');
+$('#qHome').onclick=qClose;$('#qEm2').onclick=qClose;
+$('#qStart').querySelectorAll('.qtab button').forEach(b=>b.onclick=()=>qTab(b.dataset.t));
+$('#qGo').onclick=qBegin;
+$('#qEa').onclick=()=>{TTS.stop();$('#qEnd').classList.remove('on');
+  if(QS.on){QS.ended=false;QS.in=false;QZ.online=false;$('#quiz').classList.remove('on');if(QS.room){$('#lobby').classList.add('on');renderQzLobby()}}
+  else $('#qStart').classList.add('on')};
+$('#qStart').querySelectorAll('.qlen button').forEach(b=>b.onclick=()=>{QZ.n=+b.dataset.n;$('#qStart').querySelectorAll('.qlen button').forEach(x=>x.classList.toggle('on',x===b))});
+$('#qAns').addEventListener('click',e=>{const b=e.target.closest('.qa');if(b)qPick(+b.dataset.k)});
+$('#qNx').onclick=qNext;
+$('#qRe').onclick=()=>{if(QZ.locked)return;TTS.stop();qRead(++QZ.tok)};
+$('#qVoice').onclick=()=>{QZ.voice=!QZ.voice;lsSet('wypatrz.qvoice',QZ.voice);qVoiceBtn();if(!QZ.voice)TTS.stop()};
+
+/* ---------- QUIZ online ---------- */
+const QS={ws:null,on:false,room:null,you:null,in:false,ended:false,hb:0,answered:false,got:new Set()};
+const qsend=o=>{try{if(QS.ws&&QS.ws.readyState===1)QS.ws.send(JSON.stringify(o))}catch(e){}};
+function closeQz(){
+  const was=QS.on||QS.ws;clearInterval(QS.hb);const w=QS.ws;QS.ws=null;QS.on=false;QS.room=null;QS.in=false;QS.ended=false;QZ.online=false;
+  if(w){try{w.send(JSON.stringify({t:'quiz:leave'}))}catch(e){}try{w.close()}catch(e){}}
+  if(was){TTS.stop();QZ.tok++;$('#qEnd').classList.remove('on');$('#qPl').style.display='none';if(!ON.room&&!MS.on)$('#lobby').classList.remove('on')}
+}
+function qzStart(code){
+  const name=$('#qName').value.trim();$('#n1').value=name;lsSet('wypatrz.name',name);try{syncAva()}catch(e){}
+  code=(code||'').trim().toUpperCase();
+  if(code&&code.length!==4){modal('Quiz','<p>Kod pokoju ma 4 litery.</p>');return}
+  closeQz();let w;try{w=new WebSocket(wsUrl())}catch(e){modal('Quiz','<p>Nie udało się połączyć z serwerem gry.</p>');return}
+  QS.ws=w;QS.on=true;
+  w.onopen=()=>{QS.hb=setInterval(()=>qsend({t:'ping'}),25000);qsend(code?{t:'quiz:join',code,name,av:avSel}:{t:'quiz:create',name,av:avSel})};
+  w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}qzMsg(m)};
+  w.onerror=()=>{};
+  w.onclose=()=>{if(QS.ws!==w)return;const was=QS.room;clearInterval(QS.hb);QS.ws=null;QS.on=false;QS.room=null;QS.in=false;QZ.online=false;TTS.stop();QZ.tok++;
+    $('#lobby').classList.remove('on');$('#quiz').classList.remove('on');$('#qEnd').classList.remove('on');$('#menu').classList.add('on');
+    modal('Quiz',was?'<p>Połączenie z grą zostało przerwane.</p>':'<p>Nie udało się połączyć z serwerem gry. Spróbuj za chwilę.</p>')}
+  $('#quiz').classList.remove('on');
+}
+function renderQzLobby(){
+  const r=QS.room;if(!r)return;const host=r.host===QS.you;
+  $('#lMaps').style.display='none';$('#lCode').textContent=r.code;
+  $('#lSub').textContent='Quiz z głosem · 10 pytań · podaj znajomym kod albo link';
+  $('#lPl').innerHTML=r.players.map(p=>`<div class="lp">${avImg(p.av)}<span>${esc(p.name)}${p.id===QS.you?' (Ty)':''}</span>${p.id===r.host?'<i>gospodarz</i>':''}</div>`).join('');
+  $('#lStart').style.display=host?'':'none';$('#lStart').disabled=r.players.length<2;
+  $('#lMsg').textContent=host?(r.players.length<2?'Czekasz na znajomych… (2–6 graczy)':'Wszyscy gotowi? Kliknij Start.'):'Czekamy, aż gospodarz rozpocznie quiz…';
+}
+function qzPl(){
+  const r=QS.room;if(!r)return;
+  $('#qPl').innerHTML=r.players.map(p=>`<span class="mp${QS.got.has(p.id)?' ans':''}">${avImg(p.av)}<span>${esc(p.name)}${p.id===QS.you?' (Ty)':''}</span><b>${p.score}</b></span>`).join('');
+}
+function qzScores(sc){if(!QS.room||!sc)return;QS.room.players.forEach(p=>{if(sc[p.id]!=null)p.score=sc[p.id]})}
+function qzMsg(m){
+  switch(m.t){
+    case 'quiz:room':
+      QS.room=m;QS.you=m.you;
+      if(QS.in){qzPl()}else if(m.state==='lobby'&&!QS.ended){$('#lobby').classList.add('on');renderQzLobby()}
+      break;
+    case 'err':{const lost=!QS.room;modal('Quiz',`<p>${esc(m.msg)}</p>`);if(lost){closeQz();qOpen('on')}break}
+    case 'quiz:start':
+      QS.in=true;QS.ended=false;QZ.online=true;QZ.score=0;
+      $('#lobby').classList.remove('on');$('#menu').classList.remove('on');$('#qStart').classList.remove('on');$('#qEnd').classList.remove('on');
+      $('#quiz').classList.add('on');$('#qPl').style.display='';$('#qNx').style.display='none';$('#qSc').style.display='none';
+      $('#qNo').textContent='Zaczynamy!';$('#qQ').textContent='Przygotuj się…';$('#qAns').innerHTML='';$('#qFb').textContent='';qzPl();break;
+    case 'quiz:q':{
+      if(!QS.in)break;QS.answered=false;QS.got=new Set();qzScores(m.scores);qzPl();
+      TTS.stop();const tok=++QZ.tok;QZ.cur={id:m.id,q:m.q,a:m.a.map(t=>({t}))};qImg(m.id);QZ.list={length:m.n};QZ.i=m.i;
+      $('#qNo').textContent='Pytanie '+(m.i+1)+' z '+m.n;$('#qQ').textContent=m.q;$('#qFb').textContent='';$('#qFb').className='';
+      $('#qRe').style.display='';$('#qNx').style.display='none';
+      $('#qAns').innerHTML=m.a.map((t,k)=>`<button type="button" class="qa" data-k="${k}"><i>${QL[k]}</i><span>${esc(t)}</span></button>`).join('');
+      const bar=$('#qBar');bar.style.transition='none';bar.style.width='100%';void bar.offsetWidth;bar.style.transition=`width ${m.secs}s linear`;bar.style.width='0%';
+      snd([440,660],.08);qRead(tok);break}
+    case 'quiz:got':QS.got.add(m.by);qzPl();break;
+    case 'quiz:reveal':{
+      if(!QS.in)break;TTS.stop();const tok=++QZ.tok;QZ.locked=true;qzScores(m.scores);QS.got=new Set();qzPl();
+      const bar=$('#qBar');bar.style.transition='none';
+      const mine=m.picks[QS.you],ok=mine===m.good,g=m.gained[QS.you]||0,btns=[...document.querySelectorAll('#qAns .qa')];
+      btns.forEach((b,j)=>{b.classList.remove('say','mine','dim','ok','bad');
+        if(j===m.good)b.classList.add('ok');else if(j===mine)b.classList.add('bad');else b.classList.add('dim');
+        const who=QS.room.players.filter(p=>m.picks[p.id]===j);
+        if(who.length){const d=document.createElement('span');d.className='pk';d.innerHTML=who.map(p=>avImg(p.av)).join('');b.appendChild(d)}});
+      const goodT=QZ.cur.a[m.good].t,fb=$('#qFb');
+      let say;
+      if(mine==null){fb.textContent='Czas minął. Dobra odpowiedź: '+goodT;fb.className='bad';say='Czas minął. Poprawna odpowiedź to: '+goodT;sBonk()}
+      else if(ok){fb.textContent='Dobrze! +'+g+(g>1?' pkt (najszybciej!)':' pkt');fb.className='ok';say=g>1?'Dobrze! Byłeś najszybszy!':'Dobrze!';sDing();confetti(14)}
+      else{fb.textContent='Niestety, źle. Dobra odpowiedź: '+goodT;fb.className='bad';say='Niestety, to zła odpowiedź. Poprawna odpowiedź to: '+goodT;sBonk()}
+      $('#qRe').style.display='none';TTS.say(say);break}
+    case 'quiz:end':{
+      QS.in=false;QS.ended=true;QZ.online=true;TTS.stop();QZ.tok++;
+      const rk=m.rank||[],top=rk.length?rk[0].score:0,winners=rk.filter(x=>x.score===top),mine=winners.some(x=>x.id===QS.you);
+      $('#qEt').textContent=m.aborted?'Quiz przerwany':winners.length>1?'Remis!':'Wygrywa '+winners[0].name+'!';
+      $('#qEs').textContent=m.aborted?'':(rk.find(x=>x.id===QS.you)||{score:0}).score+' pkt';
+      $('#qEm').innerHTML=(m.aborted?'Zostało za mało graczy.<br>':'')+rk.map((p,i)=>`${i+1}. ${esc(p.name)} – ${p.score} pkt`).join('<br>');
+      $('#qEa').textContent='Do pokoju';$('#qBar').style.transition='none';$('#qBar').style.width='100%';
+      setTimeout(()=>{$('#qEnd').classList.add('on');if(mine&&!m.aborted){sWin();confetti(30)}},m.aborted?0:600);
+      if(!m.aborted)TTS.say(winners.length>1?'Remis!':'Wygrywa '+winners[0].name);break}
+  }
+}
+$('#qName').oninput=()=>{if(!$('#n1').readOnly){$('#n1').value=$('#qName').value;try{syncAva()}catch(e){}}};
+$('#qCode').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');$('#qJoin').disabled=e.target.value.length!==4};
+$('#qNew').onclick=()=>qzStart('');
+$('#qJoin').onclick=()=>{const c=$('#qCode').value;if(c.length===4)qzStart(c)};
+if(window.__quiz)qOpen('on',window.__quiz);
 </script>
 </body>
 </html>

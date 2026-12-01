@@ -79,6 +79,7 @@ function endGame(r,aborted){
 }
 function onMsg(c,m){
   if(typeof m.t==='string'&&m.t.startsWith('memo:')){MEMO.msg(c,m);return}
+  if(typeof m.t==='string'&&m.t.startsWith('quiz:')){QUIZ.msg(c,m);return}
   switch(m.t){
     case 'ping':send(c,{t:'pong'});break;
     case 'create':{
@@ -109,6 +110,7 @@ function onMsg(c,m){
 
 
 const MEMO=require('./memo.js')({send,clean});
+const QUIZ=require('./quiz.js')({send,clean});
 
 /* ---------- konta (plik JSON w wolumenie /data) ---------- */
 const DATA=process.env.DATA_DIR||path.join(__dirname,'..','data');
@@ -192,8 +194,8 @@ server.on('upgrade',(req,socket)=>{
   const key=req.headers['sec-websocket-key'];
   if(!key||!/^\/ws/.test(req.url)){socket.destroy();return}
   socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: '+crypto.createHash('sha1').update(key+GUID).digest('base64')+'\r\n\r\n');
-  attach(socket,onMsg,c=>{leave(c);MEMO.leave(c)});
+  attach(socket,onMsg,c=>{leave(c);MEMO.leave(c);QUIZ.leave(c)});
 });
 server.listen(PORT,()=>console.log('Wypatrz online na porcie '+PORT));
 // sprzątanie martwych połączeń: ping co 30 s
-setInterval(()=>{[rooms,MEMO.rooms].forEach(m=>m.forEach(r=>r.players.forEach(p=>{try{p.socket.write(frame(9,Buffer.alloc(0)))}catch(e){}})))},30000);
+setInterval(()=>{[rooms,MEMO.rooms,QUIZ.rooms].forEach(m=>m.forEach(r=>r.players.forEach(p=>{try{p.socket.write(frame(9,Buffer.alloc(0)))}catch(e){}})))},30000);
