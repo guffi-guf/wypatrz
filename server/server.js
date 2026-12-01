@@ -1,0 +1,124 @@
+'use strict';
+// Wypatrz – serwer gry online (czysty Node.js, bez zależności).
+const http=require('http'),crypto=require('crypto'),fs=require('fs'),path=require('path');
+const PORT=+process.env.PORT||3000,SITE=path.join(__dirname,'..','site');
+const GUID='258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
+const MAXP=6,SECS=15,PAUSE=2000;
+
+function boards(){const t=fs.readFileSync(path.join(SITE,'data.js'),'utf8');return JSON.parse(t.slice(t.indexOf('=')+1).trim().replace(/;$/,''))}
+
+/* ---------- minimalny WebSocket ---------- */
+function frame(op,payload){
+  const n=payload.length;let h;
+  if(n<126)h=Buffer.from([0x80|op,n]);
+  else if(n<65536)h=Buffer.from([0x80|op,126,n>>8,n&255]);
+  else{h=Buffer.alloc(10);h[0]=0x80|op;h[1]=127;h.writeBigUInt64BE(BigInt(n),2)}
+  return Buffer.concat([h,payload]);
+}
+function send(c,obj){if(c.socket.destroyed)return;try{c.socket.write(frame(1,Buffer.from(JSON.stringify(obj))))}catch(e){}}
+function attach(socket,onMsg,onClose){
+  const c={socket,buf:Buffer.alloc(0),id:crypto.randomBytes(3).toString('hex'),room:null,name:'Gracz',av:-1,alive:true};
+  let closed=false;const close=()=>{if(closed)return;closed=true;try{socket.destroy()}catch(e){}onClose(c)};
+  socket.on('data',d=>{
+    c.buf=Buffer.concat([c.buf,d]);
+    while(c.buf.length>=2){
+      const b=c.buf,op=b[0]&15,masked=!!(b[1]&128);let len=b[1]&127,off=2;
+      if(len===126){if(b.length<4)return;len=b.readUInt16BE(2);off=4}
+      else if(len===127){if(b.length<10)return;len=Number(b.readBigUInt64BE(2));off=10}
+      if(len>65536){close();return}
+      const need=off+(masked?4:0)+len;if(b.length<need)return;
+      let p=b.subarray(off+(masked?4:0),need);
+      if(masked){const m=b.subarray(off,off+4);p=Buffer.from(p);for(let i=0;i<p.length;i++)p[i]^=m[i&3]}
+      c.buf=b.subarray(need);
+      if(op===8){close();return}
+      if(op===9){socket.write(frame(10,p));continue}
+      if(op===1){let o=null;try{o=JSON.parse(p.toString('utf8'))}catch(e){}if(o&&typeof o==='object')try{onMsg(c,o)}catch(e){console.error(e)}}
+    }
+  });
+  socket.on('close',close);socket.on('error',close);
+  return c;
+}
+
+/* ---------- pokoje ---------- */
+const rooms=new Map();
+const clean=(s,d)=>{s=String(s==null?'':s).replace(/[<>"&]/g,'').trim().slice(0,14);return s||d};
+function newCode(){const A='ABCDEFGHJKLMNPRSTUWXYZ';for(;;){let s='';for(let i=0;i<4;i++)s+=A[crypto.randomInt(A.length)];if(!rooms.has(s))return s}}
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=crypto.randomInt(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+function pub(r){return{t:'room',code:r.code,host:r.host,board:r.board,rounds:r.rounds,state:r.state,players:r.players.map(p=>({id:p.id,name:p.name,av:p.av,score:p.score}))}}
+function bcast(r,obj){r.players.forEach(p=>send(p,obj))}
+function sync(r){r.players.forEach(p=>send(p,{...pub(r),you:p.id}))}
+function scores(r){const o={};r.players.forEach(p=>o[p.id]=p.score);return o}
+
+function leave(c){
+  const r=c.room;if(!r)return;c.room=null;
+  r.players=r.players.filter(p=>p!==c);
+  if(!r.players.length){clearTimeout(r.timer);rooms.delete(r.code);return}
+  if(r.host===c.id)r.host=r.players[0].id;
+  if(r.state==='play'&&r.players.length<2){endGame(r,true);return}
+  sync(r);
+}
+function startGame(r){
+  const b=boards().find(x=>x.id===r.board)||boards()[0];
+  r.board=b.id;r.state='play';r.players.forEach(p=>p.score=0);
+  r.cards=shuffle(b.items.map(i=>i.id)).slice(0,Math.min(r.rounds,b.items.length));r.i=-1;
+  sync(r);bcast(r,{t:'start',n:r.cards.length});
+  r.timer=setTimeout(()=>nextRound(r),1500);
+}
+function nextRound(r){
+  if(r.state!=='play')return;
+  r.i++;
+  if(r.i>=r.cards.length){endGame(r);return}
+  r.open=true;
+  bcast(r,{t:'round',i:r.i,n:r.cards.length,item:r.cards[r.i],secs:SECS,scores:scores(r)});
+  r.timer=setTimeout(()=>{if(!r.open)return;r.open=false;bcast(r,{t:'timeout',i:r.i,item:r.cards[r.i],scores:scores(r)});r.timer=setTimeout(()=>nextRound(r),PAUSE)},SECS*1000+400);
+}
+function endGame(r,aborted){
+  clearTimeout(r.timer);r.open=false;r.state='lobby';
+  const rank=r.players.slice().sort((a,b)=>b.score-a.score).map(p=>({id:p.id,name:p.name,av:p.av,score:p.score}));
+  bcast(r,{t:'end',rank,aborted:!!aborted});sync(r);
+}
+function onMsg(c,m){
+  switch(m.t){
+    case 'ping':send(c,{t:'pong'});break;
+    case 'create':{
+      leave(c);c.name=clean(m.name,'Gracz');c.av=Number.isInteger(m.av)?m.av:-1;c.score=0;
+      const bs=boards(),b=bs.find(x=>x.id===m.board)||bs[0];
+      const r={code:newCode(),host:c.id,board:b.id,rounds:[5,10,15].includes(m.rounds)?m.rounds:10,state:'lobby',players:[c],cards:[],i:-1,open:false,timer:null};
+      rooms.set(r.code,r);c.room=r;sync(r);break}
+    case 'join':{
+      const code=String(m.code||'').toUpperCase().trim(),r=rooms.get(code);
+      if(!r){send(c,{t:'err',msg:'Nie ma takiego pokoju. Sprawdź kod.'});break}
+      if(r.state!=='lobby'){send(c,{t:'err',msg:'Gra w tym pokoju już trwa. Spróbuj za chwilę.'});break}
+      if(r.players.length>=MAXP){send(c,{t:'err',msg:'Pokój jest pełny.'});break}
+      leave(c);c.name=clean(m.name,'Gracz');c.av=Number.isInteger(m.av)?m.av:-1;c.score=0;
+      let base=c.name,n=2;while(r.players.some(p=>p.name===c.name))c.name=base.slice(0,12)+' '+(n++);
+      r.players.push(c);c.room=r;sync(r);break}
+    case 'start':{const r=c.room;if(!r||r.host!==c.id||r.state!=='lobby')break;
+      if(r.players.length<2){send(c,{t:'err',msg:'Potrzeba przynajmniej dwóch graczy.'});break}
+      startGame(r);break}
+    case 'found':{const r=c.room;if(!r||r.state!=='play'||!r.open||m.i!==r.i)break;
+      r.open=false;clearTimeout(r.timer);c.score++;
+      bcast(r,{t:'won',i:r.i,by:c.id,item:r.cards[r.i],scores:scores(r)});
+      r.timer=setTimeout(()=>nextRound(r),PAUSE);break}
+    case 'leave':leave(c);break;
+  }
+}
+
+/* ---------- HTTP (pliki statyczne tylko do testów lokalnych) ---------- */
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
+const server=http.createServer((req,res)=>{
+  if(req.url==='/health'){res.end('ok');return}
+  let p=decodeURIComponent(req.url.split('?')[0]);if(p.endsWith('/'))p+='index.html';
+  const f=path.normalize(path.join(SITE,p));
+  if(!f.startsWith(SITE)){res.statusCode=403;res.end();return}
+  fs.readFile(f,(e,d)=>{if(e){res.statusCode=404;res.end('404');return}res.setHeader('Content-Type',MIME[path.extname(f)]||'application/octet-stream');res.setHeader('Cache-Control','no-cache');res.end(d)});
+});
+server.on('upgrade',(req,socket)=>{
+  const key=req.headers['sec-websocket-key'];
+  if(!key||!/^\/ws/.test(req.url)){socket.destroy();return}
+  socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: '+crypto.createHash('sha1').update(key+GUID).digest('base64')+'\r\n\r\n');
+  attach(socket,onMsg,leave);
+});
+server.listen(PORT,()=>console.log('Wypatrz online na porcie '+PORT));
+// sprzątanie martwych połączeń: ping co 30 s
+setInterval(()=>{rooms.forEach(r=>r.players.forEach(p=>{try{p.socket.write(frame(9,Buffer.alloc(0)))}catch(e){}}))},30000);

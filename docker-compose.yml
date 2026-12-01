@@ -1,0 +1,21 @@
+services:
+  fetch:
+    image: curlimages/curl:latest
+    user: root
+    entrypoint: ["sh","-c","curl -fsSL https://codeload.github.com/guffi-guf/wypatrz/tar.gz/refs/heads/main | tar xz --strip-components=1 -C /repo"]
+    volumes: [repo:/repo]
+  api:
+    image: node:22-alpine
+    restart: unless-stopped
+    depends_on: {fetch: {condition: service_completed_successfully}}
+    environment: {PORT: "3000"}
+    volumes: [repo:/srv:ro]
+    command: ["node","/srv/server/server.js"]
+  web:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: {fetch: {condition: service_completed_successfully}, api: {condition: service_started}}
+    ports: ["80:80","443:443","443:443/udp"]
+    volumes: [repo:/srv:ro, caddy_data:/data, caddy_config:/config]
+    entrypoint: ["caddy","run","--config","/srv/server/Caddyfile","--adapter","caddyfile"]
+volumes: {repo: , caddy_data: , caddy_config: }
