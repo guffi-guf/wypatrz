@@ -287,7 +287,6 @@ button{font-family:inherit;color:inherit;cursor:pointer}
    <div class="pnl">
     <h3><span>Ustawienia</span><em id="optMode"></em></h3>
     <div id="opts"></div>
-    <input id="n2" maxlength="14" placeholder="Imię drugiego gracza" autocomplete="off">
    </div>
   </main>
 
@@ -345,10 +344,9 @@ const MODES=[
  {id:'timed',ic:'',t:'Na czas',d:'Znajdź wybrane rzeczy, zanim minie czas',opts:[{k:'n',l:'Ile miejsc?',v:[5,10,20]},{k:'t',l:'Ile czasu?',v:[60,120,180],f:v=>v/60+' min'}]},
  {id:'flash',ic:'',t:'Błysk',d:'Karta pokazuje się na kilka sekund. Trafisz w miejsce?',opts:[{k:'n',l:'Ile kart?',v:[5,10,20]},{k:'secs',l:'Czas na znalezienie',v:[3,5,10],f:v=>v+' s'}]},
  {id:'five', ic:'',t:'Zestaw 5',d:'Zapamiętaj 5 kart, potem zaznacz ich miejsca z pamięci',opts:[{k:'cnt',l:'Ile rzeczy?',v:[3,5]},{k:'show',l:'Czas na zapamiętanie',v:[5,10,15],f:v=>v+' s'}]},
- {id:'duel', ic:'',t:'Pojedynek 1 na 1',d:'Dwoje graczy na jednym ekranie, na zmianę',opts:[{k:'n',l:'Ile rund?',v:[6,10,20]}]},
  {id:'online',ic:'',t:'Online',d:'Ścigaj się ze znajomymi przez internet',opts:[{k:'n',l:'Ile rund?',v:[5,10,15]}]},
 ];
-const OPT={timed:{n:10,t:120},flash:{n:10,secs:3},five:{cnt:5,show:10},duel:{n:10},online:{n:10}};
+const OPT={timed:{n:10,t:120},flash:{n:10,secs:3},five:{cnt:5,show:10},online:{n:10}};
 const ST={board:BOARDS[0],mode:'free'};
 let muted=false;
 
@@ -387,10 +385,9 @@ $('#bSnd').onclick=()=>{muted=!muted;syncSnd()};
 
 /* ---------- menu ---------- */
 const nn=n=>String(n+1).padStart(2,'0');
-const N2=document.getElementById('n2');
 const RC=document.createElement('input');RC.id='rc';RC.maxLength=4;RC.placeholder='Kod pokoju (puste = nowy pokój)';RC.autocomplete='off';RC.autocapitalize='characters';RC.oninput=()=>{RC.value=RC.value.toUpperCase().replace(/[^A-Z]/g,'');buildTile()};
 function buildMenu(){
-  document.querySelector('.pnl').appendChild(N2);document.querySelector('.pnl').appendChild(RC);
+  document.querySelector('.pnl').appendChild(RC);
   const bd=$('#boards');bd.innerHTML='';
   BOARDS.forEach((b,i)=>{
     const el=document.createElement('button');el.className='map'+(b===ST.board?' sel':'');
@@ -414,9 +411,6 @@ function buildMenu(){
     o.appendChild(d);
   });
   if(m.id==='online'){const g=document.createElement('div');g.className='og';g.innerHTML='<div class="l">Dołączasz do znajomych?</div>';o.appendChild(g);g.appendChild(RC)}
-  if(m.id==='duel'){const g=document.createElement('div');g.className='og';g.innerHTML='<div class="l">Kto jeszcze gra?</div>';o.appendChild(g)}
-  N2.style.display=m.id==='duel'?'block':'none';
-  if(m.id==='duel')o.lastChild.appendChild(N2);
   buildTile();
   const its=ST.board.items,pick=[3,17,31].map(k=>its[k%its.length]);
   $('#fan').innerHTML=pick.map(it=>`<img src="${it.img}" alt="">`).join('');
@@ -434,7 +428,7 @@ const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60
 function modal(t,html){$('#mT').textContent=t;$('#mB').innerHTML=html;$('#modal').classList.add('on')}
 $('#mX').onclick=()=>$('#modal').classList.remove('on');
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')});
-$('#nHelp').onclick=()=>modal('Jak grać?',`<ul><li><b>Wolna zabawa</b> – znajdź wszystko na planszy, dotykając miejsc.</li><li><b>Na czas</b> – znajdź wybrane rzeczy, zanim skończy się czas.</li><li><b>Błysk</b> – karta jest widoczna 3, 5 lub 10 sekund (do wyboru). Trafisz w jej miejsce?</li><li><b>Zestaw 5</b> – zapamiętaj 3 lub 5 kart, potem zaznacz ich miejsca z pamięci.</li><li><b>Pojedynek</b> – dwoje graczy na jednym ekranie, na zmianę.</li><li><b>Online</b> – utwórz pokój i wyślij znajomym kod albo link. Wszyscy szukają tej samej rzeczy naraz, punkt dostaje najszybszy.</li></ul><p>Planszę można przybliżać palcami (szczypanie) albo przyciskami + i −.</p>`);
+$('#nHelp').onclick=()=>modal('Jak grać?',`<ul><li><b>Wolna zabawa</b> – znajdź wszystko na planszy, dotykając miejsc.</li><li><b>Na czas</b> – znajdź wybrane rzeczy, zanim skończy się czas.</li><li><b>Błysk</b> – karta jest widoczna 3, 5 lub 10 sekund (do wyboru). Trafisz w jej miejsce?</li><li><b>Zestaw 5</b> – zapamiętaj 3 lub 5 kart, potem zaznacz ich miejsca z pamięci.</li><li><b>Online</b> – utwórz pokój i wyślij znajomym kod albo link. Wszyscy szukają tej samej rzeczy naraz, punkt dostaje najszybszy.</li></ul><p>Planszę można przybliżać palcami (szczypanie) albo przyciskami + i −.</p>`);
 $('#nBest').onclick=()=>{
   const rows=Object.entries(BEST).map(([k,v])=>{
     const [bid,mid,oj]=k.split('|');const b=BOARDS.find(x=>x.id===bid),m=MODES.find(x=>x.id===mid);if(!b||!m)return '';
@@ -562,9 +556,9 @@ function startGame(){
   if(ST.mode==='online'){onlineStart();return}
   stopGame();
   const b=ST.board,m=ST.mode,o=OPT[m]||{};
-  const name1=(($('#n1')||{value:''}).value.trim()||'Gracz 1'),name2=((document.getElementById('n2')||{value:''}).value.trim()||'Gracz 2');
+  
   lsSet('wypatrz.name',$('#n1').value.trim());
-  G={mode:m,board:b,opt:{...o},found:new Set(),score:0,miss:0,to:[],iv:0,over:false,t0:performance.now(),penalty:0,sel:null,names:[name1,name2],key:bestKey()};
+  G={mode:m,board:b,opt:{...o},found:new Set(),score:0,miss:0,to:[],iv:0,over:false,t0:performance.now(),penalty:0,sel:null,names:[],key:bestKey()};
   $('#menu').classList.remove('on');$('#game').classList.add('on');$('#result').classList.remove('on','mini');
   world.innerHTML='';sizeWorld(b);
   const img=document.createElement('img');img.className='board';img.src=b.img;img.alt='';world.appendChild(img);
@@ -572,7 +566,7 @@ function startGame(){
   document.querySelectorAll('.big-msg').forEach(e=>e.remove());
   const mm=MODES.find(x=>x.id===m);$('#hTitle').textContent=`${mm.t} · ${b.title}`;
   setScore('Wynik 0');setTime('0:00');
-  requestAnimationFrame(()=>{vFit();({free:iFree,timed:iTimed,flash:iFlash,five:iFive,duel:iDuel})[m]()});
+  requestAnimationFrame(()=>{vFit();({free:iFree,timed:iTimed,flash:iFlash,five:iFive})[m]()});
 }
 function onTap(wx,wy){if(!G||G.over||!G.tap)return;G.tap(wx,wy)}
 
@@ -673,28 +667,6 @@ function fiveEnd(){
   $('#panel').innerHTML=`<div class="box"><div class="msg">Tak było!</div><div class="row">${free.map(f=>`<div class="slot ${f.got?'good':'wrong'}"><img src="${f.t.img}" alt=""><i>${f.got?'✓':'✕'}</i></div>`).join('')}</div></div>`;
   setTime('Koniec');after(1300,finish);
 }
-/* ---- tryb: pojedynek ---- */
-function iDuel(){
-  const g=G;g.cards=shuffle(g.board.items).slice(0,g.opt.n);g.i=-1;g.sc=[0,0];g.secs=10;
-  const upd=()=>setScore(`${g.sc[0]} : ${g.sc[1]}`);upd();
-  const next=()=>{
-    if(g.over)return;g.i++;
-    if(g.i>=g.cards.length){finish();return}
-    g.who=g.i%2;g.cur=g.cards[g.i];g.live=true;setTime(`${g.i+1}/${g.cards.length}`);
-    roundCard(g,g.cur,g.secs,g.who);
-    g.rt=after(g.secs*1000,()=>resolve(false,null));
-  };
-  const resolve=(ok,pos)=>{
-    if(!g.live)return;g.live=false;clearTimeout(g.rt);
-    if(ok){g.sc[g.who]++;g.score=g.sc[g.who];mkItem('ok',g.cur);sDing();upd()}
-    else{sBonk();if(pos)mk('bad',pos[0],pos[1],{html:'✕',ttl:900});mkItem('miss',g.cur,true)}
-    after(ok?900:1900,()=>{world.querySelectorAll('.mk').forEach(e=>e.remove());next()});
-  };
-  g.tap=(wx,wy)=>{if(!g.live)return;resolve(hit(g.cur,wx,wy),[wx,wy])};
-  bigMsg('Zaczynamy!',900);after(1000,next);
-}
-
-
 /* ---------- tryb online ---------- */
 const ON={ws:null,room:null,you:null,inGame:false,lock:0,hb:0,item:null};
 const wsUrl=()=>(location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws';
@@ -815,11 +787,8 @@ function finish(){
     ratio=g.score/total;ttl=ratio>=.9?'Super refleks!':ratio>=.5?'Ładnie!':'Trenuj dalej!';sc=`Trafione: ${g.score} z ${total}`;metric=g.score;
   }else if(g.mode==='five'){
     ratio=g.score/g.N;ttl=g.score===g.N?'Świetna pamięć!':g.score>=Math.ceil(g.N*.6)?'Dobra pamięć!':'Spróbuj jeszcze raz!';sc=`Dobre miejsca: ${g.score} z ${g.N}`;metric=g.score;
-  }else{
-    const[a,b]=g.sc;ratio=1;
-    ttl=a===b?'Remis!':`Wygrywa ${g.names[a>b?0:1]}!`;sc=`${g.names[0]} ${a} : ${b} ${g.names[1]}`;ln='Gratulacje dla obojga!';
   }
-  const stars=g.mode==='duel'?3:ratio>=.9?3:ratio>=.6?2:ratio>=.3?1:0;
+  const stars=ratio>=.9?3:ratio>=.6?2:ratio>=.3?1:0;
   $('#rTtl').textContent=ttl;$('#rSc').textContent=sc;$('#rLn').textContent=ln;
   $('#rStars').innerHTML=[0,1,2].map(i=>i<stars?'★':'<s>★</s>').join('');
   let bt='';
