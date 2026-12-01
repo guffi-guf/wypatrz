@@ -394,6 +394,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 #quiz .qh button{width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:18px;cursor:pointer}
 #quiz .qh button.off{opacity:.45}
 #qTitle{flex:1;font-family:'Ultra',Georgia,serif;font-size:19px}
+#quiz .qh button.qtone{width:auto;padding:0 14px;font:inherit;font-weight:700;font-size:13px}
 #qSc{font-weight:700;font-size:14px;background:rgba(255,255,255,.12);padding:8px 14px;border-radius:999px}
 #quiz .qbar{height:6px;margin:0 14px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}#qBar{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#a3e635);transition:width .4s}
 #quiz .qbody{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;max-width:680px;width:100%;margin:0 auto}
@@ -515,7 +516,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 
 <!-- ================= QUIZ ================= -->
 <section id="quiz" class="screen">
- <div class="qh"><button type="button" id="qHome" title="Wyjdź">⌂</button><div id="qTitle">Quiz z głosem</div><button type="button" id="qVoice" title="Czytanie na głos">🔊</button><span id="qSc">0 pkt</span></div>
+ <div class="qh"><button type="button" id="qHome" title="Wyjdź">⌂</button><div id="qTitle">Quiz z głosem</div><button type="button" id="qTone" class="qtone" title="Zmień brzmienie głosu"></button><button type="button" id="qVoice" title="Czytanie na głos">🔊</button><span id="qSc">0 pkt</span></div>
  <div class="mpl" id="qPl" style="display:none"></div>
  <div class="qbar"><span id="qBar"></span></div>
  <div class="qbody">
@@ -1290,13 +1291,14 @@ addEventListener('resize',fitModes);if(document.fonts&&document.fonts.ready)docu
 <script src="quiz.js"></script>
 <script>
 /* ===== QUIZ: czytanie pytań na głos ===== */
-const QZ={n:10,list:[],i:0,score:0,locked:true,cur:null,tok:0,voice:lsGet('wypatrz.qvoice',true),best:lsGet('wypatrz.qbest',{})};
+const TONES={normal:{l:'Normalny',pitch:1.05,rate:.92},wesoly:{l:'Wesoły',pitch:1.4,rate:1.03},spokojny:{l:'Spokojny',pitch:.85,rate:.82}};
+const QZ={tone:lsGet('wypatrz.qtone','normal'),n:10,list:[],i:0,score:0,locked:true,cur:null,tok:0,voice:lsGet('wypatrz.qvoice',true),best:lsGet('wypatrz.qbest',{})};
 const TTS={ok:'speechSynthesis' in window,v:null,
   pick(){if(!this.ok)return;const l=speechSynthesis.getVoices();this.v=l.find(x=>/^pl/i.test(x.lang)&&x.localService)||l.find(x=>/^pl/i.test(x.lang))||null},
   say(txt,cb,onStart){
     if(!this.ok||!QZ.voice){setTimeout(()=>cb&&cb(),0);return}
     const u=new SpeechSynthesisUtterance(txt.replace(/[„”"]/g,'').replace(/WALL-E/g,'Wolli').replace(/\bEVE\b/g,'Ewa'));
-    u.lang='pl-PL';if(this.v)u.voice=this.v;u.rate=.92;u.pitch=1.05;
+    const T=TONES[QZ.tone]||TONES.normal;u.lang='pl-PL';if(this.v)u.voice=this.v;u.rate=T.rate;u.pitch=T.pitch;
     let done=false,t;const fin=()=>{if(done)return;done=true;clearTimeout(t);cb&&cb()};
     u.onstart=()=>onStart&&onStart();u.onend=fin;u.onerror=fin;
     t=setTimeout(fin,Math.max(5000,txt.length*140));
@@ -1306,7 +1308,8 @@ if(TTS.ok){TTS.pick();speechSynthesis.onvoiceschanged=()=>TTS.pick()}
 function qShuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const QL=['A','B','C'];
 function qImg(id){const im=$('#qImg');im.style.display='none';if(!id)return;im.onload=()=>{im.style.display=''};im.onerror=()=>{im.style.display='none'};im.src='img/q/'+String(id).padStart(2,'0')+'.webp'}
-function qVoiceBtn(){const b=$('#qVoice');b.textContent=QZ.voice?'🔊':'🔇';b.classList.toggle('off',!QZ.voice)}
+function qToneBtn(){$('#qTone').textContent='🎭 '+(TONES[QZ.tone]||TONES.normal).l}
+function qVoiceBtn(){qToneBtn();const b=$('#qVoice');b.textContent=QZ.voice?'🔊':'🔇';b.classList.toggle('off',!QZ.voice)}
 function qTab(t){
   $('#qSolo').style.display=t==='solo'?'':'none';$('#qOn').style.display=t==='on'?'':'none';
   document.querySelectorAll('.qtab button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
@@ -1389,6 +1392,7 @@ $('#qStart').querySelectorAll('.qlen button').forEach(b=>b.onclick=()=>{QZ.n=+b.
 $('#qAns').addEventListener('click',e=>{const b=e.target.closest('.qa');if(b)qPick(+b.dataset.k)});
 $('#qNx').onclick=qNext;
 $('#qRe').onclick=()=>{if(QZ.locked)return;TTS.stop();qRead(++QZ.tok)};
+$('#qTone').onclick=()=>{const k=Object.keys(TONES);QZ.tone=k[(k.indexOf(QZ.tone)+1)%k.length];lsSet('wypatrz.qtone',QZ.tone);qToneBtn();TTS.stop();if(QZ.cur&&!QZ.locked&&!$('#qStart').classList.contains('on'))qRead(++QZ.tok);else TTS.say('Cześć! Tak teraz brzmię.')};
 $('#qVoice').onclick=()=>{QZ.voice=!QZ.voice;lsSet('wypatrz.qvoice',QZ.voice);qVoiceBtn();if(!QZ.voice)TTS.stop()};
 
 /* ---------- QUIZ online ---------- */
