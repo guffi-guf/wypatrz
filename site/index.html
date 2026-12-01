@@ -343,12 +343,12 @@ const BOARDS=window.BOARDS;
 const MODES=[
  {id:'free', ic:'',t:'Wolna zabawa',d:'Szukaj wszystkiego bez pośpiechu',opts:[]},
  {id:'timed',ic:'',t:'Na czas',d:'Znajdź wybrane rzeczy, zanim minie czas',opts:[{k:'n',l:'Ile miejsc?',v:[5,10,20]},{k:'t',l:'Ile czasu?',v:[60,120,180],f:v=>v/60+' min'}]},
- {id:'flash',ic:'',t:'Błysk',d:'Karta pokazuje się na 3 sekundy. Trafisz w miejsce?',opts:[{k:'n',l:'Ile kart?',v:[5,10,20]}]},
+ {id:'flash',ic:'',t:'Błysk',d:'Karta pokazuje się na kilka sekund. Trafisz w miejsce?',opts:[{k:'n',l:'Ile kart?',v:[5,10,20]},{k:'secs',l:'Czas na znalezienie',v:[3,5,10],f:v=>v+' s'}]},
  {id:'five', ic:'',t:'Zestaw 5',d:'Zapamiętaj 5 kart, potem zaznacz ich miejsca z pamięci',opts:[{k:'show',l:'Czas na zapamiętanie',v:[5,10,15],f:v=>v+' s'}]},
  {id:'duel', ic:'',t:'Pojedynek 1 na 1',d:'Dwoje graczy na jednym ekranie, na zmianę',opts:[{k:'n',l:'Ile rund?',v:[6,10,20]}]},
  {id:'online',ic:'',t:'Online',d:'Ścigaj się ze znajomymi przez internet',opts:[{k:'n',l:'Ile rund?',v:[5,10,15]}]},
 ];
-const OPT={timed:{n:10,t:120},flash:{n:10},five:{show:10},duel:{n:10},online:{n:10}};
+const OPT={timed:{n:10,t:120},flash:{n:10,secs:3},five:{show:10},duel:{n:10},online:{n:10}};
 const ST={board:BOARDS[0],mode:'free'};
 let muted=false;
 
@@ -434,7 +434,7 @@ const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60
 function modal(t,html){$('#mT').textContent=t;$('#mB').innerHTML=html;$('#modal').classList.add('on')}
 $('#mX').onclick=()=>$('#modal').classList.remove('on');
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')});
-$('#nHelp').onclick=()=>modal('Jak grać?',`<ul><li><b>Wolna zabawa</b> – znajdź wszystko na planszy, dotykając miejsc.</li><li><b>Na czas</b> – znajdź wybrane rzeczy, zanim skończy się czas.</li><li><b>Błysk</b> – karta jest widoczna 3 sekundy. Trafisz w jej miejsce?</li><li><b>Zestaw 5</b> – zapamiętaj 5 kart, potem zaznacz ich miejsca z pamięci.</li><li><b>Pojedynek</b> – dwoje graczy na jednym ekranie, na zmianę.</li><li><b>Online</b> – utwórz pokój i wyślij znajomym kod albo link. Wszyscy szukają tej samej rzeczy naraz, punkt dostaje najszybszy.</li></ul><p>Planszę można przybliżać palcami (szczypanie) albo przyciskami + i −.</p>`);
+$('#nHelp').onclick=()=>modal('Jak grać?',`<ul><li><b>Wolna zabawa</b> – znajdź wszystko na planszy, dotykając miejsc.</li><li><b>Na czas</b> – znajdź wybrane rzeczy, zanim skończy się czas.</li><li><b>Błysk</b> – karta jest widoczna 3, 5 lub 10 sekund (do wyboru). Trafisz w jej miejsce?</li><li><b>Zestaw 5</b> – zapamiętaj 5 kart, potem zaznacz ich miejsca z pamięci.</li><li><b>Pojedynek</b> – dwoje graczy na jednym ekranie, na zmianę.</li><li><b>Online</b> – utwórz pokój i wyślij znajomym kod albo link. Wszyscy szukają tej samej rzeczy naraz, punkt dostaje najszybszy.</li></ul><p>Planszę można przybliżać palcami (szczypanie) albo przyciskami + i −.</p>`);
 $('#nBest').onclick=()=>{
   const rows=Object.entries(BEST).map(([k,v])=>{
     const [bid,mid,oj]=k.split('|');const b=BOARDS.find(x=>x.id===bid),m=MODES.find(x=>x.id===mid);if(!b||!m)return '';
@@ -614,7 +614,7 @@ function roundCard(g,it,secs,who){
 }
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function iFlash(){
-  const g=G;g.cards=shuffle(g.board.items).slice(0,g.opt.n);g.i=-1;g.secs=3;
+  const g=G;g.cards=shuffle(g.board.items).slice(0,g.opt.n);g.i=-1;g.secs=g.opt.secs||3;
   setScore(`Wynik 0`);setTime(`0/${g.cards.length}`);
   const next=()=>{
     if(g.over)return;g.i++;
