@@ -165,18 +165,18 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 #panel .turn{padding:3px 16px;border-radius:99px;background:var(--pc);color:#fff;font-weight:500;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
 #panel .box.edp{flex-direction:row;gap:12px;padding:6px 18px 6px 8px;text-align:left}
 #panel .box.edp .big{width:60px;height:60px}
-#tray{flex:0 0 auto;background:var(--bg);border-top:1px solid var(--line);color:#cfcac0;padding:8px 10px 10px;display:none}
+#tray{flex:0 0 auto;background:#000;border-top:1px solid var(--line);color:#cfcac0;padding:8px 10px 10px;display:none}
 #tray.on{display:block}
 #trayTop{display:flex;align-items:center;gap:10px;margin-bottom:6px;font-size:13px;letter-spacing:.08em;text-transform:uppercase}
 #trayTop .hb,#edBar .hb{font-size:13px;min-height:32px;padding:2px 12px;letter-spacing:.04em}
 #edBar{display:none;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px;font-size:13px}
 #chips{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x proximity}
-.chip{flex:0 0 auto;width:80px;border:2px solid transparent;border-radius:14px;background:var(--paper);color:var(--ink);padding:2px 2px 4px;text-align:center;position:relative;scroll-snap-align:start;transition:.2s}
+.chip{flex:0 0 auto;width:54px;border:2px solid transparent;border-radius:14px;background:var(--paper);color:var(--ink);padding:2px 2px 4px;text-align:center;position:relative;scroll-snap-align:start;transition:.2s}
 .chip img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
-.chip span{display:block;font-size:11px;line-height:1.1;min-height:2.2em;font-weight:500;padding:0 2px}
+.chip span{display:block;font-size:9px;line-height:1.1;min-height:2.2em;font-weight:500;padding:0 2px}
 .chip.sel{border-color:var(--gold);background:#fff;transform:translateY(-3px)}
 .chip.done{opacity:.32;filter:grayscale(1)}
-.chip.done::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;font-size:34px;color:var(--ink);font-weight:500}
+.chip.done::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;font-size:24px;color:var(--ink);font-weight:500}
 .chip .cn{position:absolute;left:4px;top:3px;z-index:2;font-size:10.5px;font-weight:500;background:var(--ink);color:var(--paper);border-radius:99px;padding:0 6px}
 .chip .cd{position:absolute;right:5px;top:5px;z-index:2;width:8px;height:8px;border-radius:50%;background:var(--gold)}
 .big-msg{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:6;font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(36px,10vw,76px);color:var(--paper);text-shadow:0 2px 30px rgba(0,0,0,.8),0 0 2px rgba(0,0,0,.6);pointer-events:none;animation:fadein .5s ease;text-align:center;line-height:1;white-space:nowrap}
@@ -184,16 +184,10 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 
 /* ---------- GAME: telefon = plansza na całym ekranie, karty na dole ---------- */
 @media (max-width:860px){
-  #stageWrap{position:absolute;inset:0;flex:none}
-  #hdr{position:absolute;left:0;right:0;top:0;z-index:8;background:linear-gradient(rgba(11,11,14,.85),rgba(11,11,14,0));border:0;padding:max(8px,env(safe-area-inset-top)) 10px 22px;pointer-events:none}
-  #hdr>*{pointer-events:auto}
-  #hdr .hb,#hdr .pill{background:rgba(11,11,14,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
   #hTitle{visibility:hidden}
-  #game.edit #tray{background:rgba(11,11,14,.94);padding-top:10px}
-  #tray{position:absolute;left:0;right:0;bottom:0;z-index:8;border:0;background:linear-gradient(rgba(11,11,14,0),rgba(11,11,14,.9) 30%);padding:26px 10px max(10px,env(safe-area-inset-bottom))}
-  #trayTop{text-shadow:0 1px 6px #000}
+  #tray{padding:8px 8px max(8px,env(safe-area-inset-bottom))}
   #panel{top:auto;bottom:0;padding:10px 10px max(12px,env(safe-area-inset-bottom))}
-  #game.edit #panel{top:max(60px,calc(env(safe-area-inset-top) + 52px));bottom:auto;padding:0 10px}
+  #game.edit #panel{top:60px;bottom:auto;padding:0 10px}
   #zoom{top:50%;bottom:auto;transform:translateY(-50%);right:10px}
   #result.mini{padding-bottom:max(14px,env(safe-area-inset-bottom))}
 }
@@ -397,7 +391,7 @@ const view=$('#view'),world=$('#world');
 const V={s:1,tx:0,ty:0,min:1,W:1024,H:1536};
 function sizeWorld(b){V.W=b.W;V.H=b.H;world.style.width=b.W+'px';world.style.height=b.H+'px'}
 const isMob=()=>window.matchMedia('(max-width:860px)').matches;
-function vMin(){const w=view.clientWidth,h=view.clientHeight;V.min=isMob()?Math.max(w/V.W,h/V.H):Math.min(w/V.W,h/V.H);V.max=Math.max(V.min*6,2.2)}
+function vMin(){const w=view.clientWidth,h=view.clientHeight;V.min=Math.min(w/V.W,h/V.H);V.max=Math.max(V.min*6,2.2)}
 function vApply(){
   const w=view.clientWidth,h=view.clientHeight,ws=V.W*V.s,hs=V.H*V.s;
   V.tx=ws<=w?(w-ws)/2:Math.min(0,Math.max(w-ws,V.tx));
