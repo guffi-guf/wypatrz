@@ -7,7 +7,7 @@
 <link rel="apple-touch-icon" href="img/icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Ultra&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
   --bg:#0b0b0e;--frame:#111114;--line:#2a2a31;--paper:#f2efe9;--paper2:#e6e2d9;--ink:#17171b;--mute:#77726a;
@@ -290,6 +290,54 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .fx{position:fixed;top:-40px;z-index:30;color:var(--gold);pointer-events:none;animation:fall linear forwards;opacity:.9}
 .fx:nth-child(3n){color:#fff}
 @keyframes fall{to{transform:translateY(112vh) rotate(180deg);opacity:.1}}
+/* ===== PODGLĄD v2: gradienty zamiast bieli, bento trybów ===== */
+.rail{background:linear-gradient(180deg,#1c2b52,#2b1736 88%)}
+.rail button{color:#dfe3f5}.rail button:hover{background:rgba(255,255,255,.12)}.rail button.on{background:#fff;color:#1c2b52}
+.logo{background:linear-gradient(135deg,#3b82f6,#7c3aed)}.logo svg path{fill:#fff}
+.ava{background:linear-gradient(135deg,#be123c,#7c3aed);color:#fff;border-color:rgba(255,255,255,.3)}
+.search{background:linear-gradient(135deg,#1c2b52,#34173f);border:1px solid rgba(255,255,255,.12)}.search svg{color:#aab4d8}.search input{color:#fff}.search input::placeholder{color:#8f98bd}
+.avb{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.25);color:#dfe3f5}
+.pnl{background:linear-gradient(135deg,#17254a,#2a1634);color:#eceaf6;border:1px solid rgba(255,255,255,.08)}
+.pnl h3{color:#9aa4cc}.pnl h3 em{color:#fff}.og .l{color:#9aa4cc}.pnl .none{color:#aab2d6}
+.chips button{border-color:rgba(255,255,255,.3);color:#eceaf6}.chips button:hover{border-color:#fff}.chips button.sel{background:#fff;color:#1c2b52;border-color:#fff}
+#rc{background:rgba(255,255,255,.08)!important;color:#fff!important;border-color:rgba(255,255,255,.3)!important}
+.tile{background:linear-gradient(135deg,#f59e0b,#e11d48 68%,#9d174d);color:#fff;box-shadow:0 10px 30px rgba(225,29,72,.25)}
+.tile .sm{color:rgba(255,255,255,.88)}.tile .go{border-color:#fff}.tile:hover .go{background:#fff;color:#be123c}
+
+/* tryby: lista, duże numery i napisy na całą kratkę */
+.md{container-type:size;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr;align-items:center;column-gap:4cqh;padding:0 18px;border-radius:18px;color:#fff;
+  font-family:'Poppins',var(--serif),sans-serif;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 6px 18px rgba(0,0,0,.35);
+  filter:saturate(.75) brightness(.78);transition:filter .25s,box-shadow .25s,transform .25s;overflow:hidden}
+.md:hover{filter:saturate(1) brightness(1)}
+.md[data-m=free]{background:linear-gradient(120deg,#1e3a8a,#3b82f6)}
+.md[data-m=timed]{background:linear-gradient(120deg,#7f1d1d,#be123c)}
+.md[data-m=flash]{background:linear-gradient(120deg,#312e81,#7c3aed 60%,#c026d3)}
+.md[data-m=five]{background:linear-gradient(120deg,#0f4c5c,#0ea5a4)}
+.md[data-m=online]{background:linear-gradient(120deg,#7c2d12,#ea580c)}
+.md.sel{filter:none;box-shadow:0 0 0 2px rgba(255,255,255,.92),0 10px 28px rgba(0,0,0,.5)}
+.md .num{font-family:'Poppins',sans-serif;font-weight:700;font-size:min(70cqh,52px);line-height:1;color:rgba(255,255,255,.45);letter-spacing:-.03em;min-width:0;font-variant-numeric:tabular-nums}
+.md.sel .num{color:#fff}
+.md .mt{font-weight:700;font-size:min(36cqh,27px);line-height:1.05;letter-spacing:-.01em;white-space:nowrap;overflow:visible;text-overflow:clip}
+.md.sel .mt{font-size:min(30cqh,30px)}
+.md .mdesc{grid-column:2;display:none;color:rgba(255,255,255,.92);font-weight:500;font-size:min(15cqh,13px);line-height:1.25;padding-top:3px}
+.md.sel{grid-template-rows:auto auto;align-content:center}
+.md.sel .num{grid-row:1/3;align-self:center;font-size:min(62cqh,64px)}
+.md.sel .mt{grid-column:2;align-self:end}
+.md.sel .mdesc{display:block;align-self:start}
+.md.sel .num{grid-column:1}
+@media (max-width:820px){
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.md{height:92px;min-height:92px;padding:10px 12px;grid-template-columns:1fr;grid-template-rows:1fr auto;align-items:end;row-gap:0}
+.md .num{font-size:40px;align-self:start}
+.md .mt{font-size:min(4vw,17px);align-self:end;letter-spacing:-.02em}
+.md.sel{order:-1;grid-column:1/-1;height:112px;min-height:112px;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto;align-items:center;column-gap:16px;padding:0 18px}
+.md.sel .num{font-size:60px;align-self:center}
+.md.sel .mt{font-size:26px;align-self:end}
+}
+.md .num,.md .mt{font-family:'Ultra',Georgia,serif;font-weight:400;letter-spacing:0}
+.md .num{font-size:min(62cqh,46px)}.md.sel .num{font-size:min(60cqh,58px)}
+.md .mt{min-width:0;overflow:hidden}
+@media (max-width:820px){.md .num{font-size:34px}.md.sel .num{font-size:52px}.md .mt{font-size:15px}.md.sel .mt{font-size:24px}}
 </style>
 </head>
 <body>
@@ -425,10 +473,11 @@ function buildMenu(){
   });
   const md=$('#modes');md.innerHTML='';
   MODES.forEach((m,i)=>{
-    const el=document.createElement('button');el.className='md'+(m.id===ST.mode?' sel':'');
+    const el=document.createElement('button');el.className='md'+(m.id===ST.mode?' sel':'');el.dataset.m=m.id;
     el.innerHTML=`<span class="num">${nn(i)}</span><span class="mt">${m.t}</span><span class="mdesc">${m.d}</span>`;
     el.onclick=()=>{ST.mode=m.id;buildMenu();showBest()};md.appendChild(el);
   });
+  requestAnimationFrame(()=>window.fitModes&&fitModes());
   const m=MODES.find(x=>x.id===ST.mode),o=$('#opts');o.innerHTML='';
   $('#optMode').textContent=m.t;
   if(!m.opts.length)o.innerHTML='<div class="none">Ten tryb nie ma dodatkowych ustawień. Wystarczy grać!</div>';
@@ -928,6 +977,10 @@ if(ACC){lockName();apiCall('me',undefined,ACC.token).then(j=>{adopt(j.data);chec
 try{const q=new URLSearchParams(location.search).get('room');if(q&&/^[A-Za-z]{4}$/.test(q)){ST.mode='online';RC.value=q.toUpperCase()}}catch(e){}
 buildMenu();showBest();syncAva();
 window.__dbg={get G(){return G},ST,OPT,V}; // pomoc przy testowaniu
+</script>
+<script>
+function fitModes(){document.querySelectorAll('#modes .mt').forEach(t=>{t.style.fontSize='';let f=parseFloat(getComputedStyle(t).fontSize);while(t.scrollWidth>t.clientWidth+1&&f>9){f-=.5;t.style.fontSize=f+'px'}})}
+addEventListener('resize',fitModes);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitModes);
 </script>
 </body>
 </html>
