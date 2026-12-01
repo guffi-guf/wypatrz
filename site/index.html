@@ -419,7 +419,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .qcard{position:relative;background:linear-gradient(160deg,#0f3d5e,#1e3a8a 60%,#4c1d95);border-radius:26px;padding:26px;width:100%;max-width:400px;box-shadow:0 30px 80px rgba(0,0,0,.5);text-align:center}
 .qcard h2{font-family:'Ultra',Georgia,serif;font-weight:400;font-size:26px;margin:0 0 8px}
 .qcard p{font-size:14px;line-height:1.45;opacity:.85;margin:0 0 16px}
-.qcard .qlen{display:flex;gap:8px;justify-content:center;margin-bottom:16px}
+.qcard .qlen{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px}
 .qcard .qlen button{font:inherit;font-weight:700;border:2px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:999px;padding:8px 18px;cursor:pointer}
 .qcard .qlen button.on{background:#fff;color:#0a1a33;border-color:#fff}
 .qgo{width:100%;background:linear-gradient(120deg,#22d3ee,#84cc16);color:#06251a;font-size:17px;margin-top:4px}
@@ -529,7 +529,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
  <div id="qStart" class="on"><div class="qcard"><h2>Quiz z głosem</h2>
   <div class="qtab"><button type="button" data-t="solo" class="on">Solo</button><button type="button" data-t="on">Online</button></div>
   <div id="qSolo"><p>Przeczytam pytanie i trzy odpowiedzi. Stuknij tę, którą uważasz za dobrą – powiem, czy miałeś rację. Pytania o bajki i filmy animowane.</p>
-  <div class="qlen"><button type="button" data-n="10" class="on">10 pytań</button><button type="button" data-n="25">25</button><button type="button" data-n="50">Wszystkie 50</button></div>
+  <div class="qlen"><button type="button" data-n="10" class="on">10 pytań</button><button type="button" data-n="25">25</button><button type="button" data-n="50">50</button><button type="button" data-n="100">Wszystkie 100</button></div>
   <button type="button" class="qgo" id="qGo">Zaczynamy!</button></div>
   <div id="qOn" style="display:none"><p>10 pytań, 2–6 graczy. Każdy słyszy je na swoim telefonie. Pierwsza dobra odpowiedź to 2 punkty, kolejne po 1.</p>
   <input id="qName" maxlength="14" placeholder="Twoje imię" autocomplete="off">
