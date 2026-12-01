@@ -93,6 +93,8 @@ function onMsg(c,m){
       leave(c);c.name=clean(m.name,'Gracz');c.av=Number.isInteger(m.av)?m.av:-1;c.score=0;
       let base=c.name,n=2;while(r.players.some(p=>p.name===c.name))c.name=base.slice(0,12)+' '+(n++);
       r.players.push(c);c.room=r;sync(r);break}
+    case 'board':{const r=c.room;if(!r||r.host!==c.id||r.state!=='lobby')break;
+      const b=boards().find(x=>x.id===m.id);if(!b)break;r.board=b.id;sync(r);break}
     case 'start':{const r=c.room;if(!r||r.host!==c.id||r.state!=='lobby')break;
       if(r.players.length<2){send(c,{t:'err',msg:'Potrzeba przynajmniej dwóch graczy.'});break}
       startGame(r);break}
