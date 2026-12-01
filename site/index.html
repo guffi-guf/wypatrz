@@ -338,6 +338,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .md .num{font-size:min(62cqh,46px)}.md.sel .num{font-size:min(60cqh,58px)}
 .md .mt{min-width:0;overflow:hidden}
 @media (max-width:820px){.md .num{font-size:34px}.md.sel .num{font-size:52px}.md .mt{font-size:15px}.md.sel .mt{font-size:24px}}
+.ahint{font-size:13px;opacity:.75;margin:6px 0}.rech{margin:18px 0 6px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
 </style>
 </head>
 <body>
@@ -507,15 +508,20 @@ function modal(t,html){$('#mT').textContent=t;$('#mB').innerHTML=html;$('#modal'
 $('#mX').onclick=()=>$('#modal').classList.remove('on');
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')});
 $('#nHelp').onclick=()=>modal('Jak grać?',`<ul><li><b>Wolna zabawa</b> – znajdź wszystko na planszy, dotykając miejsc.</li><li><b>Na czas</b> – znajdź wybrane rzeczy, zanim skończy się czas.</li><li><b>Błysk</b> – karta jest widoczna 3, 5 lub 10 sekund (do wyboru). Trafisz w jej miejsce?</li><li><b>Zapamiętywanie</b> – zapamiętaj 3 lub 5 kart, potem zaznacz ich miejsca z pamięci.</li><li><b>Online</b> – utwórz pokój i wyślij znajomym kod albo link. Wszyscy szukają tej samej rzeczy naraz, punkt dostaje najszybszy.</li></ul><p>Planszę można przybliżać palcami (szczypanie) albo przyciskami + i −.</p>`);
-$('#nBest').onclick=()=>{
+function openAch(){
+  const done=ACHS.filter(a=>ACH[a.id]).length;
+  const list=ACHS.map(a=>{const [c,m]=a.p(STATS),got=!!ACH[a.id],pc=Math.min(100,Math.round(c/m*100));
+    return `<div class="ach${got?' got':''}"><i>${got?'🏆':'🔒'}</i><div><b>${esc(a.n)}</b><small>${esc(a.d)}</small>${got?'':`<span class="pb"><u style="width:${pc}%"></u></span><em>${Math.min(c,m)} / ${m}</em>`}</div></div>`}).join('');
   const rows=Object.entries(BEST).map(([k,v])=>{
     const [bid,mid,oj]=k.split('|');const b=BOARDS.find(x=>x.id===bid),m=MODES.find(x=>x.id===mid);if(!b||!m)return '';
     let o={};try{o=JSON.parse(oj)}catch(e){}
     const det=Object.values(o).join(' / ');
     const val=mid==='free'?fmt(v):mid==='timed'?Math.floor(v/1000)+' pkt':v+' pkt';
     return `<div class="row"><span>${m.t}${det?' ('+det+')':''}<br><small>${b.title}</small></span><b>${val}</b></div>`}).join('');
-  modal('Twoje rekordy',rows||'<p>Jeszcze nic tu nie ma. Zagraj pierwszą partię!</p>');
-};
+  const hint=ACC?'':`<p class="ahint">Zaloguj się w profilu (kółko na dole paska), żeby osiągnięcia były zapisane na koncie.</p>`;
+  modal('Osiągnięcia',`<div class="astat">Zdobyte: <b>${done}</b> z ${ACHS.length}</div>${hint}<div class="alist">${list}</div><h4 class="rech">Twoje rekordy</h4>${rows||'<p>Jeszcze nic tu nie ma. Zagraj pierwszą partię!</p>'}`)}
+$('#nBest').onclick=openAch;
+$('#nBest').title='Osiągnięcia i rekordy';
 function syncSnd(){$('#bSnd').style.opacity=muted?.45:1;$('#bSnd').textContent=muted?'Cisza':'Dźwięk';$('#nSnd').style.opacity=muted?.4:1}
 $('#nSnd').onclick=()=>{muted=!muted;syncSnd()};
 function syncAva(){if(avSel>=0)return;const v=$('#n1').value.trim();$('#ava').textContent=v?v[0].toUpperCase():'·'}
@@ -963,12 +969,10 @@ async function logout(){
   try{if(t)await apiCall('logout',{},t)}catch(e){}
   $('#n1').value='';lsSet('wypatrz.name','');lockName();openAcc()}
 function openAcc(){
-  const done=ACHS.filter(a=>ACH[a.id]).length;
   const top=ACC?`<p>Zalogowano jako <b>${esc(ACC.name)}</b>. Osiągnięcia i rekordy zapisują się na koncie.</p><button type="button" id="aOut">Wyloguj</button>`
    :`<p>Zaloguj się lub załóż konto – osiągnięcia i rekordy będą zapisane i dostępne na każdym urządzeniu.</p><form id="aF"><input id="aN" placeholder="Nick" maxlength="14" autocomplete="username" autocapitalize="off"><input id="aP" type="password" placeholder="Hasło (min. 4 znaki)" autocomplete="current-password"><div class="arow"><button type="submit">Zaloguj</button><button type="button" id="aReg" class="g">Załóż konto</button></div><div class="aerr" id="aErr"></div></form>`;
-  const list=ACHS.map(a=>{const [c,m]=a.p(STATS),got=!!ACH[a.id],pc=Math.min(100,Math.round(c/m*100));
-    return `<div class="ach${got?' got':''}"><i>${got?'🏆':'🔒'}</i><div><b>${esc(a.n)}</b><small>${esc(a.d)}</small>${got?'':`<span class="pb"><u style="width:${pc}%"></u></span><em>${Math.min(c,m)} / ${m}</em>`}</div></div>`}).join('');
-  modal('Konto i osiągnięcia',top+`<div class="astat">Zdobyte: <b>${done}</b> z ${ACHS.length}</div><div class="alist">${list}</div>`);
+  const done=ACHS.filter(a=>ACH[a.id]).length;
+  modal('Konto',top+`<div class="astat">Osiągnięcia: <b>${done}</b> z ${ACHS.length} – zobaczysz je pod pucharkiem.</div>`);
   const f=$('#aF');if(f){f.onsubmit=e=>{e.preventDefault();authDo('login')};$('#aReg').onclick=()=>authDo('register')}
   const o=$('#aOut');if(o)o.onclick=logout}
 $('#ava').onclick=openAcc;
