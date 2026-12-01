@@ -341,6 +341,52 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .ahint{font-size:13px;opacity:.75;margin:6px 0}.rech{margin:18px 0 6px;font-size:14px;letter-spacing:.08em;text-transform:uppercase;opacity:.8}
 .mbox .mclose{position:sticky;top:0;float:right;z-index:2;width:34px;height:34px;margin:-8px -10px 0 8px;padding:0;display:grid;place-items:center;border-radius:50%;background:rgba(23,23,27,.08);color:var(--ink);font-size:24px;line-height:1;letter-spacing:0}.mbox .mclose:hover{background:rgba(23,23,27,.18)}
 @media (max-width:820px),(pointer:coarse){#zoom{display:none!important}}
+
+@media (max-width:820px){.md.wide{grid-column:1/-1;height:70px;min-height:70px;grid-template-columns:auto minmax(0,1fr);grid-template-rows:1fr;align-items:center;column-gap:14px;padding:0 18px}.md.wide .num{align-self:center;font-size:32px}.md.wide .mt{align-self:center}}
+#memo{flex-direction:column;background:radial-gradient(ellipse at 50% 0,#2a1f4a,#120d24 72%);color:#fff;font-family:'Poppins',Inter,sans-serif}
+#memo .mh{display:flex;align-items:center;gap:10px;padding:10px 14px}
+#memo .mh button{width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:18px}
+#mTitle{flex:1;font-family:'Ultra',Georgia,serif;font-size:19px}
+#mLeft{font-size:13px;opacity:.75;font-weight:600}
+.mpl{display:flex;gap:8px;padding:0 14px 8px;overflow-x:auto;scrollbar-width:none}
+.mp{display:flex;align-items:center;gap:8px;padding:5px 14px 5px 5px;border-radius:999px;background:rgba(255,255,255,.1);border:2px solid transparent;white-space:nowrap;font-weight:600;font-size:14px;transition:all .25s}
+.mp.turn{border-color:#fbbf24;background:rgba(251,191,36,.2);box-shadow:0 0 18px rgba(251,191,36,.4)}
+.mp img,.mp .nav{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.15);display:block}
+.mp b{font-family:'Ultra',Georgia,serif;font-weight:400;margin-left:2px}
+.mbar{height:5px;margin:0 14px 8px;background:rgba(255,255,255,.12);border-radius:3px;overflow:hidden}.mbar i{display:block;height:100%;background:#fbbf24;transform-origin:left;transform:scaleX(0)}
+.mwrap{flex:1 1 0;height:0;min-height:0;display:grid;place-items:center;padding:0 10px 14px;position:relative;overflow:hidden}
+.mgrid{display:grid;gap:8px;justify-content:center;align-content:center}
+.mc{perspective:800px;border:0;background:none;padding:0;width:100%;height:100%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.mc .in{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.3,.7,.3,1)}
+.mc.up .in{transform:rotateY(180deg)}
+.mc .f,.mc .b{position:absolute;inset:0;border-radius:15%;backface-visibility:hidden;-webkit-backface-visibility:hidden;overflow:hidden;box-shadow:0 5px 14px rgba(0,0,0,.45)}.mc .b{box-shadow:none;filter:drop-shadow(0 5px 8px rgba(0,0,0,.45));overflow:visible}
+.mc .b{background:url(img/memo/back.webp) center/100% 100% no-repeat;border:0;border-radius:0}
+.mc .b span{font-family:'Ultra',Georgia,serif;font-size:calc(var(--s,60px)*.5);color:rgba(255,255,255,.9);text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.mc .f{transform:rotateY(180deg)}.mc .f img{width:100%;height:100%;display:block}
+.mc.gone{transition:opacity .45s,transform .45s;opacity:0;transform:scale(.35);pointer-events:none}
+#mMsg{position:absolute;left:50%;bottom:22px;transform:translate(-50%,20px);background:#fbbf24;color:#2a1f4a;font-weight:700;padding:10px 20px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s;z-index:4;white-space:nowrap}
+#mMsg.on{opacity:1;transform:translate(-50%,0)}
+#mEnd{position:absolute;inset:0;background:rgba(8,8,16,.8);backdrop-filter:blur(6px);display:none;place-items:center;z-index:6;padding:16px}
+#mEnd.on{display:grid}
+#mEnd .mcard{background:var(--paper);color:var(--ink);border-radius:26px;padding:26px;width:100%;max-width:400px;text-align:center}
+#mEnd .mt1{font-family:'Ultra',Georgia,serif;font-size:26px;margin-bottom:14px}
+.mrow{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #d6d0c4;border-radius:999px;padding:5px 16px 5px 14px;margin:6px 0;font-weight:600;text-align:left}
+.mrow img,.mrow .nav{width:32px;height:32px;border-radius:50%;background:var(--paper2);display:block}.mrow .mn{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mrow b{font-family:'Ultra',Georgia,serif;font-weight:400}
+#mEnd .mbt{display:flex;gap:8px;justify-content:center;margin-top:16px}
+#mEnd .mbt button{padding:11px 22px;border-radius:999px;border:1px solid var(--ink);background:transparent;color:var(--ink);font-weight:600;font-size:14px}#mEnd .mbt button:first-child{background:var(--ink);color:var(--paper)}
+
+#pw{position:fixed;inset:0;z-index:55;display:none;place-items:center;background:rgba(8,8,10,.82);backdrop-filter:blur(6px);padding:16px}#pw.on{display:grid}
+#pw .pcard{position:relative;background:linear-gradient(160deg,#2a1f4a,#4a1d5e 60%,#831843);color:#fff;border-radius:26px;padding:26px;width:100%;max-width:400px;box-shadow:0 30px 80px rgba(0,0,0,.6);font-family:'Poppins',Inter,sans-serif}
+#pw .ptt{font-family:'Ultra',Georgia,serif;font-size:28px;margin-bottom:8px;padding-right:36px}
+#pw p{font-size:14px;line-height:1.45;opacity:.85;margin:0 0 16px}
+#pw input{display:block;width:100%;padding:12px 16px;border-radius:14px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:16px;margin-bottom:12px}
+#pw input::placeholder{color:rgba(255,255,255,.55)}
+#pw button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:13px 24px;cursor:pointer}
+#pw .pgo{width:100%;background:linear-gradient(120deg,#f59e0b,#e11d48);color:#fff;font-size:16px}
+#pw .por{text-align:center;font-size:12.5px;opacity:.7;margin:16px 0 10px;letter-spacing:.06em}
+#pw .pj{display:flex;gap:8px}#pw .pj input{margin:0;text-transform:uppercase;letter-spacing:.3em;text-align:center;font-family:'Ultra',Georgia,serif}
+#pw .pj button{background:#fff;color:#2a1f4a}#pw .pj button[disabled]{opacity:.4;cursor:default}
+#pw .pcl{position:absolute;top:14px;right:14px;width:34px;height:34px;padding:0!important;border-radius:50%!important;background:rgba(255,255,255,.15);color:#fff;font-size:22px;line-height:1;display:grid;place-items:center}
 </style>
 </head>
 <body>
@@ -356,6 +402,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
     <button id="nSnd" title="Dźwięk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></button>
     <button id="nHelp" title="Jak grać"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.4-1 .9-1 1.700M12 17h.01"/></svg></button>
     <span class="sp"></span>
+    <button id="nPary" title="Pary online"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="10" height="13" rx="2" transform="rotate(-10 8 12)"/><rect x="11" y="5" width="10" height="13" rx="2" transform="rotate(10 16 11)"/><path d="M15.500 10.500v.01M16.500 13.500v.01"/></svg></button>
     <div class="ava" id="ava">·</div>
    </nav>
   </aside>
@@ -412,6 +459,24 @@ button{font-family:inherit;color:inherit;cursor:pointer}
    <div class="ttl" id="rTtl"></div><div class="stars" id="rStars"></div><div class="sc" id="rSc"></div><div class="ln" id="rLn"></div><div class="ln" id="rBest"></div>
    <div class="btns"><button class="a" id="rAgain">Jeszcze raz</button><button class="c" id="rShow">Plansza</button><button class="b" id="rMenu">Menu</button></div>
  </div></div>
+</section>
+
+<div id="pw"><div class="pcard"><button type="button" class="pcl" id="pwX" aria-label="Zamknij">×</button>
+ <div class="ptt">Pary online</div><p>30 kart, 15 par. Odkrywasz dwie karty – jeśli pasują, zabierasz parę, dostajesz punkt i grasz dalej. 2–4 graczy.</p>
+ <input id="pwName" maxlength="14" placeholder="Twoje imię" autocomplete="off">
+ <button type="button" class="pgo" id="pwNew">Utwórz pokój</button>
+ <div class="por">albo dołącz do znajomych</div>
+ <div class="pj"><input id="pwCode" maxlength="4" placeholder="KOD" autocomplete="off" autocapitalize="characters"><button type="button" id="pwJoin" disabled>Dołącz</button></div>
+</div></div>
+
+<!-- ================= PARY ================= -->
+<section id="memo" class="screen">
+ <div class="mh"><button type="button" id="mHome" title="Wyjdź">⌂</button><div id="mTitle">Pary online</div><span id="mLeft"></span></div>
+ <div class="mpl" id="mPl"></div>
+ <div class="mbar"><i id="mTimer"></i></div>
+ <div class="mwrap" id="mWrap"><div class="mgrid" id="mGrid"></div></div>
+ <div id="mMsg"></div>
+ <div id="mEnd"><div class="mcard"><div class="mt1" id="mEt"></div><div class="mrk" id="mEr"></div><div class="mbt"><button type="button" id="mEa">Do pokoju</button><button type="button" id="mEm">Menu</button></div></div></div>
 </section>
 
 <script src="data.js"></script>
@@ -480,6 +545,7 @@ function buildMenu(){
     el.innerHTML=`<span class="num">${nn(i)}</span><span class="mt">${m.t}</span><span class="mdesc">${m.d}</span>`;
     el.onclick=()=>{ST.mode=m.id;buildMenu();showBest()};md.appendChild(el);
   });
+  {const ns=[...md.children].filter(e=>!e.classList.contains('sel'));if(ns.length%2)ns[ns.length-1].classList.add('wide')}
   requestAnimationFrame(()=>window.fitModes&&fitModes());
   const m=MODES.find(x=>x.id===ST.mode),o=$('#opts');o.innerHTML='';
   $('#optMode').textContent=m.t;
@@ -763,6 +829,7 @@ function closeOnline(){
   $('#lobby').classList.remove('on');
 }
 function onlineStart(){
+  closeMemo();
   const name=$('#n1').value.trim();lsSet('wypatrz.name',name);
   const code=(RC.value||'').trim().toUpperCase();
   if(code&&code.length!==4){modal('Online','<p>Kod pokoju ma 4 litery. Zostaw pole puste, żeby utworzyć nowy pokój.</p>');return}
@@ -782,6 +849,7 @@ function onlineStart(){
 const avImg=(av,cls)=>av>=0&&av<AV.length?`<img src="${AV[av]}" alt="">`:`<span class="nav"></span>`;
 function renderLobby(){
   const r=ON.room;if(!r)return;const host=r.host===ON.you;
+  $('#lMaps').style.display='';
   $('#lCode').textContent=r.code;
   const b=BOARDS.find(x=>x.id===r.board);
   $('#lSub').textContent=`${b?b.title:''} · ${r.rounds} rund · podaj znajomym kod albo link`;
@@ -851,14 +919,123 @@ function onlineMsg(m){
       setTimeout(()=>{$('#result').classList.remove('mini');$('#result').classList.add('on');$('#rAgain').textContent='Do pokoju';if(mine&&!m.aborted){sWin();confetti(30)}},700);break}
   }
 }
-$('#lStart').onclick=()=>osend({t:'start'});
-$('#lLeave').onclick=()=>closeOnline();
+$('#lStart').onclick=()=>MS.on?msend({t:'memo:start'}):osend({t:'start'});
+$('#lLeave').onclick=()=>{if(MS.on)closeMemo();else closeOnline()};
 $('#lCopy').onclick=()=>{
-  if(!ON.room)return;const url=location.origin+location.pathname+'?room='+ON.room.code;
+  const rm=MS.on?MS.room:ON.room;if(!rm)return;const url=location.origin+location.pathname+'?room='+rm.code+(MS.on?'&g=pary':'');
   const done=()=>{$('#lCopy').textContent='Skopiowano ✓';setTimeout(()=>{$('#lCopy').textContent='Kopiuj link'},1800)};
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done,()=>modal('Link do pokoju',`<p>Skopiuj i wyślij znajomym:</p><textarea rows="2" readonly onfocus="this.select()">${url}</textarea>`));
   else modal('Link do pokoju',`<p>Skopiuj i wyślij znajomym:</p><textarea rows="2" readonly onfocus="this.select()">${url}</textarea>`);
 };
+
+/* ---------- PARY (memory online) ---------- */
+const MS={ws:null,on:false,room:null,you:null,in:false,ended:false,turn:null,upN:0,hb:0,cards:[]};
+const msend=o=>{try{if(MS.ws&&MS.ws.readyState===1)MS.ws.send(JSON.stringify(o))}catch(e){}};
+function closeMemo(){
+  clearInterval(MS.hb);const w=MS.ws;MS.ws=null;MS.on=false;MS.room=null;MS.in=false;MS.ended=false;MS.turn=null;
+  if(w){try{w.send(JSON.stringify({t:'memo:leave'}))}catch(e){}try{w.close()}catch(e){}}
+  $('#memo').classList.remove('on');$('#mEnd').classList.remove('on');
+  if(!ON.room)$('#lobby').classList.remove('on');
+}
+function memoStart(code){
+  const name=$('#n1').value.trim();lsSet('wypatrz.name',name);
+  code=(code||'').trim().toUpperCase();
+  if(code&&code.length!==4){modal('Pary','<p>Kod pokoju ma 4 litery. Zostaw pole puste, żeby utworzyć nowy pokój.</p>');return}
+  closeOnline();closeMemo();
+  let w;try{w=new WebSocket(wsUrl())}catch(e){modal('Pary','<p>Nie udało się połączyć z serwerem gry.</p>');return}
+  MS.ws=w;MS.on=true;
+  w.onopen=()=>{MS.hb=setInterval(()=>msend({t:'ping'}),25000);msend(code?{t:'memo:join',code,name,av:avSel}:{t:'memo:create',name,av:avSel})};
+  w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}memoMsg(m)};
+  w.onerror=()=>{};
+  w.onclose=()=>{if(MS.ws!==w)return;const was=MS.room;clearInterval(MS.hb);MS.ws=null;MS.on=false;MS.room=null;MS.in=false;
+    $('#lobby').classList.remove('on');$('#memo').classList.remove('on');$('#mEnd').classList.remove('on');$('#menu').classList.add('on');
+    modal('Pary',was?'<p>Połączenie z grą zostało przerwane.</p>':'<p>Nie udało się połączyć z serwerem gry. Spróbuj za chwilę.</p>')}
+}
+function renderMemoLobby(){
+  const r=MS.room;if(!r)return;const host=r.host===MS.you;
+  $('#lMaps').style.display='none';$('#lCode').textContent=r.code;
+  $('#lSub').textContent='Pary · 30 kart · podaj znajomym kod albo link';
+  $('#lPl').innerHTML=r.players.map(p=>`<div class="lp">${avImg(p.av)}<span>${esc(p.name)}${p.id===MS.you?' (Ty)':''}</span>${p.id===r.host?'<i>gospodarz</i>':''}</div>`).join('');
+  $('#lStart').style.display=host?'':'none';$('#lStart').disabled=r.players.length<2;
+  $('#lMsg').textContent=host?(r.players.length<2?'Czekasz na znajomych… (2–4 graczy)':'Wszyscy gotowi? Kliknij Start.'):'Czekamy, aż gospodarz rozpocznie grę…';
+}
+function memoPl(){
+  const r=MS.room;if(!r)return;
+  $('#mPl').innerHTML=r.players.map(p=>`<span class="mp${p.id===MS.turn?' turn':''}">${avImg(p.av)}<span>${esc(p.name)}${p.id===MS.you?' (Ty)':''}</span><b>${p.score}</b></span>`).join('');
+  const left=MS.cards.filter(c=>!c.classList.contains('gone')).length/2;$('#mLeft').textContent=left+' par';
+}
+function memoScores(sc){if(!MS.room||!sc)return;MS.room.players.forEach(p=>{if(sc[p.id]!=null)p.score=sc[p.id]})}
+function memoFit(){
+  const w=$('#mWrap'),g=$('#mGrid');if(!w||!MS.cards.length)return;
+  const W=w.clientWidth-8,H=w.clientHeight-8,land=W>=H*1.1,c=land?6:5,r=land?5:6,gap=8;
+  const s=Math.max(30,Math.floor(Math.min((W-gap*(c-1))/c,(H-gap*(r-1))/r)));
+  g.style.gridTemplateColumns=`repeat(${c},${s}px)`;g.style.gridTemplateRows=`repeat(${r},${s}px)`;g.style.setProperty('--s',s+'px');
+}
+addEventListener('resize',memoFit);
+function memoBuild(n){
+  const g=$('#mGrid');g.innerHTML='';MS.cards=[];MS.upN=0;
+  for(let k=1;k<=15;k++){const im=new Image();im.src='img/memo/c'+k+'.webp'}{const im=new Image();im.src='img/memo/back.webp'}
+  for(let i=0;i<n;i++){const b=document.createElement('button');b.type='button';b.className='mc';
+    b.innerHTML='<div class="in"><div class="b"></div><div class="f"><img alt=""></div></div>';
+    b.onclick=()=>memoTap(i);g.appendChild(b);MS.cards.push(b)}
+  $('#menu').classList.remove('on');$('#game').classList.remove('on');$('#lobby').classList.remove('on');$('#memo').classList.add('on');$('#mEnd').classList.remove('on');
+  requestAnimationFrame(memoFit);
+}
+function memoTap(i){
+  if(!MS.in||MS.turn!==MS.you||MS.upN>=2)return;
+  const c=MS.cards[i];if(!c||c.classList.contains('up')||c.classList.contains('gone'))return;
+  msend({t:'memo:flip',i});
+}
+function memoNote(t,ms){const e=$('#mMsg');e.textContent=t;e.classList.add('on');clearTimeout(memoNote.t);memoNote.t=setTimeout(()=>e.classList.remove('on'),ms||1300)}
+function memoMsg(m){
+  switch(m.t){
+    case 'memo:room':
+      MS.room=m;MS.you=m.you;
+      if(MS.in){memoPl()}
+      else if(m.state==='lobby'&&!MS.ended){$('#lobby').classList.add('on');renderMemoLobby()}
+      break;
+    case 'err':modal('Pary',`<p>${esc(m.msg)}</p>`);break;
+    case 'memo:start':MS.in=true;MS.ended=false;memoBuild(m.n);break;
+    case 'memo:turn':{
+      MS.turn=m.turn;MS.upN=0;memoScores(m.scores);memoPl();
+      const bar=$('#mTimer');bar.style.transition='none';bar.style.transform='scaleX(1)';void bar.offsetWidth;bar.style.transition=`transform ${m.secs}s linear`;bar.style.transform='scaleX(0)';
+      if(m.turn===MS.you){memoNote('Twój ruch!');snd([523,784],.08)}
+      else{const p=MS.room&&MS.room.players.find(x=>x.id===m.turn);if(p)memoNote('Ruch: '+p.name)}
+      break}
+    case 'memo:flip':{
+      const c=MS.cards[m.i];if(!c)break;
+      c.querySelector('.f img').src='img/memo/c'+(m.face+1)+'.webp';c.classList.add('up');MS.upN++;sTick();break}
+    case 'memo:match':{
+      memoScores(m.scores);MS.upN=0;
+      [m.a,m.b].forEach(i=>{const c=MS.cards[i];if(c)c.classList.add('gone')});
+      memoPl();
+      if(m.by===MS.you){sDing();memoNote('Para! Punkt dla Ciebie',1200)}else{snd([660,880],.08)}
+      break}
+    case 'memo:hide':{
+      [m.a,m.b].forEach(i=>{const c=MS.cards[i];if(c)c.classList.remove('up')});MS.upN=0;sBonk();break}
+    case 'memo:end':{
+      MS.in=false;MS.ended=true;MS.turn=null;
+      const rk=m.rank||[],top=rk.length?rk[0].score:0,winners=rk.filter(x=>x.score===top),mine=winners.some(x=>x.id===MS.you);
+      $('#mEt').textContent=m.aborted?'Gra przerwana':winners.length>1?'Remis!':`Wygrywa ${winners[0].name}!`;
+      $('#mEr').innerHTML=(m.aborted?'<div>Zostało za mało graczy.</div>':'')+rk.map((p,i)=>`<div class="mrow"><span>${i+1}.</span>${avImg(p.av)}<span class="mn">${esc(p.name)}</span><b>${p.score}</b></div>`).join('');
+      setTimeout(()=>{$('#mEnd').classList.add('on');if(mine&&!m.aborted){sWin();confetti(30)}},m.aborted?0:500);break}
+  }
+}
+function openPw(code){
+  const n=$('#n1');$('#pwName').value=n.value;$('#pwName').readOnly=n.readOnly;
+  $('#pwCode').value=code||'';$('#pwJoin').disabled=($('#pwCode').value.length!==4);$('#pw').classList.add('on');
+}
+$('#nPary').onclick=()=>openPw('');
+$('#pwX').onclick=()=>$('#pw').classList.remove('on');
+$('#pw').addEventListener('click',e=>{if(e.target.id==='pw')$('#pw').classList.remove('on')});
+$('#pwName').oninput=()=>{if(!$('#n1').readOnly){$('#n1').value=$('#pwName').value;syncAva()}};
+$('#pwCode').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');$('#pwJoin').disabled=e.target.value.length!==4};
+$('#pwNew').onclick=()=>{$('#pw').classList.remove('on');memoStart('')};
+$('#pwJoin').onclick=()=>{const c=$('#pwCode').value;if(c.length!==4)return;$('#pw').classList.remove('on');memoStart(c)};
+if(window.__pary)openPw(window.__pary);
+$('#mHome').onclick=()=>{closeMemo();$('#menu').classList.add('on')};
+$('#mEm').onclick=$('#mHome').onclick;
+$('#mEa').onclick=()=>{MS.ended=false;$('#mEnd').classList.remove('on');$('#memo').classList.remove('on');$('#menu').classList.remove('on');if(MS.room){$('#lobby').classList.add('on');renderMemoLobby()}};
 
 /* ---------- wynik ---------- */
 function finish(){
@@ -980,7 +1157,7 @@ function openAcc(){
 $('#ava').onclick=openAcc;
 if(ACC){lockName();apiCall('me',undefined,ACC.token).then(j=>{adopt(j.data);checkAch();scheduleSync()}).catch(e=>{if(e.status===401)dropSession()})}else lockName();
 
-try{const q=new URLSearchParams(location.search).get('room');if(q&&/^[A-Za-z]{4}$/.test(q)){ST.mode='online';RC.value=q.toUpperCase()}}catch(e){}
+try{const q=new URLSearchParams(location.search).get('room');if(q&&/^[A-Za-z]{4}$/.test(q)){if(new URLSearchParams(location.search).get('g')==='pary'){openPw(q.toUpperCase())}else{ST.mode='online';RC.value=q.toUpperCase()}}}catch(e){}
 buildMenu();showBest();syncAva();
 window.__dbg={get G(){return G},ST,OPT,V}; // pomoc przy testowaniu
 </script>
