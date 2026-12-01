@@ -3,7 +3,7 @@
 // Poprawna: +1, a pierwsza poprawna: +2.
 const crypto=require('crypto');
 const DATA=require('./quizdata.js');
-const MAXP=6,ROUNDS=10,ASK=30000,GAP=4500;
+const MAXP=6,ROUNDS=10,MAXR=DATA.length,ASK=30000,GAP=4500;
 module.exports=function(H){
   const {send,clean}=H;
   const rooms=new Map();
@@ -11,7 +11,7 @@ module.exports=function(H){
   function code(){const A='ABCDEFGHJKLMNPRSTUWXYZ';for(;;){let s='';for(let i=0;i<4;i++)s+=A[crypto.randomInt(A.length)];if(!rooms.has(s))return s}}
   const bc=(r,o)=>r.players.forEach(p=>send(p,o));
   const sc=r=>{const o={};r.players.forEach(p=>o[p.id]=p.qscore);return o};
-  const pub=r=>({t:'quiz:room',code:r.code,host:r.host,state:r.state,players:r.players.map(p=>({id:p.id,name:p.name,av:p.av,score:p.qscore}))});
+  const pub=r=>({t:'quiz:room',code:r.code,host:r.host,state:r.state,rounds:r.rounds,players:r.players.map(p=>({id:p.id,name:p.name,av:p.av,score:p.qscore}))});
   const sync=r=>r.players.forEach(p=>send(p,{...pub(r),you:p.id}));
   function stop(r){clearTimeout(r.tt);clearTimeout(r.gt)}
   function leave(c){
@@ -26,7 +26,7 @@ module.exports=function(H){
   }
   function start(r){
     r.state='play';r.players.forEach(p=>p.qscore=0);r.i=-1;
-    r.order=shuffle(DATA.map((_,i)=>i)).slice(0,ROUNDS);
+    r.order=shuffle(DATA.map((_,i)=>i)).slice(0,r.rounds);
     sync(r);bc(r,{t:'quiz:start',n:r.order.length});setTimeout(()=>ask(r),1200);
   }
   function ask(r){
@@ -63,7 +63,8 @@ module.exports=function(H){
     switch(m.t){
       case 'quiz:create':{
         leave(c);c.name=clean(m.name,'Gracz');c.av=Number.isInteger(m.av)?m.av:-1;c.qscore=0;
-        const r={code:code(),host:c.id,state:'lobby',players:[c],picks:{},order_ans:[],order:[],i:0,good:0,open:false,tt:null,gt:null};
+        const nn=Number.isInteger(m.n)?Math.min(MAXR,Math.max(3,m.n)):ROUNDS;
+        const r={code:code(),rounds:nn,host:c.id,state:'lobby',players:[c],picks:{},order_ans:[],order:[],i:0,good:0,open:false,tt:null,gt:null};
         rooms.set(r.code,r);c.qroom=r;sync(r);break}
       case 'quiz:join':{
         const r=rooms.get(String(m.code||'').toUpperCase().trim());

@@ -419,6 +419,10 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .qcard{position:relative;background:linear-gradient(160deg,#0f3d5e,#1e3a8a 60%,#4c1d95);border-radius:26px;padding:26px;width:100%;max-width:400px;box-shadow:0 30px 80px rgba(0,0,0,.5);text-align:center}
 .qcard h2{font-family:'Ultra',Georgia,serif;font-weight:400;font-size:26px;margin:0 0 8px}
 .qcard p{font-size:14px;line-height:1.45;opacity:.85;margin:0 0 16px}
+.qn{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.qn .qm{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font:inherit;font-weight:700;font-size:22px;line-height:1;cursor:pointer;padding:0}
+.qnv{flex:1;font-size:15px}.qnv b{font-family:'Ultra',Georgia,serif;font-weight:400;font-size:26px}
+.qnv input{display:block;width:100%;margin:6px 0 0;accent-color:#a3e635}
 .qcard .qlen{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px}
 .qcard .qlen button{font:inherit;font-weight:700;border:2px solid rgba(255,255,255,.3);background:transparent;color:#fff;border-radius:999px;padding:8px 18px;cursor:pointer}
 .qcard .qlen button.on{background:#fff;color:#0a1a33;border-color:#fff}
@@ -529,9 +533,10 @@ button{font-family:inherit;color:inherit;cursor:pointer}
  <div id="qStart" class="on"><div class="qcard"><h2>Quiz z głosem</h2>
   <div class="qtab"><button type="button" data-t="solo" class="on">Solo</button><button type="button" data-t="on">Online</button></div>
   <div id="qSolo"><p>Przeczytam pytanie i trzy odpowiedzi. Stuknij tę, którą uważasz za dobrą – powiem, czy miałeś rację. Pytania o bajki i filmy animowane.</p>
-  <div class="qlen"><button type="button" data-n="10" class="on">10 pytań</button><button type="button" data-n="25">25</button><button type="button" data-n="50">50</button><button type="button" data-n="100">Wszystkie 100</button></div>
+  <div class="qn"><button type="button" class="qm" data-d="-1" data-for="qNs">−</button><div class="qnv"><b id="qNsv">10</b> pytań<input type="range" id="qNs" min="3" max="100" value="10"></div><button type="button" class="qm" data-d="1" data-for="qNs">+</button></div>
   <button type="button" class="qgo" id="qGo">Zaczynamy!</button></div>
-  <div id="qOn" style="display:none"><p>10 pytań, 2–6 graczy. Każdy słyszy je na swoim telefonie. Pierwsza dobra odpowiedź to 2 punkty, kolejne po 1.</p>
+  <div id="qOn" style="display:none"><p>2–6 graczy. Wybierz liczbę pytań. Każdy słyszy je na swoim telefonie. Pierwsza dobra odpowiedź to 2 punkty, kolejne po 1.</p>
+  <div class="qn"><button type="button" class="qm" data-d="-1" data-for="qNo2">−</button><div class="qnv"><b id="qNo2v">10</b> pytań<input type="range" id="qNo2" min="3" max="100" value="10"></div><button type="button" class="qm" data-d="1" data-for="qNo2">+</button></div>
   <input id="qName" maxlength="14" placeholder="Twoje imię" autocomplete="off">
   <button type="button" class="qgo" id="qNew">Utwórz pokój</button>
   <div class="qor">albo dołącz do znajomych</div>
@@ -1388,7 +1393,10 @@ $('#qGo').onclick=qBegin;
 $('#qEa').onclick=()=>{TTS.stop();$('#qEnd').classList.remove('on');
   if(QS.on){QS.ended=false;QS.in=false;QZ.online=false;$('#quiz').classList.remove('on');if(QS.room){$('#lobby').classList.add('on');renderQzLobby()}}
   else $('#qStart').classList.add('on')};
-$('#qStart').querySelectorAll('.qlen button').forEach(b=>b.onclick=()=>{QZ.n=+b.dataset.n;$('#qStart').querySelectorAll('.qlen button').forEach(x=>x.classList.toggle('on',x===b))});
+const qSl=(id)=>{const r=$('#'+id),v=$('#'+id+'v');const up=()=>{v.textContent=r.value;if(id==='qNs'){QZ.n=+r.value;lsSet('wypatrz.qn',+r.value)}else lsSet('wypatrz.qno',+r.value)};r.oninput=up;
+  const sv=lsGet(id==='qNs'?'wypatrz.qn':'wypatrz.qno',10);r.value=Math.min(100,Math.max(3,sv));up()};
+qSl('qNs');qSl('qNo2');
+document.querySelectorAll('.qm').forEach(b=>b.onclick=()=>{const r=$('#'+b.dataset.for);r.value=Math.min(+r.max,Math.max(+r.min,+r.value+(+b.dataset.d)));r.dispatchEvent(new Event('input'))});
 $('#qAns').addEventListener('click',e=>{const b=e.target.closest('.qa');if(b)qPick(+b.dataset.k)});
 $('#qNx').onclick=qNext;
 $('#qRe').onclick=()=>{if(QZ.locked)return;TTS.stop();qRead(++QZ.tok)};
@@ -1409,7 +1417,7 @@ function qzStart(code){
   if(code&&code.length!==4){modal('Quiz','<p>Kod pokoju ma 4 litery.</p>');return}
   closeQz();let w;try{w=new WebSocket(wsUrl())}catch(e){modal('Quiz','<p>Nie udało się połączyć z serwerem gry.</p>');return}
   QS.ws=w;QS.on=true;
-  w.onopen=()=>{QS.hb=setInterval(()=>qsend({t:'ping'}),25000);qsend(code?{t:'quiz:join',code,name,av:avSel}:{t:'quiz:create',name,av:avSel})};
+  w.onopen=()=>{QS.hb=setInterval(()=>qsend({t:'ping'}),25000);qsend(code?{t:'quiz:join',code,name,av:avSel}:{t:'quiz:create',name,av:avSel,n:+$('#qNo2').value})};
   w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}qzMsg(m)};
   w.onerror=()=>{};
   w.onclose=()=>{if(QS.ws!==w)return;const was=QS.room;clearInterval(QS.hb);QS.ws=null;QS.on=false;QS.room=null;QS.in=false;QZ.online=false;TTS.stop();QZ.tok++;
@@ -1420,7 +1428,7 @@ function qzStart(code){
 function renderQzLobby(){
   const r=QS.room;if(!r)return;const host=r.host===QS.you;
   $('#lMaps').style.display='none';$('#lCode').textContent=r.code;
-  $('#lSub').textContent='Quiz z głosem · 10 pytań · podaj znajomym kod albo link';
+  $('#lSub').textContent='Quiz z głosem · '+(r.rounds||10)+' pytań · podaj znajomym kod albo link';
   $('#lPl').innerHTML=r.players.map(p=>`<div class="lp">${avImg(p.av)}<span>${esc(p.name)}${p.id===QS.you?' (Ty)':''}</span>${p.id===r.host?'<i>gospodarz</i>':''}</div>`).join('');
   $('#lStart').style.display=host?'':'none';$('#lStart').disabled=r.players.length<2;
   $('#lMsg').textContent=host?(r.players.length<2?'Czekasz na znajomych… (2–6 graczy)':'Wszyscy gotowi? Kliknij Start.'):'Czekamy, aż gospodarz rozpocznie quiz…';
