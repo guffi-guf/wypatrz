@@ -385,7 +385,7 @@ function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 const BEST=lsGet('wypatrz.best',{});
 $('#n1').value=lsGet('wypatrz.name','');
 /* ---------- awatary ---------- */
-const AV=[1,2,3,4,5,6].map(n=>`img/av${n}.webp`);let avSel=lsGet('wypatrz.av',-1);
+const AV=[1,2,3,4,5,6,7,8,9,10].map(n=>`img/av${n}.webp`);let avSel=lsGet('wypatrz.av',-1);
 function paintAv(){
   const has=avSel>=0&&avSel<AV.length,src=has?AV[avSel]:'';
   const svgHtml=$('#avBtn').dataset.svg;
