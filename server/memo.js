@@ -69,7 +69,7 @@ module.exports=function(H){
     switch(m.t){
       case 'memo:create':{
         leave(c);c.name=clean(m.name,'Gracz');c.av=Number.isInteger(m.av)?m.av:-1;c.mscore=0;
-        const r={code:code(),set:m.set===1?1:0,host:c.id,state:'lobby',players:[c],cards:[],gone:new Set(),up:[],lock:false,turn:0,timer:null,tt:null};
+        const r={code:code(),set:[0,1,2,3].includes(m.set)?m.set:0,host:c.id,state:'lobby',players:[c],cards:[],gone:new Set(),up:[],lock:false,turn:0,timer:null,tt:null};
         rooms.set(r.code,r);c.mroom=r;sync(r);break}
       case 'memo:join':{
         const r=rooms.get(String(m.code||'').toUpperCase().trim());

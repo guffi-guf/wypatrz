@@ -384,7 +384,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 #pw button{font:inherit;font-weight:700;border:0;border-radius:999px;padding:13px 24px;cursor:pointer}
 #pw .pgo{width:100%;background:linear-gradient(120deg,#f59e0b,#e11d48);color:#fff;font-size:16px}
 #pw .psolo{background:#fff!important;color:#2a1f4a!important}
-#pw .pset{display:flex;gap:8px;margin:0 0 14px}#pw .pset button{flex:1;padding:10px 8px;background:rgba(255,255,255,.12);color:#fff;font-size:14px;border:2px solid transparent}#pw .pset button.on{background:#fff;color:#2a1f4a;border-color:#fbbf24}
+#pw .pset{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 14px}#pw .pset button{flex:1;padding:10px 8px;background:rgba(255,255,255,.12);color:#fff;font-size:14px;border:2px solid transparent}#pw .pset button.on{background:#fff;color:#2a1f4a;border-color:#fbbf24}
 #pw .por{text-align:center;font-size:12.5px;opacity:.7;margin:16px 0 10px;letter-spacing:.06em}
 #pw .pj{display:flex;gap:8px}#pw .pj input{margin:0;text-transform:uppercase;letter-spacing:.3em;text-align:center;font-family:'Ultra',Georgia,serif}
 #pw .pj button{background:#fff;color:#2a1f4a}#pw .pj button[disabled]{opacity:.4;cursor:default}
@@ -568,7 +568,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 <div id="pw"><div class="pcard"><button type="button" class="pcl" id="pwX" aria-label="Zamknij">×</button>
  <div class="ptt">Gra w pary</div><p>30 kart, 15 par. Odkrywasz dwie karty – jeśli pasują, zabierasz parę i grasz dalej. Samemu albo online (2–4 graczy).</p>
  <input id="pwName" maxlength="14" placeholder="Twoje imię" autocomplete="off">
- <div class="pset" id="pwSet" role="group" aria-label="Zestaw kart"><button type="button" data-s="0">🐲 Stworki</button><button type="button" data-s="1">🍔 Jedzonka</button></div>
+ <div class="pset" id="pwSet" role="group" aria-label="Zestaw kart"><button type="button" data-s="0">🐲 Stworki</button><button type="button" data-s="1">🍔 Jedzonka</button><button type="button" data-s="2">👑 Księżniczki</button><button type="button" data-s="3">🦄 Bajkowe zwierzaki</button></div>
  <button type="button" class="pgo psolo" id="pwSolo">Graj sam (offline)</button>
  <div class="por">albo online ze znajomymi</div>
  <button type="button" class="pgo" id="pwNew">Utwórz pokój</button>
@@ -1051,7 +1051,7 @@ function memoStart(code){
   closeOnline();closeMemo();closeQz();$('#mEa').textContent='Do pokoju';$('#mTitle').textContent='Pary online';
   let w;try{w=new WebSocket(wsUrl())}catch(e){modal('Pary','<p>Nie udało się połączyć z serwerem gry.</p>');return}
   MS.ws=w;MS.on=true;
-  w.onopen=()=>{MS.hb=setInterval(()=>msend({t:'ping'}),25000);msend(code?{t:'memo:join',code,name,av:avSel}:{t:'memo:create',name,av:avSel,set:lsGet('wypatrz.pset',0)===1?1:0})};
+  w.onopen=()=>{MS.hb=setInterval(()=>msend({t:'ping'}),25000);msend(code?{t:'memo:join',code,name,av:avSel}:{t:'memo:create',name,av:avSel,set:memoSetN()})};
   w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}memoMsg(m)};
   w.onerror=()=>{};
   w.onclose=()=>{if(MS.ws!==w)return;const was=MS.room;clearInterval(MS.hb);MS.ws=null;MS.on=false;MS.room=null;MS.in=false;
@@ -1079,7 +1079,8 @@ function memoFit(){
   g.style.gridTemplateColumns=`repeat(${c},${s}px)`;g.style.gridTemplateRows=`repeat(${r},${s}px)`;g.style.setProperty('--s',s+'px');
 }
 addEventListener('resize',memoFit);
-const memoImg=k=>'img/memo/'+(MS.set===1?'set2/':'')+'c'+k+'.webp';
+const SETDIR=['','set2/','set3/','set4/'];const memoSetN=()=>{const v=lsGet('wypatrz.pset',0);return v>=0&&v<=3&&Number.isInteger(v)?v:0};
+const memoImg=k=>'img/memo/'+(SETDIR[MS.set]||'')+'c'+k+'.webp';
 function memoBuild(n){
   const g=$('#mGrid');g.innerHTML='';MS.cards=[];MS.upN=0;
   for(let k=1;k<=15;k++){const im=new Image();im.src=memoImg(k)}{const im=new Image();im.src='img/memo/back.webp'}
@@ -1095,7 +1096,7 @@ function memoSoloStop(){clearTimeout(SO.tm);MS.solo=false;$('.mbar').style.displ
 function memoSoloStart(){
   const name=$('#pwName').value.trim()||'Ty';lsSet('wypatrz.name',$('#pwName').value.trim());
   closeOnline();closeMemo();try{closeQz()}catch(e){}
-  MS.solo=true;MS.set=lsGet('wypatrz.pset',0)===1?1:0;MS.on=true;MS.you='me';MS.name=name;$('.mbar').style.display='none';memoSoloBegin();
+  MS.solo=true;MS.set=memoSetN();MS.on=true;MS.you='me';MS.name=name;$('.mbar').style.display='none';memoSoloBegin();
 }
 function memoSoloBegin(){
   clearTimeout(SO.tm);MS.ended=false;
@@ -1143,7 +1144,7 @@ function memoMsg(m){
       else if(m.state==='lobby'&&!MS.ended){$('#lobby').classList.add('on');renderMemoLobby()}
       break;
     case 'err':modal('Pary',`<p>${esc(m.msg)}</p>`);break;
-    case 'memo:start':MS.in=true;MS.ended=false;if(!MS.solo)MS.set=m.set===1?1:0;memoBuild(m.n);break;
+    case 'memo:start':MS.in=true;MS.ended=false;if(!MS.solo)MS.set=SETDIR[m.set]!==undefined?m.set:0;memoBuild(m.n);break;
     case 'memo:turn':{
       MS.turn=m.turn;MS.upN=0;memoScores(m.scores);memoPl();
       const bar=$('#mTimer');bar.style.transition='none';bar.style.transform='scaleX(1)';void bar.offsetWidth;bar.style.transition=`transform ${m.secs}s linear`;bar.style.transform='scaleX(0)';
@@ -1169,7 +1170,7 @@ function memoMsg(m){
       setTimeout(()=>{$('#mEnd').classList.add('on');if(mine&&!m.aborted){sWin();confetti(30)}},m.aborted?0:500);break}
   }
 }
-function pwSetUi(){const v=lsGet('wypatrz.pset',0)===1?1:0;document.querySelectorAll('#pwSet button').forEach(b=>b.classList.toggle('on',+b.dataset.s===v))}
+function pwSetUi(){const v=memoSetN();document.querySelectorAll('#pwSet button').forEach(b=>b.classList.toggle('on',+b.dataset.s===v))}
 document.querySelectorAll('#pwSet button').forEach(b=>b.onclick=()=>{lsSet('wypatrz.pset',+b.dataset.s);pwSetUi()});
 function openPw(code){pwSetUi();
   const n=$('#n1');$('#pwName').value=n.value;$('#pwName').readOnly=n.readOnly;
