@@ -405,6 +405,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 #quiz .qbar{height:6px;margin:0 14px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}#qBar{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#a3e635);transition:width .4s}
 #quiz .qbody{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;max-width:680px;width:100%;margin:0 auto}
 #qNo{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;opacity:.7;font-weight:600}
+#qEmo{width:100%;max-width:420px;padding:14px 10px;border-radius:20px;text-align:center;font-size:clamp(44px,13vw,72px);line-height:1.1;letter-spacing:.06em;border:2px solid rgba(255,255,255,.22);box-shadow:0 10px 30px rgba(0,0,0,.35)}
 #qImg{width:100%;max-width:420px;max-height:34vh;object-fit:cover;border-radius:18px;border:2px solid rgba(255,255,255,.2);box-shadow:0 10px 30px rgba(0,0,0,.35)}
 #qQ{font-family:'Ultra',Georgia,serif;font-size:clamp(19px,4.6vw,28px);line-height:1.25;text-align:center}
 #qAns{display:grid;gap:10px;width:100%}
@@ -531,7 +532,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
  <div class="qbar"><span id="qBar"></span></div>
  <div class="qbody">
   <div id="qNo"></div>
-  <img id="qImg" alt="" style="display:none"><div id="qQ"></div>
+  <div id="qEmo" style="display:none"></div><img id="qImg" alt="" style="display:none"><div id="qQ"></div>
   <div id="qAns"></div>
   <div id="qFb"></div>
   <div id="qAct"><button type="button" id="qRe">🔁 Przeczytaj jeszcze raz</button><button type="button" class="qnx" id="qNx" style="display:none">Dalej →</button></div>
@@ -1300,6 +1301,7 @@ function fitModes(){document.querySelectorAll('#modes .mt').forEach(t=>{t.style.
 addEventListener('resize',fitModes);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fitModes);
 </script>
 <script src="quiz.js"></script>
+<script src="hints.js"></script>
 <script>
 /* ===== QUIZ: czytanie pytań na głos ===== */
 const TONES={normal:{l:'Normalny',pitch:1.05,rate:.92},wesoly:{l:'Wesoły',pitch:1.4,rate:1.03},spokojny:{l:'Spokojny',pitch:.85,rate:.82}};
@@ -1318,7 +1320,9 @@ const TTS={ok:'speechSynthesis' in window,v:null,
 if(TTS.ok){TTS.pick();speechSynthesis.onvoiceschanged=()=>TTS.pick()}
 function qShuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const QL=['A','B','C'];
-function qImg(id){const im=$('#qImg');im.style.display='none';if(!id)return;im.onload=()=>{im.style.display=''};im.onerror=()=>{im.style.display='none'};im.src='img/q/'+String(id).padStart(2,'0')+'.webp'}
+function qImg(id){const im=$('#qImg'),em=$('#qEmo');im.style.display='none';em.style.display='none';if(!id)return;
+  const h=(window.HINTS||[])[id-1];if(h){const hu=(id*47)%360;em.style.background=`linear-gradient(135deg,hsl(${hu} 62% 38%),hsl(${(hu+45)%360} 62% 26%))`;em.textContent=h;em.style.display=''}
+  im.onload=()=>{im.style.display='';em.style.display='none'};im.onerror=()=>{im.style.display='none'};im.src='img/q/'+String(id).padStart(2,'0')+'.webp'}
 function qToneBtn(){$('#qTone').textContent='🎭 '+(TONES[QZ.tone]||TONES.normal).l}
 function qVoiceBtn(){qToneBtn();const b=$('#qVoice');b.textContent=QZ.voice?'🔊':'🔇';b.classList.toggle('off',!QZ.voice)}
 function qTab(t){
