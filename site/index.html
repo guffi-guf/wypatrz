@@ -246,6 +246,15 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .chip.done::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;font-size:24px;color:var(--ink);font-weight:500}
 .chip .cn{position:absolute;left:4px;top:3px;z-index:2;font-size:10.5px;font-weight:500;background:var(--ink);color:var(--paper);border-radius:99px;padding:0 6px}
 .chip .cd{position:absolute;right:5px;top:5px;z-index:2;width:8px;height:8px;border-radius:50%;background:var(--gold)}
+.fcover{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:18px;background:radial-gradient(circle at 50% 38%,#26262e,#0b0b0e 75%);transition:opacity .45s;cursor:default}
+.fcover .fc-t{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(20px,5.5vw,34px);color:var(--paper);text-align:center}
+.fcover .fc-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;max-width:min(92vw,640px)}
+.fcover .fc-c{width:clamp(72px,24vmin,150px);aspect-ratio:1;background:#fff;border-radius:16px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:opacity .3s,transform .3s;animation:fcin .5s both}
+.fcover .fc-c img{width:100%;height:100%;object-fit:contain;display:block}
+.fcover .fc-bar{width:min(70vw,360px);height:5px;border-radius:3px;background:rgba(255,255,255,.15);overflow:hidden}.fcover .fc-bar i{display:block;height:100%;background:var(--gold,#fbbf24);transform-origin:left}
+.fcover.out .fc-c{animation:none}.fcover.out .fc-c,.fcover.out .fc-t,.fcover.out .fc-bar{opacity:0;transform:scale(.6);transition:opacity .3s,transform .3s}
+.fcover.gone{opacity:0}
+@keyframes fcin{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
 .big-msg{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:6;font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(36px,10vw,76px);color:var(--paper);text-shadow:0 2px 30px rgba(0,0,0,.8),0 0 2px rgba(0,0,0,.6);pointer-events:none;animation:fadein .5s ease;text-align:center;line-height:1;white-space:nowrap}
 
 
@@ -822,7 +831,7 @@ function startGame(){
   world.innerHTML='';sizeWorld(b);
   const img=document.createElement('img');img.className='board';img.src=b.img;img.alt='';world.appendChild(img);
   $('#panel').innerHTML='';$('#tray').classList.remove('on');$('#trayTop').style.display='';$('#hTime').style.display='';
-  document.querySelectorAll('.big-msg').forEach(e=>e.remove());
+  document.querySelectorAll('.big-msg,.fcover').forEach(e=>e.remove());
   const mm=MODES.find(x=>x.id===m);$('#hTitle').textContent=`${mm.t} · ${b.title}`;
   setScore('Wynik 0');setTime('0:00');
   requestAnimationFrame(()=>{vFit();({free:iFree,timed:iTimed,flash:iFlash,five:iFive})[m]()});
@@ -889,15 +898,22 @@ function iFlash(){
 function iFive(){
   const g=G;g.N=g.opt.cnt||5;g.targets=shuffle(g.board.items).slice(0,g.N);g.pins=[];g.phase='show';
   setScore('Wynik 0/'+g.N);
-  const slots=(cover)=>g.targets.map((it,i)=>cover?`<div class="slot cover">?</div>`:`<div class="slot"><img src="${it.img}" alt=""></div>`).join('');
-  $('#panel').innerHTML=`<div class="box"><div class="msg" id="pm">Zapamiętaj te ${g.N} rzeczy i ich miejsca!</div><div class="row">${slots(false)}</div><div class="bar"><i id="bar"></i></div></div>`;
-  const bar=$('#bar');bar.style.transition='none';void bar.offsetWidth;bar.style.transition=`transform ${g.opt.show}s linear`;bar.style.transform='scaleX(0)';
+  /* faza pokazu: plansza zasłonięta, widać tylko karty; plansza odsłania się dopiero, gdy karty znikną */
+  const cov=document.createElement('div');cov.className='fcover';
+  cov.innerHTML=`<div class="fc-t">Zapamiętaj te ${g.N} rzeczy!</div><div class="fc-row">${g.targets.map((it,i)=>`<div class="fc-c" style="animation-delay:${i*90}ms"><img src="${it.img}" alt=""></div>`).join('')}</div><div class="fc-bar"><i id="fcb"></i></div>`;
+  $('#view').appendChild(cov);
+  $('#panel').innerHTML=`<div class="box"><div class="msg" id="pm">Za chwilę zobaczysz planszę – zapamiętaj, co gdzie leży!</div></div>`;
+  const bar=$('#fcb');bar.style.transition='none';void bar.offsetWidth;bar.style.transition=`transform ${g.opt.show}s linear`;bar.style.transform='scaleX(0)';
   const t0=performance.now();
   g.iv=setInterval(()=>setTime('Patrz · '+Math.ceil(g.opt.show-(performance.now()-t0)/1000)),200);
   g.tap=()=>{};
   after(g.opt.show*1000,()=>{
-    clearInterval(g.iv);g.phase='mark';g.t1=performance.now();g.limit=30;
-    drawSlots();snd([440,660],.1);bigMsg('Zaznacz miejsca!',1100);
+    clearInterval(g.iv);g.phase='reveal';setTime('Plansza…');cov.classList.add('out');
+    after(350,()=>{cov.classList.add('gone');snd([440,660],.1);after(450,()=>{cov.remove();startMark()})});
+  });
+  const startMark=()=>{
+    g.phase='mark';g.t1=performance.now();g.limit=30;
+    drawSlots();bigMsg('Zaznacz miejsca!',1100);
     g.iv=setInterval(()=>{const left=g.limit-(performance.now()-g.t1)/1000;setTime(Math.ceil(Math.max(0,left)),left<=8);if(left<=0)fiveEnd()},150);
     g.tap=(wx,wy)=>{
       const k=g.pins.findIndex(p=>Math.hypot(p.x-wx,p.y-wy)<30/V.s);
@@ -906,7 +922,7 @@ function iFive(){
       const el=mk('pin',wx,wy,{html:String(g.pins.length+1)});g.pins.push({x:wx,y:wy,el});sTick();drawSlots();
       if(g.pins.length===g.N)after(450,fiveEnd);
     };
-  });
+  };
   function drawSlots(){
     $('#panel').innerHTML=`<div class="box"><div class="msg">Dotknij miejsc, w których były te rzeczy (${g.pins.length}/${g.N})</div><div class="row">${
       g.targets.map((_,i)=>i<g.pins.length?`<div class="slot filled">${i+1}</div>`:`<div class="slot cover">?</div>`).join('')}</div><div class="sub">Dotknij swojego znacznika, żeby go cofnąć</div></div>`;
@@ -988,7 +1004,7 @@ function onlineBegin(){
   world.innerHTML='';sizeWorld(b);
   const img=document.createElement('img');img.className='board';img.src=b.img;img.alt='';world.appendChild(img);
   $('#panel').innerHTML='';$('#tray').classList.remove('on');$('#hTime').style.display='';
-  document.querySelectorAll('.big-msg').forEach(e=>e.remove());
+  document.querySelectorAll('.big-msg,.fcover').forEach(e=>e.remove());
   $('#hTitle').textContent=`Online · ${b.title}`;setScores();setTime('0/0');
   G.tap=onlineTap;requestAnimationFrame(vFit);bigMsg('Gotowi?',1200);
 }
