@@ -406,6 +406,17 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 #quiz .qbody{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;max-width:680px;width:100%;margin:0 auto}
 #qNo{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;opacity:.7;font-weight:600}
 #qEmo{width:100%;max-width:420px;padding:14px 10px;border-radius:20px;text-align:center;font-size:clamp(44px,13vw,72px);line-height:1.1;letter-spacing:.06em;border:2px solid rgba(255,255,255,.22);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#qEmo{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;min-height:96px}
+#qEmo .eo{display:inline-block;width:clamp(56px,17vw,84px);height:clamp(56px,17vw,84px);display:grid;place-items:center;font-size:clamp(44px,13vw,68px);line-height:1;animation:eoPop .5s cubic-bezier(.3,1.6,.5,1) both,var(--an) 2.2s ease-in-out .5s infinite;animation-delay:calc(var(--i)*.12s),calc(.5s + var(--i)*.18s)}
+#qEmo .eo img{width:100%;height:100%;object-fit:contain}
+#qEmo .eo.a0{--an:eoBob}#qEmo .eo.a1{--an:eoWig}#qEmo .eo.a2{--an:eoPulse}#qEmo .eo.a3{--an:eoSway}
+@keyframes eoPop{from{transform:scale(0) rotate(-20deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes eoBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+@keyframes eoWig{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(9deg)}}
+@keyframes eoPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+@keyframes eoSway{0%,100%{transform:translateX(-7px) rotate(-4deg)}50%{transform:translateX(7px) rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){#qEmo .eo{animation:none!important}}
+#qCred{font-size:11px;opacity:.55;margin-top:8px}
 #qImg{width:100%;max-width:420px;max-height:34vh;object-fit:cover;border-radius:18px;border:2px solid rgba(255,255,255,.2);box-shadow:0 10px 30px rgba(0,0,0,.35)}
 #qQ{font-family:'Ultra',Georgia,serif;font-size:clamp(19px,4.6vw,28px);line-height:1.25;text-align:center}
 #qAns{display:grid;gap:10px;width:100%}
@@ -548,7 +559,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
   <button type="button" class="qgo" id="qNew">Utwórz pokój</button>
   <div class="qor">albo dołącz do znajomych</div>
   <div class="qj"><input id="qCode" maxlength="4" placeholder="KOD" autocomplete="off" autocapitalize="characters"><button type="button" id="qJoin" disabled>Dołącz</button></div></div>
-  <div id="qHint"></div></div></div>
+  <div id="qHint"></div><div id="qCred">Animowane emoji: Google Noto Emoji, CC BY 4.0</div></div></div>
  <div id="qEnd"><div class="qcard"><div id="qEt" style="font-size:15px;opacity:.8"></div><div class="qsc" id="qEs"></div><p class="qsub" id="qEm"></p>
   <div class="qbt"><button type="button" id="qEa">Jeszcze raz</button><button type="button" id="qEm2">Menu</button></div></div></div>
 </section>
@@ -1320,8 +1331,18 @@ const TTS={ok:'speechSynthesis' in window,v:null,
 if(TTS.ok){TTS.pick();speechSynthesis.onvoiceschanged=()=>TTS.pick()}
 function qShuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const QL=['A','B','C'];
-function qImg(id){const im=$('#qImg'),em=$('#qEmo');im.style.display='none';em.style.display='none';if(!id)return;
-  const h=(window.HINTS||[])[id-1];if(h){const hu=(id*47)%360;em.style.background=`linear-gradient(135deg,hsl(${hu} 62% 38%),hsl(${(hu+45)%360} 62% 26%))`;em.textContent=h;em.style.display=''}
+const NOTO=new Map();
+function qSplit(t){try{return Array.from(new Intl.Segmenter('pl',{granularity:'grapheme'}).segment(t),x=>x.segment)}catch(e){return Array.from(t)}}
+function qNotoUrl(c){return 'https://fonts.gstatic.com/s/e/notoemoji/latest/'+Array.from(c).map(x=>x.codePointAt(0).toString(16)).filter(x=>x!=='fe0f').join('_')+'/512.webp'}
+function qNoto(c,cb){const u=qNotoUrl(c);if(NOTO.has(u)){NOTO.get(u)&&cb(u);return}
+  const im=new Image();im.onload=()=>{NOTO.set(u,true);cb(u)};im.onerror=()=>NOTO.set(u,false);im.src=u}
+function qImg(id){const im=$('#qImg'),em=$('#qEmo');im.style.display='none';em.style.display='none';em.innerHTML='';if(!id)return;
+  const h=(window.HINTS||[])[id-1];
+  if(h){const hu=(id*47)%360;em.style.background=`linear-gradient(135deg,hsl(${hu} 62% 38%),hsl(${(hu+45)%360} 62% 26%))`;em.dataset.id=id;
+    const sd=navigator.connection&&navigator.connection.saveData;
+    qSplit(h).forEach((c,i)=>{const sp=document.createElement('span');sp.className='eo a'+((id+i)%4);sp.style.setProperty('--i',i);sp.textContent=c;em.appendChild(sp);
+      if(!sd)qNoto(c,u=>{if(em.dataset.id!=String(id))return;const g=new Image();g.alt='';g.src=u;sp.textContent='';sp.appendChild(g)})});
+    em.style.display=''}
   im.onload=()=>{im.style.display='';em.style.display='none'};im.onerror=()=>{im.style.display='none'};im.src='img/q/'+String(id).padStart(2,'0')+'.webp'}
 function qToneBtn(){$('#qTone').textContent='🎭 '+(TONES[QZ.tone]||TONES.normal).l}
 function qVoiceBtn(){qToneBtn();const b=$('#qVoice');b.textContent=QZ.voice?'🔊':'🔇';b.classList.toggle('off',!QZ.voice)}
