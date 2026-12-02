@@ -394,7 +394,13 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 #quiz .qh button{width:40px;height:40px;border-radius:12px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:18px;cursor:pointer}
 #quiz .qh button.off{opacity:.45}
 #qTitle{flex:1;font-family:'Ultra',Georgia,serif;font-size:19px}
-#quiz .qh button.qtone{width:auto;padding:0 14px;font:inherit;font-weight:700;font-size:13px}
+#quiz .qh button.qtone{width:auto;padding:0 10px;font:inherit;font-weight:700;font-size:13px}
+/* krzyżyk zamykania w prawym górnym rogu okien */
+.xc{position:absolute;top:12px;right:12px;z-index:5;width:34px;height:34px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;font:inherit;font-size:20px;line-height:1;cursor:pointer;background:rgba(23,23,27,.1);color:#17171b}
+.xc.lt{background:rgba(255,255,255,.18);color:#fff}
+#lobby .lcard,#mEnd .mcard,#result .card,.qcard{position:relative}
+#qTitle,#qSc,#quiz .qh button.qtone{white-space:nowrap}
+#quiz .qh{gap:8px}
 #qSc{font-weight:700;font-size:14px;background:rgba(255,255,255,.12);padding:8px 14px;border-radius:999px}
 #quiz .qbar{height:6px;margin:0 14px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}#qBar{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#a3e635);transition:width .4s}
 #quiz .qbody{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;max-width:680px;width:100%;margin:0 auto}
@@ -520,7 +526,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 
 <!-- ================= QUIZ ================= -->
 <section id="quiz" class="screen">
- <div class="qh"><button type="button" id="qHome" title="Wyjdź">⌂</button><div id="qTitle">Quiz z głosem</div><button type="button" id="qTone" class="qtone" title="Zmień brzmienie głosu"></button><button type="button" id="qVoice" title="Czytanie na głos">🔊</button><span id="qSc">0 pkt</span></div>
+ <div class="qh"><button type="button" id="qHome" title="Wyjdź">⌂</button><div id="qTitle">Quiz</div><button type="button" id="qTone" class="qtone" title="Zmień brzmienie głosu"></button><button type="button" id="qVoice" title="Czytanie na głos">🔊</button><span id="qSc">0 pkt</span><button type="button" id="qX" title="Wyjdź z quizu" aria-label="Zamknij">✕</button></div>
  <div class="mpl" id="qPl" style="display:none"></div>
  <div class="qbar"><span id="qBar"></span></div>
  <div class="qbody">
@@ -1007,7 +1013,7 @@ function onlineMsg(m){
   }
 }
 $('#lStart').onclick=()=>QS.on?qsend({t:'quiz:start'}):MS.on?msend({t:'memo:start'}):osend({t:'start'});
-$('#lLeave').onclick=()=>{if(QS.on)closeQz();else if(MS.on)closeMemo();else closeOnline()};
+$('#lLeave').onclick=()=>{if(QS.on){closeQz();$('#quiz').classList.remove('on');$('#menu').classList.add('on')}else if(MS.on)closeMemo();else closeOnline()};
 $('#lCopy').onclick=()=>{
   const rm=QS.on?QS.room:MS.on?MS.room:ON.room;if(!rm)return;const url=location.origin+location.pathname+'?room='+rm.code+(QS.on?'&g=quiz':MS.on?'&g=pary':'');
   const done=()=>{$('#lCopy').textContent='Skopiowano ✓';setTimeout(()=>{$('#lCopy').textContent='Kopiuj link'},1800)};
@@ -1489,6 +1495,18 @@ $('#qCode').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A
 $('#qNew').onclick=()=>qzStart('');
 $('#qJoin').onclick=()=>{const c=$('#qCode').value;if(c.length===4)qzStart(c)};
 if(window.__quiz)qOpen('on',window.__quiz);
+
+/* krzyżyki zamykania w oknach */
+(function(){
+  const add=(sel,fn,light)=>{const el=document.querySelector(sel);if(!el||el.querySelector(':scope>.xc'))return;
+    const b=document.createElement('button');b.type='button';b.className='xc'+(light?' lt':'');b.textContent='✕';b.setAttribute('aria-label','Zamknij');b.title='Zamknij';b.onclick=e=>{e.stopPropagation();fn()};el.appendChild(b)};
+  add('#lobby .lcard',()=>$('#lLeave').click());
+  add('#mEnd .mcard',()=>$('#mHome').click());
+  add('#result .card',()=>$('#rShow').click());
+  add('#qStart .qcard',qClose,true);
+  add('#qEnd .qcard',qClose,true);
+  $('#qX').onclick=qClose;
+})();
 </script>
 </body>
 </html>
