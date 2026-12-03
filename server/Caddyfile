@@ -12,3 +12,11 @@ wypatrz.practice-guffi.tech {
 		file_server
 	}
 }
+
+practice-guffi.tech {
+	encode gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy odc-app:3000 {
+		flush_interval -1
+	}
+}
