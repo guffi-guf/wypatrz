@@ -41,6 +41,6 @@ test('pominięcie obrazka, limit czasu, komplet i pusty pokój',async()=>{
   await gra(cs,1);await wait(50);assert.deepEqual(room(cs[1]).gw,[0,0]);w.msg(x,{t:'moz:czas',c:5});assert.equal(last(x,'moz:czas').c,5);cs.forEach(c=>w.msg(c,{t:'moz:leave'}));assert.equal(w.rooms.size,0);
 });
 test('zamknięcie karty w Mozaice nie rusza pozostałych gier (każda ma swoją nazwę pokoju w połączeniu)',()=>{
-  const H={send:(c,o)=>{if(c.socket.destroyed)return;c.out.push(o)},clean:s=>String(s||'')},gry=['memo','quiz','kalambury','wieza','tratwa','kroliki','mozaika'].map(n=>require(`./${n}.js`)(H)),moz=gry.at(-1),con=()=>({out:[],socket:{}}),a=con(),b=con();
+  const H={send:(c,o)=>{if(c.socket.destroyed)return;c.out.push(o)},clean:s=>String(s||'')},gry=['memo','quiz','kalambury','wieza','tratwa','kroliki','mozaika','misiek'].map(n=>require(`./${n}.js`)(H)),moz=gry.at(-2),con=()=>({out:[],socket:{}}),a=con(),b=con();
   moz.msg(a,{t:'moz:create',key:'a'});moz.msg(b,{t:'moz:join',code:a.out.at(-1).code,key:'b'});assert.doesNotThrow(()=>gry.forEach(g=>g.leave(b)));assert.equal(a.out.at(-1).players.filter(p=>p.on).length,1);moz.leave(a,true);b.out.length=0;moz.rooms.clear();
 });
