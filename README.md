@@ -19,6 +19,10 @@ Tratwa (`site/tratwa.js`, `site/tratwa-uklad.js`, `site/tratwa.css`, obrazki w `
 `TrUklad.plansza(ziarno, poziom)` układa planszę z liczby, więc to samo ziarno daje wszystkim to samo.
 Online (`server/tratwa.js`, `site/tratwa-online.js`): 2–6 osób łata naraz te same pięć tratw, punkty za kolejność 5, 3, 2 i dalej po 1. Testy: `node --test server/tratwa.test.js`.
 
+Króliki (`site/kroliki.js`, `site/kroliki.css`, obrazki w `site/img/kroliki/`): z dwunastu norek wyskakują króliki, trzeba je pacnąć młotkiem, a jeża omijać.
+`plan(ziarno, poziom)` ustala, kto, kiedy i skąd wyskoczy, więc to samo ziarno daje wszystkim to samo. Tempo poziomów jest w `POZ`.
+Online (`server/kroliki.js`, `site/kroliki-online.js`): 2–6 osób przez minutę zbiera punkty, każdy u siebie. Testy: `node --test server/kroliki.test.js`.
+
 Mapa jest dłuższa niż ekran i się przewija. Nowa wyspa to kolejny przycisk w `site/index.html` z miejscem `--x --y` (pion) i `--X --Y` (poziom), kształt dotyku i większe `--H` w `site/mapa.css`.
 
-Ranking graczy: `GET /api/ranking?g=razem|szukaj|pary|quiz|kal|puz|wie|tra`, punkty liczone ze statystyk konta (`PTS` w `server/server.js`).
+Ranking graczy: `GET /api/ranking?g=razem|szukaj|pary|quiz|kal|puz|wie|tra|kro`, punkty liczone ze statystyk konta (`PTS` w `server/server.js`).
