@@ -1,0 +1,41 @@
+/* ===== PUZZLE ===== */
+#puz{position:fixed;inset:0;z-index:40;display:none;flex-direction:column;color:#0b1a4a;font-family:'Nunito',system-ui,sans-serif;font-weight:800;background:#04b0d8 url(img/mapa/morze.webp) center/cover;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow:hidden}
+#puz.on{display:flex}#puz button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#puz button:focus-visible{outline:4px solid #fff;outline-offset:2px}
+.pzh{flex:none;display:flex;align-items:center;gap:8px;padding:max(8px,env(safe-area-inset-top)) 10px 8px}
+.pzh button{height:46px;min-width:46px;border-radius:99px;background:#fff;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 11px;box-shadow:0 3px 0 rgba(0,60,95,.25);font-weight:900;font-size:15px}
+#puz .pzh button.on{background:#0b1a4a;color:#fff}.pzh svg{width:24px;height:24px;flex:none}
+#pzIle{flex:1;text-align:center;font-weight:900;font-size:21px;font-variant-numeric:tabular-nums;color:#0b1a4a}
+#pzGra{flex:1;min-height:0;display:flex;flex-direction:column}
+#pzPole{flex:1;min-height:0;position:relative;display:grid;place-items:center;padding:2px 8px 8px}
+#pzPl{position:relative;border-radius:6px;background:#dff2fb;box-shadow:0 0 0 5px #fff,0 0 0 8px rgba(11,26,74,.18),0 12px 28px rgba(0,50,80,.35)}
+#pzPl .duch{position:absolute;inset:0;width:100%;height:100%;opacity:.2;pointer-events:none;border-radius:6px;transition:opacity .25s}#pzPl.bez .duch{opacity:0}
+.pzk{position:absolute;left:0;top:0;will-change:transform;touch-action:none;cursor:grab;pointer-events:none}
+.pzk canvas{display:block;pointer-events:none}.pzk .cel{position:absolute;pointer-events:auto;border-radius:10px}
+.pzk.ok .cel{display:none}.pzk.wolny{z-index:3;filter:drop-shadow(0 3px 4px rgba(0,20,50,.45))}
+.pzk.lec{position:fixed;z-index:60;cursor:grabbing;filter:drop-shadow(0 14px 12px rgba(0,20,50,.4))}
+.pzk.ok{z-index:1}.pzk.wsk{transition:transform .16s cubic-bezier(.2,1.4,.5,1)}
+.pzk.ok.wsk canvas{animation:pzB .45s}@keyframes pzB{35%{filter:brightness(1.55)}}
+#pzT{flex:none;height:var(--tac,132px);background:rgba(255,255,255,.62);box-shadow:0 -3px 0 rgba(255,255,255,.7);overflow-x:auto;overflow-y:hidden;touch-action:pan-x;display:flex;align-items:center;padding:0 12px max(0px,env(safe-area-inset-bottom));scrollbar-width:thin;overscroll-behavior:contain}
+#pzT .rz{display:grid;grid-auto-flow:column;grid-template-rows:repeat(var(--rz,1),1fr);gap:2px;align-items:center;height:100%;margin:0 auto}
+#pzT .pzk{position:relative;touch-action:pan-x}#pzT .pzk.ukryj{display:none}
+#pzPusto{margin:auto;font-size:17px;text-align:center}
+#puz.szer #pzGra{flex-direction:row}#puz.szer #pzT{width:var(--tac,250px);height:auto;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;align-items:flex-start;padding:10px 6px;box-shadow:-3px 0 0 rgba(255,255,255,.7)}
+#puz.szer #pzT .rz{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(var(--rz,2),1fr);height:auto;width:100%;justify-items:center}#puz.szer #pzT .pzk{touch-action:pan-y}
+#puz #pzT.luz,#puz #pzT.luz .pzk{touch-action:none}
+.pzo{position:absolute;inset:0;z-index:70;display:none;overflow:auto;padding:16px;background:rgba(3,50,85,.6);backdrop-filter:blur(6px)}.pzo.on{display:grid}
+.pzo .kar{position:relative;margin:auto;width:100%;max-width:400px;background:#fff;border-radius:26px;padding:22px;box-shadow:0 18px 50px rgba(0,40,70,.35);text-align:center}
+.pzo h2{margin:0 0 12px;font:900 30px/1.15 'Nunito',sans-serif}.pzo p{margin:0 0 12px;color:#3b4a78;font-size:16px}
+.pzo .ob{display:block;width:auto;max-width:100%;height:min(46vh,380px);margin:0 auto 16px;border-radius:16px;box-shadow:0 0 0 4px #fff,0 6px 18px rgba(0,50,80,.35)}
+.pzp{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+#puz .pzp button{min-height:74px;border-radius:20px;background:#dff2fb;font-weight:900;font-size:27px;line-height:1;padding:8px 4px}#puz .pzp small{display:block;margin-top:5px;font-size:13px;font-weight:800;color:#3b4a78}
+#puz .pzp button.rek{background:#ffd21f;box-shadow:0 4px 0 #c99a00}#puz .pzp button.rek small{color:#0b1a4a}
+#puz .pzz{position:absolute;top:14px;right:14px;width:44px;height:44px;border-radius:50%;background:#dff2fb;font-size:24px;line-height:1;z-index:2}
+#puz .pzg{width:100%;min-height:54px;border-radius:99px;background:#ffd21f;font-weight:900;font-size:19px;box-shadow:0 4px 0 #c99a00}
+#puz .pzj{width:100%;min-height:48px;margin-top:12px;border-radius:99px;background:#dff2fb;font-weight:900;font-size:16px}
+#pzPl .blask{position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:6px;opacity:0;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.75) 50%,transparent 62%) 130% 0/250% 100% no-repeat}
+#puz.koniec .blask{opacity:1;animation:pzBl 1.3s .15s both}@keyframes pzBl{to{background-position:-60% 0}}
+#puz.koniec #pzT{display:none}
+.pzc{position:fixed;z-index:80;width:11px;height:16px;border-radius:3px;pointer-events:none;top:-20px;animation:pzC linear forwards}@keyframes pzC{to{transform:translate(var(--dx),108vh) rotate(var(--ro))}}
+@media (prefers-reduced-motion:reduce){.pzk.wsk{transition:none}.pzc{display:none}#puz.koniec .blask{animation:none;opacity:0}}
+@media (max-height:480px){.pzo .ob{height:28vh;margin-bottom:10px}.pzo{padding:8px}.pzo .kar{padding:14px 20px}.pzo h2{margin-bottom:8px;font-size:26px}.pzo p{margin-bottom:8px}#puz .pzp button{min-height:66px}}

@@ -6,6 +6,8 @@ $('#mSzukaj').onclick=()=>mapa(false);
 $('#mPary').onclick=()=>openPw('');
 $('#mQuiz').onclick=()=>qOpen('solo');
 $('#mKal').onclick=()=>openKw('');
+$('#mPuz').onclick=()=>Puzzle.otworz();
+Puzzle.naKoniec=n=>{STATS.puzPts+=n;commit();return '+'+n+' pkt'}; // 1 punkt za kawałek, dopiero po ułożeniu całości
 $('#doMapy').onclick=()=>mapa(true);
 const mSndUi=()=>{$('#mSnd').classList.toggle('off',muted);$('#mSnd').setAttribute('aria-pressed',String(!muted))};
 $('#mSnd').onclick=()=>{muted=!muted;syncSnd();mSndUi();if(!muted)sTick()};
@@ -42,14 +44,14 @@ const mBuild=buildMenu;buildMenu=function(){const b=$('#boards'),x=b.scrollLeft;
 mapa(!(ST.mode==='online'&&RC.value));
 
 /* ranking graczy: wszystkie gry razem albo każda osobno */
-const RTAB={razem:'Razem',szukaj:'Szukaj',pary:'Pary',quiz:'Quiz',kal:'Kalambury'};
+const RTAB={razem:'Razem',szukaj:'Szukaj',pary:'Pary',quiz:'Quiz',kal:'Kalambury',puz:'Puzzle'};
 const rRow=r=>`<div class="rrow m${r.m}${r.ja?' ja':''}"><i>${r.m}</i>${avImg(r.av)}<span>${esc(r.n)}${r.ja?' (Ty)':''}</span><b>${r.p} pkt</b></div>`;
 let rTok=0;
 async function openRank(g){
   const tok=++rTok;
   if(!$('#modal').classList.contains('on')||!$('#rLst'))modal('Ranking',`<div class="rtab">${Object.entries(RTAB).map(([k,n])=>`<button type="button" data-g="${k}">${n}</button>`).join('')}</div><div id="rLst"></div>
    ${ACC?'':'<button type="button" class="rkon" id="rKon">Załóż konto i dołącz do rankingu</button>'}
-   <details class="rza"><summary>Za co są punkty?</summary><ul><li>Szukaj: 1 za znalezioną rzecz, 2 za wygraną rundę Online</li><li>Pary: 2 za każdą parę</li><li>Quiz: 3 za dobrą odpowiedź, a Online 6 dla najszybszego</li><li>Kalambury: 5 za każdy punkt, liczone na koniec gry</li></ul></details>`);
+   <details class="rza"><summary>Za co są punkty?</summary><ul><li>Szukaj: 1 za znalezioną rzecz, 2 za wygraną rundę Online</li><li>Pary: 2 za każdą parę</li><li>Quiz: 3 za dobrą odpowiedź, a Online 6 dla najszybszego</li><li>Kalambury: 5 za każdy punkt, liczone na koniec gry</li><li>Puzzle: 1 za każdy kawałek, gdy ułożysz cały obrazek</li></ul></details>`);
   document.querySelectorAll('.rtab button').forEach(b=>{b.classList.toggle('on',b.dataset.g===g);b.onclick=()=>openRank(b.dataset.g)});
   if($('#rKon'))$('#rKon').onclick=openAcc;
   const L=$('#rLst');L.innerHTML='<p>Wczytuję…</p>';

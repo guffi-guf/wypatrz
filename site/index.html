@@ -474,6 +474,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 </style>
 <link rel="stylesheet" href="kalambury.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
+<link rel="stylesheet" href="puzzle.css">
 <link rel="stylesheet" href="mapa.css">
 </head>
 <body>
@@ -529,24 +530,25 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 <!-- ================= MAPA WYSP (ekran startowy) ================= -->
 <main id="map" aria-label="Wybierz grę">
  <svg class="szlak wys" viewBox="0 0 864 1536" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M400 400C505 380 575 450 535 560"/><path d="M470 610C350 625 280 700 290 800"/><path d="M350 885C470 875 520 950 485 1070"/><path d="M300 1160C225 1205 220 1265 330 1300"/>
-  <g class="fale"><path class="fala" d="M440 268q24 6 38-8 16 14 42 6M756 196q22 4 36-6 14 12 38 6M42 686q30 8 52-10 20 16 52 8M748 914q22 4 34-8 14 12 40 6M690 966q26 6 48-12 18 16 54 8M560 940q26 6 44-8 16 14 46 6M20 660q26 4 40-8 14 12 38 6M536 244q20 4 32-8 14 12 34 6"/></g>
+  <path d="M400 372C500 350 575 400 575 500"/><path d="M480 590C370 590 300 640 292 712"/><path d="M345 800C450 790 540 830 560 905"/><path d="M322 1062C260 1050 205 1080 190 1130"/>
+  <g class="fale"><path class="fala" d="M440 268q24 6 38-8 16 14 42 6M756 196q22 4 36-6 14 12 38 6M30 640q30 8 52-10 20 16 52 8M752 884q22 4 34-8 14 12 40 6M24 1074q26 6 48-12 18 16 54 8M520 1370q26 6 44-8 16 14 46 6M690 1345q26 4 40-8 14 12 38 6M536 244q20 4 32-8 14 12 34 6"/></g>
  </svg>
  <svg class="szlak szer" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M400 460C500 430 545 480 560 560"/><path d="M770 560C840 520 860 470 900 430"/><path d="M1090 430C1180 420 1230 470 1250 540"/>
-  <path class="fala" d="M60 200q30 8 52-10 20 16 52 8M330 820q30 8 52-10 20 16 52 8M880 780q30 8 52-10 20 16 52 8M90 760q30 8 52-10 20 16 52 8"/>
+  <path d="M345 390C430 370 470 440 480 530"/><path d="M694 704C770 704 812 665 818 604"/><path d="M930 420C1010 400 1070 440 1100 500"/><path d="M1334 706C1396 700 1424 665 1426 616"/>
+  <path class="fala" d="M60 200q30 8 52-10 20 16 52 8M330 820q30 8 52-10 20 16 52 8M760 790q30 8 52-10 20 16 52 8M90 760q30 8 52-10 20 16 52 8"/>
  </svg>
  <h1 class="m" style="--x:431;--y:102;--w:548;--X:800;--Y:98;--W:470;margin:0"><img src="img/logo.webp" alt="Wypatrz!" width="720" height="245"></h1>
- <span class="m lodz" style="--x:618;--y:300;--w:190;--X:1450;--Y:310;--W:160"><img src="img/mapa/lodka.webp" alt="" width="196" height="144"></span>
- <button type="button" class="m wyspa" id="mSzukaj" style="--x:244;--y:418;--w:489;--X:240;--Y:480;--W:440"><img src="img/mapa/szukaj.webp" alt="Szukaj" width="489" height="458"></button>
- <button type="button" class="m wyspa" id="mPary" style="--x:597;--y:649;--w:534;--X:640;--Y:630;--W:460"><img src="img/mapa/pary.webp" alt="Pary" width="534" height="506"></button>
- <button type="button" class="m wyspa" id="mQuiz" style="--x:233;--y:975;--w:467;--X:990;--Y:420;--W:400"><img src="img/mapa/quiz.webp" alt="Quiz" width="467" height="445"></button>
- <button type="button" class="m wyspa" id="mKal" style="--x:514;--y:1243;--w:699;--X:1300;--Y:640;--W:560"><img src="img/mapa/kalambury.webp" alt="Kalambury" width="699" height="573"></button>
+ <span class="m lodz" style="--x:628;--y:300;--w:176;--X:1110;--Y:300;--W:130"><img src="img/mapa/lodka.webp" alt="" width="196" height="144"></span>
+ <button type="button" class="m wyspa" id="mSzukaj" style="--x:236;--y:390;--w:440;--X:205;--Y:430;--W:390"><img src="img/mapa/szukaj.webp" alt="Szukaj" width="489" height="458"></button>
+ <button type="button" class="m wyspa" id="mPary" style="--x:612;--y:598;--w:478;--X:490;--Y:680;--W:400"><img src="img/mapa/pary.webp" alt="Pary" width="534" height="506"></button>
+ <button type="button" class="m wyspa" id="mQuiz" style="--x:224;--y:836;--w:424;--X:800;--Y:415;--W:360"><img src="img/mapa/quiz.webp" alt="Quiz" width="467" height="445"></button>
+ <button type="button" class="m wyspa" id="mKal" style="--x:568;--y:1058;--w:566;--X:1100;--Y:675;--W:460"><img src="img/mapa/kalambury.webp" alt="Kalambury" width="699" height="573"></button>
+ <button type="button" class="m wyspa" id="mPuz" style="--x:232;--y:1306;--w:444;--X:1400;--Y:420;--W:380"><img src="img/mapa/puzzle.webp" alt="Puzzle" width="700" height="667"></button>
  <button type="button" class="m mb" id="mProf" style="--x:88;--y:98;--w:112"><span class="kolo"></span><b>Profil</b></button>
  <button type="button" class="m mb" id="mSnd" aria-label="Dźwięk" aria-pressed="true" style="--x:791;--y:81;--w:104"><span class="kolo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 9.500v5h3.500L12 19V5L7 9.500z" fill="currentColor"/><path class="w" d="M15.500 9a4.500 4.500 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></span></button>
  <button type="button" class="m mb" id="mRan" style="--x:776;--y:246;--w:112"><span class="kolo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 21V9.500h7V21z" fill="#ffd21f"/><path d="M8.500 21h-6v-7h6zM15.500 21h6v-5h-6zM12 2.500v3M10.500 4h3"/></svg></span><b>Ranking</b></button>
- <button type="button" class="m mb" id="mRek" style="--x:88;--y:1266;--w:112"><span class="kolo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8M9.500 18h5v3h-5z"/><path d="M7 3.500h10V9a5 5 0 0 1-10 0z" fill="#ffd21f"/></svg></span><b>Rekordy</b></button>
- <button type="button" class="m mb" id="mPom" style="--x:88;--y:1430;--w:112"><span class="kolo"><svg viewBox="0 0 24 24" fill="none" stroke="#7a35d0" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8.500a4 4 0 1 1 6 3.500c-1.300.8-2 1.500-2 3M12 19.500v.01"/></svg></span><b>Pomoc</b></button>
+ <button type="button" class="m mb" id="mRek" style="--x:618;--y:1436;--w:112"><span class="kolo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8M9.500 18h5v3h-5z"/><path d="M7 3.500h10V9a5 5 0 0 1-10 0z" fill="#ffd21f"/></svg></span><b>Rekordy</b></button>
+ <button type="button" class="m mb" id="mPom" style="--x:784;--y:1436;--w:112"><span class="kolo"><svg viewBox="0 0 24 24" fill="none" stroke="#7a35d0" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8.500a4 4 0 1 1 6 3.500c-1.300.8-2 1.500-2 3M12 19.500v.01"/></svg></span><b>Pomoc</b></button>
 </main>
 
 <div id="toast" role="status"></div>
@@ -728,7 +730,7 @@ const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60
 function modal(t,html){$('#mT').textContent=t;$('#mB').innerHTML=html;$('#modal').classList.add('on')}
 $('#mX').onclick=()=>$('#modal').classList.remove('on');$('#mXt').onclick=()=>$('#modal').classList.remove('on');addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('on')});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')});
-$('#nHelp').onclick=()=>modal('Jak grać?',`<ul><li><b>Wolna zabawa</b> – znajdź wszystko na planszy, dotykając miejsc.</li><li><b>Na czas</b> – znajdź wybrane rzeczy, zanim skończy się czas.</li><li><b>Błysk</b> – karta jest widoczna 3, 5 lub 10 sekund (do wyboru). Trafisz w jej miejsce?</li><li><b>Zapamiętywanie</b> – zapamiętaj 3 lub 5 kart, potem zaznacz ich miejsca z pamięci.</li><li><b>Online</b> – utwórz pokój i wyślij znajomym kod albo link. Wszyscy szukają tej samej rzeczy naraz, punkt dostaje najszybszy.</li><li><b>Kalambury</b> – jedna osoba rysuje przez 2 minuty, reszta zgaduje: stuka obrazek albo wpisuje hasło. Punkty: 3 za pierwszą odpowiedź, 2 za drugą, potem po 1. Rysujący dostaje 1 za każdego, kto zgadł. Zła odpowiedź: minus 1 punkt i 20 sekund przerwy.</li><li><b>Ranking</b> – punkty ze wszystkich gier zbierają się na Twoim koncie. Kto ma konto, ten jest w rankingu.</li></ul><p>Planszę można przybliżać palcami (szczypanie) albo przyciskami + i −.</p>`);
+$('#nHelp').onclick=()=>modal('Jak grać?',`<ul><li><b>Wolna zabawa</b> – znajdź wszystko na planszy, dotykając miejsc.</li><li><b>Na czas</b> – znajdź wybrane rzeczy, zanim skończy się czas.</li><li><b>Błysk</b> – karta jest widoczna 3, 5 lub 10 sekund (do wyboru). Trafisz w jej miejsce?</li><li><b>Zapamiętywanie</b> – zapamiętaj 3 lub 5 kart, potem zaznacz ich miejsca z pamięci.</li><li><b>Online</b> – utwórz pokój i wyślij znajomym kod albo link. Wszyscy szukają tej samej rzeczy naraz, punkt dostaje najszybszy.</li><li><b>Kalambury</b> – jedna osoba rysuje przez 2 minuty, reszta zgaduje: stuka obrazek albo wpisuje hasło. Punkty: 3 za pierwszą odpowiedź, 2 za drugą, potem po 1. Rysujący dostaje 1 za każdego, kto zgadł. Zła odpowiedź: minus 1 punkt i 20 sekund przerwy.</li><li><b>Puzzle</b> – wybierz 24, 48 albo 96 kawałków i przeciągaj je na obrazek. Dobrze położony kawałek sam wskakuje na miejsce. Gra pamięta, ile już ułożyłeś.</li><li><b>Ranking</b> – punkty ze wszystkich gier zbierają się na Twoim koncie. Kto ma konto, ten jest w rankingu.</li></ul><p>Planszę można przybliżać palcami (szczypanie) albo przyciskami + i −.</p>`);
 function openAch(){
   const done=ACHS.filter(a=>ACH[a.id]).length;
   const list=ACHS.map(a=>{const [c,m]=a.p(STATS),got=!!ACH[a.id],pc=Math.min(100,Math.round(c/m*100));
@@ -1286,7 +1288,7 @@ $('#bHint').addEventListener('click',()=>{});
 $('#go').onclick=startGame;
 
 /* ---------- konto i osiągnięcia ---------- */
-const STAT0=()=>({found:0,games:0,flawless:0,timedOk:0,timedFast:0,flashPerfect:0,fivePerfect:0,onlineRounds:0,onlineWins:0,onlineGames:0,quizPts:0,pairs:0,kalPts:0,maps:{},modes:{}});
+const STAT0=()=>({found:0,games:0,flawless:0,timedOk:0,timedFast:0,flashPerfect:0,fivePerfect:0,onlineRounds:0,onlineWins:0,onlineGames:0,quizPts:0,pairs:0,kalPts:0,puzPts:0,maps:{},modes:{}});
 let STATS=Object.assign(STAT0(),lsGet('wypatrz.stats',{}));STATS.maps=STATS.maps||{};STATS.modes=STATS.modes||{};
 let ACH=lsGet('wypatrz.ach',{}),ACC=lsGet('wypatrz.acc',null);
 const nm=s=>Object.keys(s.maps).length;
@@ -1593,6 +1595,7 @@ if(window.__quiz)qOpen('on',window.__quiz);
 })();
 </script>
 <script src="kalambury.js"></script>
+<script src="puzzle.js"></script>
 <script src="mapa.js"></script>
 </body>
 </html>

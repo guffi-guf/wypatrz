@@ -8,4 +8,7 @@ zgadywanie obrazkami albo pisaniem. Hasła to 300 obrazków z `site/img/kal`,
 opisanych w `server/kalambury-hasla.js` (hasło, obrazek, inne odpowiedzi, obrazki o podobnym kształcie).
 Podobieństwo kształtów liczy `python3 narzedzia/podobne.py`; uruchom go po dodaniu obrazków. Gra daje do wyboru hasło i 7 najbardziej podobnych. Testy: `node --test server/kalambury.test.js`.
 
-Ranking graczy: `GET /api/ranking?g=razem|szukaj|pary|quiz|kal`, punkty liczone ze statystyk konta (`PTS` w `server/server.js`).
+Puzzle (`site/puzzle.js`, `site/puzzle.css`): obrazek 3:4 (1200×1600) pocięty na 24, 48 albo 96 kawałków. Nowy obrazek: plik w `site/img/puzzle/`
+i wiersz w `OBR`. Postęp zapisuje się w przeglądarce; po ułożeniu całości 1 punkt za kawałek idzie do rankingu.
+
+Ranking graczy: `GET /api/ranking?g=razem|szukaj|pary|quiz|kal|puz`, punkty liczone ze statystyk konta (`PTS` w `server/server.js`).
