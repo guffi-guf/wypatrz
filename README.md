@@ -15,4 +15,10 @@ Wieża (`site/wieza.js`, `site/wieza.css`, obrazki w `site/img/wieza/`): cegły 
 O równowadze decyduje środek ciężkości pięter nad każdym złączem (`rownowaga()`), a `PROG()` ustala, ile wieża wybacza.
 Online (`server/wieza.js`, `site/wieza-online.js`): 2–6 osób buduje naraz, wygrywa najwyższa wieża w 1, 2 albo 3 minuty. Testy: `node --test server/wieza.test.js`.
 
-Ranking graczy: `GET /api/ranking?g=razem|szukaj|pary|quiz|kal|puz|wie`, punkty liczone ze statystyk konta (`PTS` w `server/server.js`).
+Tratwa (`site/tratwa.js`, `site/tratwa-uklad.js`, `site/tratwa.css`, obrazki w `site/img/tratwa/`): klockami trzeba wypełnić dziurę w tratwie, zanim dopłynie rekin.
+`TrUklad.plansza(ziarno, poziom)` układa planszę z liczby, więc to samo ziarno daje wszystkim to samo.
+Online (`server/tratwa.js`, `site/tratwa-online.js`): 2–6 osób łata naraz te same pięć tratw, punkty za kolejność 5, 3, 2 i dalej po 1. Testy: `node --test server/tratwa.test.js`.
+
+Mapa jest dłuższa niż ekran i się przewija. Nowa wyspa to kolejny przycisk w `site/index.html` z miejscem `--x --y` (pion) i `--X --Y` (poziom), kształt dotyku i większe `--H` w `site/mapa.css`.
+
+Ranking graczy: `GET /api/ranking?g=razem|szukaj|pary|quiz|kal|puz|wie|tra`, punkty liczone ze statystyk konta (`PTS` w `server/server.js`).
