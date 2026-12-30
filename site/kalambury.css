@@ -65,9 +65,9 @@
 
 /* zgadywanie */
 .kask{text-align:center;font-weight:700;font-size:15px;margin:0 0 7px}
-.kopt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.kopt button{background:linear-gradient(135deg,#1c2b52,#34173f);border:1px solid rgba(255,255,255,.14)!important;border-radius:16px;padding:5px 5px 6px;font-size:14px!important;font-weight:600;line-height:1.15;overflow:hidden}
-.kopt img{display:block;width:100%;height:clamp(58px,11.5vh,100px);object-fit:contain;background:#fff;border-radius:12px;margin-bottom:4px}
+.kopt{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.kopt button{background:#fff;border-radius:16px;padding:3px;overflow:hidden}
+.kopt img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
 .kopt.lock button{opacity:.5;pointer-events:none}.kopt button.no{opacity:.22;pointer-events:none}
 .kform{display:flex;gap:8px}
 .kform input{flex:1;min-width:0;height:52px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:linear-gradient(135deg,#1c2b52,#34173f);color:#fff;font:600 18px 'Poppins',sans-serif;padding:0 20px;outline:0;user-select:text;-webkit-user-select:text}
@@ -103,9 +103,9 @@
 .kpod .p1 i{height:128px;background:linear-gradient(160deg,#f59e0b,#e11d48);font-size:42px}.kpod .p2 i{height:92px;background:linear-gradient(160deg,#3b82f6,#1e3a8a)}.kpod .p3 i{height:70px;background:linear-gradient(160deg,#c026d3,#312e81);padding-top:7px;font-size:26px}
 .kbtn{display:grid;gap:8px;margin-top:4px}#kal .kbtn .g{min-height:48px;border-radius:999px;background:rgba(255,255,255,.14);font-weight:700}
 
-@media (min-width:700px){.kopt{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media (min-width:700px){.kopt{grid-template-columns:repeat(8,minmax(0,1fr))}}
 #kal.low #kPl{display:none}#kal.low .kbar{display:none}
 @media (orientation:landscape) and (max-height:520px){
-  #kal>*{max-width:none}#kArea{flex-direction:row}#kSide{width:min(46%,380px);flex:none;overflow:auto;display:flex;flex-direction:column;justify-content:center;gap:8px}.kopt{grid-template-columns:repeat(3,minmax(0,1fr))}#kPl{display:none}
+  #kal>*{max-width:none}#kArea{flex-direction:row}#kSide{width:min(46%,380px);flex:none;overflow:auto;display:flex;flex-direction:column;justify-content:center;gap:8px}.kopt{grid-template-columns:repeat(4,minmax(0,1fr))}#kPl{display:none}
 }
 @media (prefers-reduced-motion:reduce){.kshake{animation:none}}

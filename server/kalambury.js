@@ -3,12 +3,13 @@
 // Hasło zna tylko serwer i rysujący. Serwer pilnuje czasu i liczy punkty: 3, 2, potem po 1, a rysujący 1 za każdego, kto zgadł.
 const crypto=require('crypto');
 const WORDS=require('./kalambury-hasla.js');
-const MAXP=6,OPTS=6,SIZE=1000,COLORS=10,WIDTHS=3,MAX_STROKES=600,MAX_COORDS=80000;
+const MAXP=6,OPTS=8,SIZE=1000,COLORS=10,WIDTHS=3,MAX_STROKES=600,MAX_COORDS=80000;
 const TIMES={pick:15000,draw:120000,hint:60000,show:7000,lock:5000,away:12000,empty:25000,gone:180000};
 
 /* ---------- sprawdzanie odpowiedzi ---------- */
 const norm=s=>String(s==null?'':s).toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const answers=w=>[w[0],...(w[2]||[])].map(norm);
+const BY=new Map(WORDS.map(w=>[w[0],w])),near=w=>w[3].slice(0,3),far=w=>w[3].slice(3); // trzy najbardziej podobne i dalsze, od najbardziej podobnych
 const KNOWN=new Set(WORDS.flatMap(answers));
 function dist(a,b){ // liczba literówek (też zamiana sąsiednich liter)
   const d=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
@@ -62,11 +63,9 @@ module.exports=function(H,cfg){
     const order=shuffle(r.players.map(p=>p.id));r.queue=[];for(let k=0;k<r.laps;k++)r.queue.push(...order);
     sync(r);turn(r);
   }
-  // n losowych haseł, każde z innej rodziny niż pozostałe i niż rodziny z "but"
-  function various(from,n,but){const seen=new Set(but);return shuffle(from).filter(w=>!seen.has(w[3])&&seen.add(w[3])).slice(0,n)}
-  function draft(r){ // trzy hasła; po użyciu cała rodzina odpoczywa, więc cztery bałwany nie wrócą po kolei
-    let free=WORDS.filter(w=>!r.used.has(w[3]));if(new Set(free.map(w=>w[3])).size<30){r.used.clear();free=WORDS}
-    return various(free,3,[]);
+  function draft(r){ // trzy podobne hasła, np. trzy bałwany
+    let free=WORDS.filter(w=>!r.used.has(w[0]));if(free.length<40){r.used.clear();free=WORDS}
+    const w=free[rnd(free.length)];return shuffle([w,...shuffle(near(w)).slice(0,2).map(x=>BY.get(x))]);
   }
   function turn(r){
     do r.i++;while(r.i<r.queue.length&&!r.players.some(p=>p.id===r.queue[r.i]&&p.c));
@@ -75,8 +74,8 @@ module.exports=function(H,cfg){
     phase(r,'pick',T.pick,()=>pick(r,rnd(3)));
   }
   function pick(r,k){
-    r.word=r.choices[k];r.used.add(r.word[3]);
-    r.opts=shuffle([r.word,...various(WORDS,OPTS-1,[r.word[3]])]);
+    r.word=r.choices[k];[r.word[0],...near(r.word)].forEach(x=>r.used.add(x)); // podobne odpoczywają, żeby bałwany nie wracały co chwilę
+    const f=far(r.word);r.opts=shuffle([r.word,...[...near(r.word),...f.slice(0,2),...shuffle(f.slice(2))].slice(0,OPTS-1).map(x=>BY.get(x))]);
     r.players.forEach(p=>{p.lock=0});
     phase(r,'draw',T.draw,()=>show(r));
     if(r.guess==='pisanie')r.hintT=setTimeout(()=>{r.hinted=true;r.players.forEach(p=>{if(p.id!==r.drawer&&!r.done.includes(p.id))tell(p,{t:'kal:hint',mask:mask(r)})})},T.hint);

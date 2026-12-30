@@ -144,7 +144,7 @@ function kMask(mask){$('#kMask').innerHTML=(mask||[]).map(w=>`<div>${[...w].map(
 function kGuessUi(){
   const ph=KS.ph,d=$('#kDock');
   if(ph.word)d.innerHTML=`<div class="kwin">${kPic(ph.word)}<span>Brawo! To ${esc(ph.word.w)}</span></div>`;
-  else if(ph.opts)d.innerHTML=`<p class="kask">Co to jest? Stuknij obrazek</p><div class="kopt">${ph.opts.map((o,k)=>`<button type="button" data-k="${k}">${kPic(o)}${esc(o.w)}</button>`).join('')}</div>`;
+  else if(ph.opts)d.innerHTML=`<p class="kask">Co to jest? Stuknij obrazek</p><div class="kopt">${ph.opts.map((o,k)=>`<button type="button" data-k="${k}" aria-label="${esc(o.w)}">${kPic(o)}</button>`).join('')}</div>`;
   else d.innerHTML='<form class="kform"><input id="kIn" maxlength="40" placeholder="Co to jest?" aria-label="Twoja odpowiedź" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="send"><button class="kgo">Zgaduję</button></form>';
 }
 
@@ -174,7 +174,7 @@ function kPhase(m){
     KS.ops=m.ops||[];kOver('');kCv.classList.toggle('me',mine);
     if(mine)kTools();else kGuessUi();
     kMask(!mine&&!m.word?m.mask:null);kView();kDraw();
-    if(fresh){snd([440,660],.08);kNote(mine?'Rysuj! Bez liter i cyfr':'Zgaduj!',1800)}
+    if(fresh){snd([440,660],.08);kNote(!mine?'Zgaduj!':KS.room.guess==='obrazki'?'Rysuj jak najdokładniej!':'Rysuj! Bez liter i cyfr',2400)}
   }else{
     KS.ops=m.ops||KS.ops;kPid=null;kBuf=[];if(document.activeElement)document.activeElement.blur();
     const g=m.gains||{},rows=KS.room.players.slice().sort((a,b)=>(g[b.id]||0)-(g[a.id]||0));

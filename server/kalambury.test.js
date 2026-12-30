@@ -32,11 +32,17 @@ test('sprawdzanie odpowiedzi',()=>{
   assert.equal(c('piłka nożna','piłka'),'blisko');assert.equal(c('hot dog','hotdog'),'ok');assert.equal(c('kot',''),'nie');
   WORDS.forEach(w=>{assert.equal(KAL.check(w,w[0]),'ok',w[0]);w[2].forEach(a=>assert.equal(KAL.check(w,a),'ok',a))});
 });
-test('podobne rzeczy nie trafiają razem do wyboru',()=>{
-  const fam=w=>WORDS.find(x=>x[0]===w)[3],{k,join,split,last}=setup();
-  for(let n=0;n<60;n++){const cs=join(2,{guess:'obrazki'});k.msg(cs[0],{t:'kal:start'});const {dr,gs}=split(cs);
-    const ch=last(dr,'kal:phase').choices.map(x=>fam(x.w));assert.equal(new Set(ch).size,3);
-    k.msg(dr,{t:'kal:pick',k:0});const o=last(gs[0],'kal:phase').opts.map(x=>fam(x.w));assert.equal(new Set(o).size,6)}
+test('każde hasło ma podobne rzeczy: trzy bliskie, wzajemnie, i co najmniej cztery dalsze',()=>{
+  const by=new Map(WORDS.map(w=>[w[0],w]));
+  WORDS.forEach(w=>{assert.ok(w[3].length>=7,w[0]);assert.equal(new Set([w[0],...w[3]]).size,w[3].length+1,w[0]);
+    w[3].forEach(x=>assert.ok(by.has(x),w[0]+' -> '+x));w[3].slice(0,3).forEach(x=>assert.ok(by.get(x)[3].slice(0,3).includes(w[0]),w[0]+' <-> '+x))});
+});
+test('odpowiedzi i hasła do wyboru są podobne',()=>{
+  const near=w=>WORDS.find(x=>x[0]===w)[3],{k,join,split,last}=setup();
+  for(let n=0;n<80;n++){const cs=join(2,{guess:'obrazki'});k.msg(cs[0],{t:'kal:start'});const {dr,gs}=split(cs);
+    const ch=last(dr,'kal:phase').choices.map(x=>x.w);assert.equal(new Set(ch).size,3);ch.slice(1).forEach(x=>assert.ok(near(ch[0]).slice(0,3).includes(x)));
+    k.msg(dr,{t:'kal:pick',k:0});const o=last(gs[0],'kal:phase').opts.map(x=>x.w);assert.equal(new Set(o).size,8);assert.ok(o.includes(ch[0]));
+    near(ch[0]).slice(0,5).forEach(x=>assert.ok(o.includes(x)));o.forEach(x=>assert.ok(x===ch[0]||near(ch[0]).includes(x)))}
   k.stop();
 });
 test('hasło widzi tylko rysujący',()=>{
@@ -58,11 +64,11 @@ test('punkty 3, 2, 1 i po 1 dla rysującego, potem kolejna osoba',async()=>{
   await wait(60);assert.equal(last(cs[0],'kal:phase').phase,'pick');assert.notEqual(last(cs[0],'kal:phase').drawer,me(dr));
   k.stop();
 });
-test('obrazki: sześć różnych, po pudle blokada',async()=>{
+test('obrazki: osiem różnych, po pudle blokada',async()=>{
   const {k,join,split,last,word}=setup(),cs=join(2,{guess:'obrazki'});k.msg(cs[0],{t:'kal:start'});
   const {dr,gs:[g]}=split(cs);k.msg(dr,{t:'kal:pick',k:0});const o=last(g,'kal:phase').opts,w=word(dr),good=o.findIndex(x=>x.w===w);
-  assert.equal(new Set(o.map(x=>x.w)).size,6);assert.ok(good>=0);
-  k.msg(g,{t:'kal:guess',k:(good+1)%6});assert.ok(last(g,'kal:miss').lock>0);
+  assert.equal(new Set(o.map(x=>x.w)).size,8);assert.ok(good>=0);
+  k.msg(g,{t:'kal:guess',k:(good+1)%8});assert.ok(last(g,'kal:miss').lock>0);
   k.msg(g,{t:'kal:guess',k:good});assert.equal(last(g,'kal:got'),undefined,'zablokowany');
   await wait(80);k.msg(g,{t:'kal:guess',k:good});assert.equal(last(g,'kal:got').gain,3);k.stop();
 });
