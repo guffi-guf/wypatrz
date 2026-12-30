@@ -11,4 +11,7 @@ Podobieństwo kształtów liczy `python3 narzedzia/podobne.py`; uruchom go po do
 Puzzle (`site/puzzle.js`, `site/puzzle.css`): obrazek 3:4 (1200×1600) pocięty na 24, 48 albo 96 kawałków. Nowy obrazek: plik w `site/img/puzzle/`
 i wiersz w `OBR`. Postęp zapisuje się w przeglądarce; po ułożeniu całości 1 punkt za kawałek idzie do rankingu.
 
-Ranking graczy: `GET /api/ranking?g=razem|szukaj|pary|quiz|kal|puz`, punkty liczone ze statystyk konta (`PTS` w `server/server.js`).
+Wieża (`site/wieza.js`, `site/wieza.css`, obrazki w `site/img/wieza/`): cegły spadają ze sznura, a krzywa wieża się przewraca.
+O równowadze decyduje środek ciężkości pięter nad każdym złączem (`rownowaga()`), a `PROG()` ustala, ile wieża wybacza.
+
+Ranking graczy: `GET /api/ranking?g=razem|szukaj|pary|quiz|kal|puz|wie`, punkty liczone ze statystyk konta (`PTS` w `server/server.js`).
