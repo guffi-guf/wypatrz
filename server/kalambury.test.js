@@ -17,20 +17,27 @@ function setup(cfg){
   const word=dr=>last(dr,'kal:phase').word.w;
   return {k,con,last,join,me,split,word};
 }
-test('hasła: obrazki istnieją, hasła się nie powtarzają',()=>{
-  assert.ok(WORDS.length>=300);
-  assert.equal(new Set(WORDS.map(w=>w[0])).size,WORDS.length);
-  WORDS.forEach(w=>{if(w[1].startsWith('img/'))assert.ok(fs.existsSync(path.join(__dirname,'..','site',w[1])),w[0])});
-  assert.ok(WORDS.filter(w=>w[1].startsWith('img/')).length>WORDS.length/2);
+test('hasła: 200 obrazków, każdy istnieje i jest użyty raz',()=>{
+  const pics=WORDS.map(w=>w[1]),dir=path.join(__dirname,'..','site');
+  assert.equal(WORDS.length,200);assert.equal(new Set(WORDS.map(w=>w[0])).size,200);
+  assert.deepEqual([...pics].sort(),fs.readdirSync(path.join(dir,'img/kal')).map(f=>'img/kal/'+f).sort());
+  assert.ok(WORDS.every(w=>w[3]));
 });
 test('sprawdzanie odpowiedzi',()=>{
-  const W=w=>WORDS.find(x=>x[0]===w),c=(w,g)=>KAL.check(W(w),g);
-  assert.equal(c('bałwan','Bałwan'),'ok');assert.equal(c('bałwan',' balwan '),'ok');assert.equal(c('bałwan','bawan'),'ok');
-  assert.equal(c('bałwan','balon'),'nie','inne hasło z listy to nie literówka');
+  const W=w=>{const x=WORDS.find(x=>x[0]===w);assert.ok(x,w);return x},c=(w,g)=>KAL.check(W(w),g);
+  assert.equal(c('bałwan z miotłą','Bałwan z miotłą'),'ok');assert.equal(c('bałwan z miotłą',' balwan '),'ok');assert.equal(c('bałwan z miotłą','bawan'),'ok');
+  assert.equal(c('kanapa','kanapka'),'nie','inne hasło z listy to nie literówka');
   assert.equal(c('kot','kto'),'blisko');assert.equal(c('kot','pies'),'nie');
   assert.equal(c('samochód','auto'),'ok');assert.equal(c('latarnia morska','latarniamorska'),'ok');assert.equal(c('latarnia morska','latarnia'),'blisko');
-  assert.equal(c('jojo','jo-jo'),'ok');assert.equal(c('kot',''),'nie');
-  WORDS.forEach(w=>{assert.equal(KAL.check(w,w[0]),'ok',w[0]);(w[2]||[]).forEach(a=>assert.equal(KAL.check(w,a),'ok',a))});
+  assert.equal(c('piłka nożna','piłka'),'blisko');assert.equal(c('hot dog','hotdog'),'ok');assert.equal(c('kot',''),'nie');
+  WORDS.forEach(w=>{assert.equal(KAL.check(w,w[0]),'ok',w[0]);w[2].forEach(a=>assert.equal(KAL.check(w,a),'ok',a))});
+});
+test('podobne rzeczy nie trafiają razem do wyboru',()=>{
+  const fam=w=>WORDS.find(x=>x[0]===w)[3],{k,join,split,last}=setup();
+  for(let n=0;n<60;n++){const cs=join(2,{guess:'obrazki'});k.msg(cs[0],{t:'kal:start'});const {dr,gs}=split(cs);
+    const ch=last(dr,'kal:phase').choices.map(x=>fam(x.w));assert.equal(new Set(ch).size,3);
+    k.msg(dr,{t:'kal:pick',k:0});const o=last(gs[0],'kal:phase').opts.map(x=>fam(x.w));assert.equal(new Set(o).size,6)}
+  k.stop();
 });
 test('hasło widzi tylko rysujący',()=>{
   const {k,join,split,last,word}=setup(),cs=join(3);k.msg(cs[0],{t:'kal:start'});

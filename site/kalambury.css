@@ -30,7 +30,7 @@
 .kh{display:flex;align-items:center;gap:10px;flex:none;background:linear-gradient(180deg,#1c2b52,#2b1736 88%);border-radius:999px;padding:5px 16px 5px 5px;min-height:54px}
 #kHome{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#7c3aed);font-size:24px;flex:none;line-height:1}
 #kTitle{flex:1;min-width:0;display:flex;align-items:center;gap:9px;font-family:'Ultra',Georgia,serif;font-size:18px;line-height:1.1}
-#kTitle img,#kTitle .kem{width:40px;height:40px;border-radius:12px;object-fit:cover;flex:none}#kTitle .kem{font-size:29px}
+#kTitle img{width:44px;height:44px;border-radius:12px;background:#fff;object-fit:contain;flex:none}
 #kTitle span:last-child{overflow:hidden;text-overflow:ellipsis}
 #kRound{font-size:13px;font-weight:600;color:#aab4d8;white-space:nowrap}
 #kTime{font-family:'Ultra',Georgia,serif;font-size:21px;font-variant-numeric:tabular-nums;min-width:52px;text-align:right}
@@ -67,15 +67,14 @@
 .kask{text-align:center;font-weight:700;font-size:15px;margin:0 0 7px}
 .kopt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .kopt button{background:linear-gradient(135deg,#1c2b52,#34173f);border:1px solid rgba(255,255,255,.14)!important;border-radius:16px;padding:5px 5px 6px;font-size:14px!important;font-weight:600;line-height:1.15;overflow:hidden}
-.kopt img,.kopt .kem{display:block;width:100%;height:clamp(52px,10.5vh,92px);object-fit:cover;border-radius:12px;margin-bottom:4px}
-.kem{display:grid!important;place-items:center;background:#f2efe9;line-height:1;font-size:46px}
+.kopt img{display:block;width:100%;height:clamp(58px,11.5vh,100px);object-fit:contain;background:#fff;border-radius:12px;margin-bottom:4px}
 .kopt.lock button{opacity:.5;pointer-events:none}.kopt button.no{opacity:.22;pointer-events:none}
 .kform{display:flex;gap:8px}
 .kform input{flex:1;min-width:0;height:52px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:linear-gradient(135deg,#1c2b52,#34173f);color:#fff;font:600 18px 'Poppins',sans-serif;padding:0 20px;outline:0;user-select:text;-webkit-user-select:text}
 .kform input:focus{border-color:#fff}.kform input::placeholder{color:#aab4d8}
 #kal .kgo{background:linear-gradient(135deg,#f59e0b,#e11d48 68%,#9d174d);color:#fff;border-radius:999px;font-weight:700;min-height:52px;padding:0 24px;font-size:16px}
 .kwin{display:flex;align-items:center;justify-content:center;gap:12px;background:linear-gradient(120deg,#14532d,#16a34a);border-radius:20px;padding:10px 16px;font-weight:700;font-size:17px;min-height:64px}
-.kwin img,.kwin .kem{width:52px;height:52px;border-radius:12px;object-fit:cover;font-size:36px}
+.kwin img{width:56px;height:56px;border-radius:12px;background:#fff}
 @keyframes kshake{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}.kshake{animation:kshake .3s}
 
 /* wybór hasła, wynik rundy, podium */
@@ -87,8 +86,8 @@
 .kpick{display:grid;gap:10px}
 .kpick button{display:flex;align-items:center;gap:16px;padding:9px;border-radius:22px;text-align:left;font-family:'Ultra',Georgia,serif!important;font-size:23px!important;line-height:1.1;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 6px 18px rgba(0,0,0,.35)}
 .kpick button:nth-child(1){background:linear-gradient(120deg,#1e3a8a,#3b82f6)}.kpick button:nth-child(2){background:linear-gradient(120deg,#312e81,#7c3aed 60%,#c026d3)}.kpick button:nth-child(3){background:linear-gradient(120deg,#0f4c5c,#0d9488)}
-.kpick img,.kpick .kem{width:clamp(80px,15vh,112px);aspect-ratio:1;border-radius:16px;object-fit:cover;flex:none}.kpick .kem{font-size:62px}
-.kduo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kduo>*{width:100%;aspect-ratio:1;border-radius:18px;object-fit:cover;background:#fff;display:block}.kduo .kem{font-size:88px;background:#f2efe9}
+.kpick img{width:clamp(80px,15vh,112px);aspect-ratio:1;border-radius:16px;background:#fff;flex:none}
+.kduo{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kduo>*{width:100%;aspect-ratio:1;border-radius:18px;object-fit:cover;background:#fff;display:block}
 .krow{display:flex;align-items:center;gap:11px;background:linear-gradient(135deg,#17254a,#2a1634);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:5px 18px 5px 5px;text-align:left;font-weight:600;font-size:16px}
 .krow img,.krow .nav{width:42px;height:42px;border-radius:50%;background:rgba(255,255,255,.15);display:block;flex:none}
 .krow span:not(.nav){flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.krow small{display:block;font-weight:500;font-size:12.5px;color:#aab4d8}

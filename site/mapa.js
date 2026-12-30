@@ -10,6 +10,7 @@ $('#doMapy').onclick=()=>mapa(true);
 const mSndUi=()=>{$('#mSnd').classList.toggle('off',muted);$('#mSnd').setAttribute('aria-pressed',String(!muted))};
 $('#mSnd').onclick=()=>{muted=!muted;syncSnd();mSndUi();if(!muted)sTick()};
 $('#mRek').onclick=openAch;
+$('#mRan').onclick=()=>openRank('razem');
 $('#mPom').onclick=()=>$('#nHelp').click();
 
 /* profil: imię, stworek i konto w jednym okienku */
@@ -39,3 +40,23 @@ $('#go').onclick=()=>{if(ST.mode==='online'&&!mName())openProf(startGame);else s
 const mBuild=buildMenu;buildMenu=function(){const b=$('#boards'),x=b.scrollLeft;mBuild();b.scrollLeft=x};
 // link z zaproszeniem do trybu Online otwiera od razu Szukaj z wpisanym kodem
 mapa(!(ST.mode==='online'&&RC.value));
+
+/* ranking graczy: wszystkie gry razem albo każda osobno */
+const RTAB={razem:'Razem',szukaj:'Szukaj',pary:'Pary',quiz:'Quiz',kal:'Kalambury'};
+const rRow=r=>`<div class="rrow m${r.m}${r.ja?' ja':''}"><i>${r.m}</i>${avImg(r.av)}<span>${esc(r.n)}${r.ja?' (Ty)':''}</span><b>${r.p} pkt</b></div>`;
+let rTok=0;
+async function openRank(g){
+  const tok=++rTok;
+  if(!$('#modal').classList.contains('on')||!$('#rLst'))modal('Ranking',`<div class="rtab">${Object.entries(RTAB).map(([k,n])=>`<button type="button" data-g="${k}">${n}</button>`).join('')}</div><div id="rLst"></div>
+   ${ACC?'':'<button type="button" class="rkon" id="rKon">Załóż konto i dołącz do rankingu</button>'}
+   <details class="rza"><summary>Za co są punkty?</summary><ul><li>Szukaj: 1 za znalezioną rzecz, 2 za wygraną rundę Online</li><li>Pary: 2 za każdą parę</li><li>Quiz: 3 za dobrą odpowiedź, a Online 6 dla najszybszego</li><li>Kalambury: 5 za każdy punkt z gry</li></ul></details>`);
+  document.querySelectorAll('.rtab button').forEach(b=>{b.classList.toggle('on',b.dataset.g===g);b.onclick=()=>openRank(b.dataset.g)});
+  if($('#rKon'))$('#rKon').onclick=openAcc;
+  const L=$('#rLst');L.innerHTML='<p>Wczytuję…</p>';
+  try{
+    clearTimeout(syncT);await doSync(); // najświeższe punkty tego gracza
+    const j=await apiCall('ranking?g='+g,undefined,ACC&&ACC.token);if(tok!==rTok)return;
+    L.innerHTML=j.top.map(rRow).join('')+(j.ja&&!j.top.some(r=>r.ja)?`<div class="rkrop">…</div>${rRow(j.ja)}`:'')
+      ||'<p>Nikt jeszcze nie ma tu punktów. Zagraj i bądź pierwszy!</p>';
+  }catch(e){if(tok===rTok)L.innerHTML='<p>Nie udało się wczytać rankingu. Spróbuj za chwilę.</p>'}
+}

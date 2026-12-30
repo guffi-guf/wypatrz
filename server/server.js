@@ -129,7 +129,7 @@ const NAME_RE=/^[\p{L}\p{N}][\p{L}\p{N} _-]{1,13}$/u;
 const hits=new Map();
 function limited(ip,max){const now=Date.now(),h=hits.get(ip)||{n:0,t:now};if(now-h.t>600000){h.n=0;h.t=now}h.n++;hits.set(ip,h);return h.n>max}
 setInterval(()=>{const now=Date.now();hits.forEach((h,k)=>{if(now-h.t>600000)hits.delete(k)})},600000);
-const STAT_KEYS=['found','games','flawless','timedOk','timedFast','flashPerfect','fivePerfect','onlineRounds','onlineWins','onlineGames'];
+const STAT_KEYS=['found','games','flawless','timedOk','timedFast','flashPerfect','fivePerfect','onlineRounds','onlineWins','onlineGames','quizPts','pairs','kalPts'];
 const emptyData=()=>({stats:{maps:{},modes:{}},ach:{},best:{},av:-1});
 const num=v=>Number.isFinite(+v)?Math.max(0,Math.min(1e6,Math.floor(+v))):0;
 function mergeData(d,inc){
@@ -145,6 +145,15 @@ function mergeData(d,inc){
   if(inc&&Number.isInteger(inc.av)&&inc.av>=0&&inc.av<12)d.av=inc.av;
   return d;
 }
+/* ranking: punkty liczymy ze statystyk konta; inni widzą tylko nick, stworka i punkty */
+const PTS={szukaj:s=>num(s.found)+2*num(s.onlineRounds),pary:s=>2*num(s.pairs),quiz:s=>3*num(s.quizPts),kal:s=>5*num(s.kalPts)};
+const SUMA=Object.values(PTS);PTS.razem=s=>SUMA.reduce((n,f)=>n+f(s),0);
+function ranking(g,me){
+  const a=[];for(const u of Object.values(DB.users)){const p=PTS[g](u.data.stats||{});if(p)a.push({u,p})}
+  a.sort((x,y)=>y.p-x.p||x.u.created-y.u.created);
+  let m=0;const rows=a.map((x,i)=>{if(!i||x.p!==a[i-1].p)m=i+1;return{m,n:x.u.name,av:Number.isInteger(x.u.data.av)?x.u.data.av:-1,p:x.p,...(x.u===me&&{ja:1})}});
+  return{top:rows.slice(0,20),ja:rows.find(r=>r.ja)||null};
+}
 const pubUser=u=>({name:u.name,data:u.data});
 function authUser(req){const m=/^Bearer ([a-f0-9]{64})$/.exec(req.headers.authorization||'');if(!m)return null;const t=DB.tokens[sha(m[1])];return t&&DB.users[t.u]?{u:DB.users[t.u],th:sha(m[1])}:null}
 function newToken(key){const t=crypto.randomBytes(32).toString('hex');DB.tokens[sha(t)]={u:key,ts:Date.now()};return t}
@@ -156,6 +165,8 @@ function api(req,res){
   const out=(code,o)=>{res.statusCode=code;res.end(JSON.stringify(o))};
   const url=req.url.split('?')[0];
   if(req.method==='GET'&&url==='/api/me'){const a=authUser(req);if(!a)return out(401,{err:'Sesja wygasła.'});return out(200,pubUser(a.u))}
+  if(req.method==='GET'&&url==='/api/ranking'){const g=new URLSearchParams(req.url.split('?')[1]).get('g')||'razem',a=authUser(req);
+    if(!Object.hasOwn(PTS,g))return out(400,{err:'Nie ma takiego rankingu.'});return out(200,ranking(g,a&&a.u))}
   if(req.method!=='POST')return out(404,{err:'Nie ma takiej akcji.'});
   if(url==='/api/logout'){const a=authUser(req);if(a){delete DB.tokens[a.th];save()}return out(200,{ok:1})}
   if(url==='/api/sync'){const a=authUser(req);if(!a)return out(401,{err:'Sesja wygasła.'});

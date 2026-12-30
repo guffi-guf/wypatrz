@@ -52,7 +52,7 @@ function closeKal(){
 async function kAwake(){try{if(navigator.wakeLock&&$('#kal').classList.contains('on'))KS.wake=await navigator.wakeLock.request('screen')}catch(e){}}
 
 /* ---------- pomocnicze ---------- */
-const kPic=x=>x.p.startsWith('img/')?`<img src="${esc(x.p)}" alt="">`:`<span class="kem">${esc(x.p)}</span>`;
+const kPic=x=>`<img src="${esc(x.p)}" alt="">`;
 const kP=id=>KS.room&&KS.room.players.find(p=>p.id===id);
 const kName=id=>{const p=kP(id);return p?p.name:'Ktoś'};
 const kMine=()=>KS.ph&&KS.ph.drawer===KS.you;
@@ -216,6 +216,7 @@ function kalMsg(m){
     case 'kal:hint':if(ph&&!ph.word){ph.mask=m.mask;kMask(m.mask);kNote('Podpowiedź: pierwsza litera',2200);snd([784],.1)}break;
     case 'kal:got':
       if(!ph)break;ph.done.push(m.id);kScores(m.scores);
+      if(m.id===KS.you||kMine()){STATS.kalPts+=m.id===KS.you?m.gain:1;commit()}
       if(m.id===KS.you){ph.word=m.word;kMask();kGuessUi();if(document.activeElement)document.activeElement.blur();sDing();confetti(14);kNote(`Brawo! ${kPts(m.gain)}`,2000)}
       else{kNote(`${kName(m.id)} już wie!`);snd([660,880],.08)}
       kPlayers();break;

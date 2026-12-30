@@ -62,10 +62,11 @@ module.exports=function(H,cfg){
     const order=shuffle(r.players.map(p=>p.id));r.queue=[];for(let k=0;k<r.laps;k++)r.queue.push(...order);
     sync(r);turn(r);
   }
-  function draft(r){ // trzy hasła, w tym co najmniej dwa z plansz gry
-    let free=WORDS.filter(w=>!r.used.has(w[0]));if(free.length<30){r.used.clear();free=WORDS}
-    free=shuffle(free);const pic=free.filter(w=>w[1].startsWith('img/')).slice(0,2);
-    return shuffle([...pic,free.find(w=>!pic.includes(w))]);
+  // n losowych haseł, każde z innej rodziny niż pozostałe i niż rodziny z "but"
+  function various(from,n,but){const seen=new Set(but);return shuffle(from).filter(w=>!seen.has(w[3])&&seen.add(w[3])).slice(0,n)}
+  function draft(r){ // trzy hasła; po użyciu cała rodzina odpoczywa, więc cztery bałwany nie wrócą po kolei
+    let free=WORDS.filter(w=>!r.used.has(w[3]));if(new Set(free.map(w=>w[3])).size<30){r.used.clear();free=WORDS}
+    return various(free,3,[]);
   }
   function turn(r){
     do r.i++;while(r.i<r.queue.length&&!r.players.some(p=>p.id===r.queue[r.i]&&p.c));
@@ -74,8 +75,8 @@ module.exports=function(H,cfg){
     phase(r,'pick',T.pick,()=>pick(r,rnd(3)));
   }
   function pick(r,k){
-    r.word=r.choices[k];r.used.add(r.word[0]);
-    r.opts=shuffle([r.word,...shuffle(WORDS.filter(w=>w!==r.word)).slice(0,OPTS-1)]);
+    r.word=r.choices[k];r.used.add(r.word[3]);
+    r.opts=shuffle([r.word,...various(WORDS,OPTS-1,[r.word[3]])]);
     r.players.forEach(p=>{p.lock=0});
     phase(r,'draw',T.draw,()=>show(r));
     if(r.guess==='pisanie')r.hintT=setTimeout(()=>{r.hinted=true;r.players.forEach(p=>{if(p.id!==r.drawer&&!r.done.includes(p.id))tell(p,{t:'kal:hint',mask:mask(r)})})},T.hint);

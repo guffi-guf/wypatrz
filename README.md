@@ -4,4 +4,7 @@ Gra w szukanie przedmiotów na obrazku (mapy: Targ na wyspie, Farma w dzień tar
 Statyczna strona: `site/index.html` + `site/data.js` + `site/img/`.
 
 Kalambury online (`server/kalambury.js`, `site/kalambury.js`, `site/kalambury.css`): 2–6 graczy, 2 minuty na rysunek,
-zgadywanie obrazkami albo pisaniem. Hasła dopisuje się w `server/kalambury-hasla.js`. Testy: `node --test server/kalambury.test.js`.
+zgadywanie obrazkami albo pisaniem. Hasła to 200 obrazków z `site/img/kal`,
+opisanych w `server/kalambury-hasla.js` (hasło, obrazek, inne odpowiedzi, rodzina podobnych rzeczy). Testy: `node --test server/kalambury.test.js`.
+
+Ranking graczy: `GET /api/ranking?g=razem|szukaj|pary|quiz|kal`, punkty liczone ze statystyk konta (`PTS` w `server/server.js`).
