@@ -69,7 +69,8 @@
 .kopt button{background:#fff;border-radius:16px;padding:3px;overflow:hidden}
 .kopt img{display:block;width:100%;aspect-ratio:1;object-fit:contain}
 .kopt.lock button{opacity:.5;pointer-events:none}.kopt button.no{opacity:.22;pointer-events:none}
-.kform{display:flex;gap:8px}
+.kask b{display:inline-block;min-width:44px;padding:1px 9px;margin-left:3px;border-radius:99px;background:#ffd21f;color:#0b1a4a;font-variant-numeric:tabular-nums}
+.kform{display:flex;gap:8px}.kform.lock input{opacity:.55}#kal .kform.lock .kgo{background:#ffd21f;color:#0b1a4a;min-width:104px;font-variant-numeric:tabular-nums}
 .kform input{flex:1;min-width:0;height:52px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:linear-gradient(135deg,#1c2b52,#34173f);color:#fff;font:600 18px 'Poppins',sans-serif;padding:0 20px;outline:0;user-select:text;-webkit-user-select:text}
 .kform input:focus{border-color:#fff}.kform input::placeholder{color:#aab4d8}
 #kal .kgo{background:linear-gradient(135deg,#f59e0b,#e11d48 68%,#9d174d);color:#fff;border-radius:999px;font-weight:700;min-height:52px;padding:0 24px;font-size:16px}

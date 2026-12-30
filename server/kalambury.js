@@ -1,10 +1,11 @@
 'use strict';
 // Kalambury online – 2–6 graczy. Jedna osoba rysuje, reszta zgaduje: stuka obrazek albo wpisuje hasło.
 // Hasło zna tylko serwer i rysujący. Serwer pilnuje czasu i liczy punkty: 3, 2, potem po 1, a rysujący 1 za każdego, kto zgadł.
+// Zła odpowiedź: minus punkt (nie poniżej zera) i 20 s blokady. Literówka albo część hasła („blisko”) nic nie kosztuje.
 const crypto=require('crypto');
 const WORDS=require('./kalambury-hasla.js');
 const MAXP=6,OPTS=8,SIZE=1000,COLORS=10,WIDTHS=3,MAX_STROKES=600,MAX_COORDS=80000;
-const TIMES={pick:15000,draw:120000,hint:60000,show:7000,lock:5000,away:12000,empty:25000,gone:180000};
+const TIMES={pick:15000,draw:120000,hint:60000,show:7000,lock:20000,away:12000,empty:25000,gone:180000};
 
 /* ---------- sprawdzanie odpowiedzi ---------- */
 const norm=s=>String(s==null?'':s).toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -52,10 +53,11 @@ module.exports=function(H,cfg){
     const v={t:'kal:phase',phase:r.phase,i:r.i+1,n:r.queue.length,drawer:r.drawer,left:Math.max(0,r.until-Date.now()),total:r.total,scores:scores(r)};
     if(r.phase==='pick'){if(p.id===r.drawer)v.choices=r.choices.map(card);return v}
     v.ops=r.ops;v.done=r.done;
-    if(r.phase==='show'){v.word=card(r.word);v.gains=r.gains;const nx=r.queue.slice(r.i+1).find(id=>r.players.some(x=>x.id===id&&x.c));v.next=nx||null;return v}
+    if(r.phase==='show'){v.word=card(r.word);v.gains=r.gains;v.lost=r.lost;const nx=r.queue.slice(r.i+1).find(id=>r.players.some(x=>x.id===id&&x.c));v.next=nx||null;return v}
     if(p.id===r.drawer||r.done.includes(p.id))v.word=card(r.word);
     else if(r.guess==='obrazki')v.opts=r.opts.map(card);
     else v.mask=mask(r);
+    v.lock=Math.max(0,p.lock-Date.now());
     return v;
   }
   function start(r){
@@ -70,7 +72,7 @@ module.exports=function(H,cfg){
   function turn(r){
     do r.i++;while(r.i<r.queue.length&&!r.players.some(p=>p.id===r.queue[r.i]&&p.c));
     if(r.i>=r.queue.length)return end(r,false);
-    r.drawer=r.queue[r.i];r.choices=draft(r);r.ops=[];r.coords=0;r.done=[];r.gains={};r.hinted=false;
+    r.drawer=r.queue[r.i];r.choices=draft(r);r.ops=[];r.coords=0;r.done=[];r.gains={};r.lost={};r.hinted=false;
     phase(r,'pick',T.pick,()=>pick(r,rnd(3)));
   }
   function pick(r,k){
@@ -91,9 +93,13 @@ module.exports=function(H,cfg){
     let res;
     if(r.guess==='obrazki'){const o=r.opts[m.k];if(!Number.isInteger(m.k)||!o)return;res=o===r.word?'ok':'nie'}
     else res=check(r.word,m.g);
-    if(res!=='ok'){const lock=r.guess==='obrazki'?T.lock:Math.min(T.lock,300);p.lock=Date.now()+lock;return tell(p,{t:'kal:miss',near:res==='blisko',lock,k:m.k})}
+    if(res!=='ok'){
+      const near=res==='blisko',lock=near?Math.min(T.lock,300):T.lock,loss=near||p.score<1?0:1;p.lock=Date.now()+lock;
+      if(loss){p.score--;r.gains[p.id]=(r.gains[p.id]||0)-1;r.lost[p.id]=(r.lost[p.id]||0)+1;bc(r,{t:'kal:pts',scores:scores(r)})}
+      return tell(p,{t:'kal:miss',near,loss,lock,k:m.k});
+    }
     const gain=[3,2][r.done.length]||1,d=drawer(r);r.done.push(p.id);
-    p.score+=gain;r.gains[p.id]=gain;if(d){d.score++;r.gains[d.id]=(r.gains[d.id]||0)+1}
+    p.score+=gain;r.gains[p.id]=(r.gains[p.id]||0)+gain;if(d){d.score++;r.gains[d.id]=(r.gains[d.id]||0)+1}
     r.players.forEach(x=>tell(x,{t:'kal:got',id:p.id,gain,scores:scores(r),...(x===p&&{word:card(r.word)})}));
     allDone(r);
   }
@@ -150,7 +156,7 @@ module.exports=function(H,cfg){
     switch(m.t){
       case 'kal:create':{
         drop(c,true);
-        const n={code:code(),host:null,state:'lobby',guess:m.guess==='obrazki'?'obrazki':'pisanie',laps:[1,2,3].includes(m.laps)?m.laps:2,players:[],used:new Set(),queue:[],ops:[],done:[],gains:{},phase:null};
+        const n={code:code(),host:null,state:'lobby',guess:m.guess==='obrazki'?'obrazki':'pisanie',laps:[1,2,3].includes(m.laps)?m.laps:2,players:[],used:new Set(),queue:[],ops:[],done:[],gains:{},lost:{},phase:null};
         rooms.set(n.code,n);enter(n,c,m);break}
       case 'kal:join':{
         const n=rooms.get(String(m.code||'').toUpperCase().trim());

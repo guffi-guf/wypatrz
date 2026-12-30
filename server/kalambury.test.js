@@ -72,6 +72,29 @@ test('obrazki: osiem różnych, po pudle blokada',async()=>{
   k.msg(g,{t:'kal:guess',k:good});assert.equal(last(g,'kal:got'),undefined,'zablokowany');
   await wait(80);k.msg(g,{t:'kal:guess',k:good});assert.equal(last(g,'kal:got').gain,3);k.stop();
 });
+test('zła odpowiedź: minus punkt, blokada i nigdy poniżej zera',async()=>{
+  const {k,join,split,last,word,me,con}=setup({lock:150}),cs=join(3,{laps:3});k.msg(cs[0],{t:'kal:start'});const A=cs[1];
+  const score=c=>{const m=[...cs[0].out].reverse().find(m=>m.scores);return m.scores[me(c)]};
+  for(let n=0;n<9;n++){ // gramy, aż A coś zgadnie, a potem trafi na kolejną turę zgadywania
+    const {dr,gs}=split(cs);k.msg(dr,{t:'kal:pick',k:0});const w=word(dr);
+    if(dr!==A&&!score(A)){ // zero punktów: jest blokada, ale nie ma czego zabrać
+      k.msg(A,{t:'kal:guess',g:'xyzxyz'});assert.equal(last(A,'kal:miss').loss,0);assert.equal(last(A,'kal:miss').lock,150);
+      k.msg(A,{t:'kal:guess',g:w});assert.equal(score(A)||0,0,'zablokowany');await wait(160);k.msg(A,{t:'kal:guess',g:w});assert.ok(score(A)>0);
+    }else if(dr!==A){
+      const was=score(A);k.msg(A,{t:'kal:guess',g:'xyzxyz'});assert.equal(last(A,'kal:miss').loss,1);assert.equal(score(A),was-1);assert.equal(last(dr,'kal:pts').scores[me(A)],was-1,'inni też to widzą');
+      const key='1'.repeat(16),b=con();k.leave(A);k.msg(b,{t:'kal:join',code:last(dr,'kal:room').code,name:'x',key});
+      assert.ok(last(b,'kal:phase').lock>0,'powrót nie zdejmuje blokady');assert.equal(last(b,'kal:room').players.find(p=>p.id===me(b)).score,was-1);
+      for(let i=0;i<60&&last(dr,'kal:phase').phase!=='show';i++)await wait(10);const s=last(dr,'kal:phase');assert.equal(s.phase,'show');assert.deepEqual([s.gains[me(b)],s.lost[me(b)]],[-1,1]);k.stop();return;
+    }
+    gs.forEach(g=>k.msg(g,{t:'kal:guess',g:w}));await wait(70);
+  }
+  assert.fail('nie doszło do drugiej tury');
+});
+test('literówka i część hasła nic nie kosztują',async()=>{
+  const {k,join,split,last,con}=setup(),cs=join(2);k.msg(cs[0],{t:'kal:start'});const {dr,gs:[g]}=split(cs);k.msg(dr,{t:'kal:pick',k:0});
+  const r=[...k.rooms.values()][0];r.word=WORDS.find(w=>w[0]==='piłka nożna');r.players.forEach(p=>{p.score=5});
+  k.msg(g,{t:'kal:guess',g:'piłka'});const m=last(g,'kal:miss');assert.deepEqual([m.near,m.loss],[true,0]);assert.equal(last(g,'kal:pts'),undefined);k.stop();
+});
 test('rysunek trafia do zgadujących, śmieci są odrzucane',()=>{
   const {k,join,split,last,con}=setup(),cs=join(3);k.msg(cs[0],{t:'kal:start'});const {dr,gs}=split(cs);k.msg(dr,{t:'kal:pick',k:0});
   k.msg(gs[0],{t:'kal:s',c:1,w:1,x:5,y:5});assert.equal(last(gs[1],'kal:s'),undefined,'zgadujący nie rysuje');

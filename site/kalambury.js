@@ -4,6 +4,7 @@
    Korzysta z funkcji z index.html: $, esc, modal, avImg, wsUrl, dźwięki, confetti. */
 const KS={ws:null,on:false,room:null,you:null,key:'',code:'',hb:0,ph:null,ended:false,tries:0,end:0,ops:[],tool:{c:0,w:1},lockT:0};
 const KCOL=['#1f2937','#dc2626','#f97316','#facc15','#22c55e','#2563eb','#a855f7','#f472b6','#92400e','#ffffff'],KW=[9,20,44],KERASER=9;
+const KASK='Co to jest? Stuknij obrazek';
 const KNAMES=['Czarny','Czerwony','Pomarańczowy','Żółty','Zielony','Niebieski','Fioletowy','Różowy','Brązowy'];
 const ksend=o=>{try{if(KS.ws&&KS.ws.readyState===1)KS.ws.send(JSON.stringify(o))}catch(e){}};
 
@@ -42,7 +43,7 @@ function kalLost(){
 }
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible'||!KS.on)return;kAwake();if(!KS.ws){KS.tries=0;kalConnect()}});
 function closeKal(){
-  const was=KS.on,w=KS.ws;clearInterval(KS.hb);clearInterval(KS.iv);clearTimeout(KS.lockT);
+  const was=KS.on,w=KS.ws;clearInterval(KS.hb);clearInterval(KS.iv);clearInterval(KS.lockT);
   Object.assign(KS,{ws:null,on:false,room:null,you:null,ph:null,ended:false,tries:0,ops:[]});
   if(w){try{w.send(JSON.stringify({t:'kal:leave'}))}catch(e){}try{w.close()}catch(e){}}
   if(KS.wake){try{KS.wake.release()}catch(e){}KS.wake=null}
@@ -144,8 +145,20 @@ function kMask(mask){$('#kMask').innerHTML=(mask||[]).map(w=>`<div>${[...w].map(
 function kGuessUi(){
   const ph=KS.ph,d=$('#kDock');
   if(ph.word)d.innerHTML=`<div class="kwin">${kPic(ph.word)}<span>Brawo! To ${esc(ph.word.w)}</span></div>`;
-  else if(ph.opts)d.innerHTML=`<p class="kask">Co to jest? Stuknij obrazek</p><div class="kopt">${ph.opts.map((o,k)=>`<button type="button" data-k="${k}" aria-label="${esc(o.w)}">${kPic(o)}</button>`).join('')}</div>`;
+  else if(ph.opts)d.innerHTML=`<p class="kask">${KASK}</p><div class="kopt">${ph.opts.map((o,k)=>`<button type="button" data-k="${k}" aria-label="${esc(o.w)}">${kPic(o)}</button>`).join('')}</div>`;
   else d.innerHTML='<form class="kform"><input id="kIn" maxlength="40" placeholder="Co to jest?" aria-label="Twoja odpowiedź" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="send"><button class="kgo">Zgaduję</button></form>';
+}
+
+// kara za złą odpowiedź: do końca odliczania nie da się zgadywać
+function kLock(ms){
+  clearInterval(KS.lockT);const end=performance.now()+ms;
+  const tick=()=>{
+    const s=Math.ceil((end-performance.now())/1000),o=$('#kDock .kopt'),f=$('#kDock .kform'),on=s>0;
+    if(o){o.classList.toggle('lock',on);$('#kDock .kask').innerHTML=on?`Odblokuje się za <b>${s} s</b>`:KASK}
+    if(f){f.classList.toggle('lock',on);$('#kIn').readOnly=on;$('#kIn').placeholder=on?'Chwila przerwy…':'Co to jest?';const b=f.querySelector('.kgo');b.disabled=on;b.textContent=on?s+' s':'Zgaduję'}
+    if(!on||(!o&&!f))clearInterval(KS.lockT);
+  };
+  KS.lockT=setInterval(tick,200);tick();
 }
 
 /* ---------- przebieg gry ---------- */
@@ -159,7 +172,7 @@ function kClock(m){
 }
 function kPhase(m){
   const fresh=!KS.ph||KS.ph.i!==m.i||KS.ph.phase!==m.phase;
-  KS.ph=m;KS.ended=false;m.done=m.done||[];kScores(m.scores);clearTimeout(KS.lockT);
+  KS.ph=m;KS.ended=false;m.done=m.done||[];kScores(m.scores);clearInterval(KS.lockT);
   ['#menu','#lobby','#game'].forEach(s=>$(s).classList.remove('on'));$('#modal').classList.remove('on');
   if(!$('#kal').classList.contains('on')){$('#kal').classList.add('on');kAwake()}
   const mine=kMine(),who=kP(m.drawer);
@@ -173,17 +186,19 @@ function kPhase(m){
   }else if(m.phase==='draw'){
     KS.ops=m.ops||[];kOver('');kCv.classList.toggle('me',mine);
     if(mine)kTools();else kGuessUi();
+    if(m.lock>400)kLock(m.lock);
     kMask(!mine&&!m.word?m.mask:null);kView();kDraw();
     if(fresh){snd([440,660],.08);kNote(!mine?'Zgaduj!':KS.room.guess==='obrazki'?'Rysuj jak najdokładniej!':'Rysuj! Bez liter i cyfr',2400)}
   }else{
     KS.ops=m.ops||KS.ops;kPid=null;kBuf=[];if(document.activeElement)document.activeElement.blur();
-    const g=m.gains||{},rows=KS.room.players.slice().sort((a,b)=>(g[b.id]||0)-(g[a.id]||0));
-    const why=p=>p.id===m.drawer?'za rysunek':m.done.includes(p.id)?['pierwsza odpowiedź','druga odpowiedź'][m.done.indexOf(p.id)]||'dobra odpowiedź':'tym razem bez punktów';
+    const g=m.gains||{},lost=m.lost||{},rows=KS.room.players.slice().sort((a,b)=>(g[b.id]||0)-(g[a.id]||0));
+    const why=p=>p.id===m.drawer?'za rysunek':m.done.includes(p.id)?['pierwsza odpowiedź','druga odpowiedź'][m.done.indexOf(p.id)]||'dobra odpowiedź':lost[p.id]?'nie udało się zgadnąć':'tym razem bez punktów';
+    const pud=p=>lost[p.id]?`, za pudła −${lost[p.id]}`:'';
     kOver(`<p>Hasło</p><h2>${esc(m.word.w)}</h2><div class="kduo"><canvas id="kCopy" width="480" height="480"></canvas>${kPic(m.word)}</div>
-     <div class="krows">${rows.map(p=>`<div class="krow${p.id===KS.you?' me':''}">${avImg(p.av)}<span>${esc(p.name)}<small>${why(p)}</small></span><b>${g[p.id]?'+'+g[p.id]:'0'}</b></div>`).join('')}</div>
+     <div class="krows">${rows.map(p=>`<div class="krow${p.id===KS.you?' me':''}">${avImg(p.av)}<span>${esc(p.name)}<small>${why(p)}${pud(p)}</small></span><b>${g[p.id]>0?'+'+g[p.id]:g[p.id]<0?'−'+-g[p.id]:'0'}</b></div>`).join('')}</div>
      <p>${m.next?(m.next===KS.you?'Zaraz rysujesz Ty!':'Teraz rysuje: '+esc(kName(m.next))):'To już koniec. Liczymy punkty!'}</p>`);
     kPaint($('#kCopy').getContext('2d'),480);
-    if(fresh){if(g[KS.you])sDing();else sBonk()}
+    if(fresh){if(g[KS.you]>0)sDing();else sBonk()}
   }
   kClock(m);
 }
@@ -195,6 +210,7 @@ $('#kOver').addEventListener('click',e=>{
 });
 function kEnd(m){
   KS.ended=true;KS.ph=null;clearInterval(KS.iv);$('#kBar').style.transition='none';$('#kBar').style.width='0';$('#kTime').textContent='';
+  const ja=(m.rank||[]).find(p=>p.id===KS.you);if(ja&&ja.score){STATS.kalPts+=ja.score;commit()} // do rankingu idzie wynik całej gry
   const rk=m.rank||[],top=rk.length?rk[0].score:0,win=rk.filter(p=>p.score===top),mine=win.some(p=>p.id===KS.you);
   const pod=[1,0,2].filter(i=>rk[i]&&!m.aborted).map(i=>`<div class="p${i+1}">${avImg(rk[i].av)}<span>${esc(rk[i].name)}</span><i>${i+1}<small>${kPts(rk[i].score)}</small></i></div>`).join('');
   const rest=rk.slice(m.aborted?0:3).map((p,i)=>`<div class="krow${p.id===KS.you?' me':''}">${avImg(p.av)}<span>${m.aborted?'':i+4+'. '}${esc(p.name)}</span><b>${p.score}</b></div>`).join('');
@@ -216,16 +232,15 @@ function kalMsg(m){
     case 'kal:hint':if(ph&&!ph.word){ph.mask=m.mask;kMask(m.mask);kNote('Podpowiedź: pierwsza litera',2200);snd([784],.1)}break;
     case 'kal:got':
       if(!ph)break;ph.done.push(m.id);kScores(m.scores);
-      if(m.id===KS.you||kMine()){STATS.kalPts+=m.id===KS.you?m.gain:1;commit()}
       if(m.id===KS.you){ph.word=m.word;kMask();kGuessUi();if(document.activeElement)document.activeElement.blur();sDing();confetti(14);kNote(`Brawo! ${kPts(m.gain)}`,2000)}
       else{kNote(`${kName(m.id)} już wie!`);snd([660,880],.08)}
       kPlayers();break;
     case 'kal:miss':{
       sBonk();const d=$('#kDock');d.classList.remove('kshake');void d.offsetWidth;d.classList.add('kshake');
-      if(ph&&ph.opts){const o=d.querySelector('.kopt'),b=o&&o.children[m.k];if(!o)break;if(b)b.classList.add('no');o.classList.add('lock');
-        kNote('To nie to! Popatrz jeszcze chwilę',m.lock-300);clearTimeout(KS.lockT);KS.lockT=setTimeout(()=>o.classList.remove('lock'),m.lock)}
-      else{kNote(m.near?'Blisko! Próbuj dalej':'To nie to, próbuj dalej',1400);const i=$('#kIn');if(i&&!m.near)i.value=''}
-      break}
+      if(m.near){kNote('Blisko! Próbuj dalej',1400);break}
+      const b=d.querySelector(`.kopt [data-k="${m.k}"]`),i=$('#kIn');if(b)b.classList.add('no');if(i)i.value='';
+      kNote(m.loss?'To nie to! Minus 1 punkt':'To nie to!',2200);kLock(m.lock);break}
+    case 'kal:pts':kScores(m.scores);kPlayers();break;
     case 'kal:s':{const o={c:m.c,w:m.w,p:[m.x,m.y]};KS.ops.push(o);kLine(kCtx,o,0,kS);break}
     case 'kal:p':kAdd(m.p);break;
     case 'kal:u':KS.ops.pop();kDraw();break;
@@ -237,7 +252,7 @@ $('#kHome').onclick=()=>{if(KS.ended||!KS.room||confirm('Wyjść z gry? Stracisz
 
 /* okno startowe: ikona palety w górnym pasku albo link z zaproszeniem */
 document.body.insertAdjacentHTML('beforeend',`<div id="kw"><div class="kcard" role="dialog" aria-labelledby="kwT"><button type="button" class="kx" id="kwX" aria-label="Zamknij">×</button>
- <h2 class="ku" id="kwT">Kalambury</h2><p>Jedna osoba rysuje, reszta zgaduje. 2–6 graczy, 2 minuty na rysunek.</p>
+ <h2 class="ku" id="kwT">Kalambury</h2><p>Jedna osoba rysuje, reszta zgaduje. 2–6 graczy, 2 minuty na rysunek. Zła odpowiedź: minus punkt i 20 sekund przerwy.</p>
  <input id="kwName" maxlength="14" placeholder="Twoje imię" aria-label="Twoje imię" autocomplete="off">
  <div id="kwMake"><div class="kl">Jak zgadujecie?</div><div class="kset" data-o="g"><button type="button" data-v="obrazki">Obrazkami</button><button type="button" data-v="pisanie">Pisaniem</button></div>
  <div class="kl">Ile razy każdy rysuje?</div><div class="kset" data-o="n"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button></div>
