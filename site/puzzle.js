@@ -13,9 +13,10 @@ D.body.insertAdjacentHTML('beforeend',`<section id="puz" aria-label="Puzzle">
   <div id="pzIle" role="status"></div>
   <button type="button" id="pzBrz" aria-pressed="false">Brzegi</button>
   <button type="button" id="pzOko" aria-pressed="true" aria-label="Podgląd obrazka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
- <div id="pzGra"><div id="pzPole"><div id="pzPl"><img class="duch" alt=""><div class="blask"></div></div></div><div id="pzT"><div class="rz"></div><div id="pzPusto" hidden></div></div></div>
- <div class="pzo" id="pzStart"><div class="kar"><button type="button" class="pzz" id="pzZ" aria-label="Zamknij">×</button><h2>Puzzle</h2><img class="ob" alt=""><p>Ile kawałków?</p><div class="pzp"></div><button type="button" class="pzj" id="pzDalej" hidden></button></div></div>
- <div class="pzo" id="pzKon"><div class="kar"><h2>Ułożone!</h2><img class="ob" alt=""><p id="pzCz"></p><button type="button" class="pzg" id="pzJesz">Jeszcze raz</button><button type="button" class="pzj" id="pzWyj">Wyjdź</button></div></div>
+ <div id="pzGra"><div id="pzPole"><div id="pzPl"><img class="duch" alt=""><img class="cala" alt=""><div class="blask"></div></div></div><div id="pzT"><div class="rz"></div><div id="pzPusto" hidden></div></div></div>
+ <div class="pzo" id="pzStart"><div class="kar"><button type="button" class="pzz" id="pzZ" aria-label="Zamknij">×</button><h2>Puzzle</h2><div class="pzw"></div><p id="pzNaz"></p><div class="pzp"></div><button type="button" class="pzj" id="pzDalej" hidden></button></div></div>
+ <h2 id="pzBr">Brawo!</h2>
+ <div id="pzKon"><p id="pzCz" role="status"></p><div><button type="button" class="pzg" id="pzJesz">Kolejne puzzle</button><button type="button" class="pzj" id="pzWyj">Wyjdź</button></div></div>
 </section>`);
 const R=Q('#puz'),PL=Q('#pzPl'),T=Q('#pzT'),RZ=T.querySelector('.rz');
 let o=OBR[0],img=null,G=null; // G – bieżąca układanka
@@ -63,12 +64,14 @@ function zacznij(n,wznow){
   const kol=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[kol[i],kol[j]]=[kol[j],kol[i]]}
   PL.querySelectorAll('.pzk').forEach(e=>e.remove());RZ.innerHTML='';
   kol.forEach(i=>{const el=D.createElement('div'),cv=D.createElement('canvas'),c=D.createElement('div');el.className='pzk';c.className='cel';el.append(cv,c);const k={i,r:Math.floor(i/W),c:i%W,el,cv,s:'taca',x:0,y:0};k.b=!k.r||!k.c||k.r===H-1||k.c===W-1;el._k=k;G.k.push(k);RZ.append(el)});
-  if(z){const M=new Map(G.k.map(k=>[k.i,k]));z.ok.forEach(i=>{const k=M.get(i);if(k){k.s='ok';G.ok++}});z.w.forEach(([i,x,y])=>{const k=M.get(i);if(k&&k.s==='taca'){k.s='wolny';k.x=x;k.y=y}})}
-  R.classList.remove('koniec');Q('#pzStart').classList.remove('on');Q('#pzKon').classList.remove('on');brzegi(false);podglad(odcz('wypatrz.puz.pod',true));uklad();T.scrollLeft=T.scrollTop=0;licz();
+  if(z){const M=new Map(G.k.map(k=>[k.i,k]));z.ok.forEach(i=>{const k=M.get(i);if(k){k.s='ok';G.ok++}});z.w.forEach(([i,x,y])=>{const k=M.get(i);if(k&&k.s==='taca'){k.x=x;k.y=y;if(Math.hypot((x*W-k.c),(y*H-k.r))<.3){k.s='ok';G.ok++}else k.s='wolny'}})}
+  R.classList.remove('koniec','pelny');Q('#pzStart').classList.remove('on');brzegi(false);podglad(odcz('wypatrz.puz.pod',true));uklad();T.scrollLeft=T.scrollTop=0;licz();if(G.ok===G.n){zapisz();setTimeout(()=>{if(G&&G.ok===G.n)koniec()},500)}
 }
 function uklad(){
   if(!G||!img||!R.classList.contains('on'))return;
   const vw=R.clientWidth,vh=R.clientHeight,szer=vw>vh*1.02;R.classList.toggle('szer',szer);
+  if(R.classList.contains('pelny')){ // cały obrazek jak największy, obok tytuł i przyciski
+    const aw=(szer?vw-Q('#pzKon').offsetWidth:vw)-28,ah=(szer?vh:vh-Q('#pzBr').offsetHeight-Q('#pzKon').offsetHeight)-28,w=Math.floor(Math.min(aw,ah*.75));PL.style.width=w+'px';PL.style.height=Math.round(w/.75)+'px';return}
   const hh=Q('.pzh').offsetHeight,rz=szer?(G.n>24&&vw>1000?3:2):(G.n>24&&vh>600?2:1);
   // najpierw taca, potem tablica w tym, co zostało
   const tac=szer?Math.min(vw*.36,rz*118+26):Math.min(vh*.27,G.n>24?rz*Math.min(112,Math.max(76,vw*.12))+18:Math.min(190,Math.max(138,vw*.2)));R.style.setProperty('--tac',Math.round(tac)+'px');T.style.setProperty('--rz',rz);
@@ -108,15 +111,18 @@ R.addEventListener('pointermove',e=>{
     if(P.mysz||T.classList.contains('luz')?ax+ay<6:!(szer?ax>7&&ax>ay*.8:ay>7&&ay>ax*.8))return;podnies(e)}
   ruch(e);
 });
+const wR=(v,mx)=>Math.min(mx,Math.max(0,v)); // w ramce planszy
+const naPl=(x,y)=>x>-G.cw*.7&&y>-G.ch*.7&&x<G.bw-G.cw*.3&&y<G.bh-G.ch*.3;
+const blisko=(k,x,y)=>Math.hypot(x-k.c*G.cw,y-k.r*G.ch)<=Math.max(22,G.wyp*.4);
 function pusc(e){
   if(!P||e.pointerId!==P.id)return;const p=P,k=p.k;P=null;if(!p.start)return;
-  const b=PL.getBoundingClientRect(),x=p.X+G.m-b.left,y=p.Y+G.m-b.top,tx=k.c*G.cw,ty=k.r*G.ch,tol=Math.max(20,G.wyp*.38);
-  if(Math.hypot(x-tx,y-ty)<=tol){
+  const b=PL.getBoundingClientRect(),x=p.X+G.m-b.left,y=p.Y+G.m-b.top,tx=k.c*G.cw,ty=k.r*G.ch;
+  // miejsce sprawdzamy też po dosunięciu do ramki: kawałek z brzegu upuszczony za planszą ląduje dokładnie u siebie
+  if(blisko(k,x,y)||(e.type!=='pointercancel'&&naPl(x,y)&&blisko(k,wR(x,G.bw-G.cw),wR(y,G.bh-G.ch)))){
     k.s='ok';k.x=x/G.bw;k.y=y/G.bh;G.ok++;PL.append(k.el);k.el.className='pzk ok';k.el.style.transform=`translate(${x-G.m}px,${y-G.m}px)`;void k.el.offsetWidth;k.el.classList.add('wsk');k.el.style.transform=`translate(${tx-G.m}px,${ty-G.m}px)`;
     graj([660,880],.07);if(navigator.vibrate)try{navigator.vibrate(12)}catch(_){}
   }else{
-    const cx=x+G.cw/2,cy=y+G.ch/2;
-    if(cx>-G.cw*.2&&cy>-G.ch*.2&&cx<G.bw+G.cw*.2&&cy<G.bh+G.ch*.2&&e.type!=='pointercancel'){k.s='wolny';k.x=Math.min(G.bw-G.cw,Math.max(0,x))/G.bw;k.y=Math.min(G.bh-G.ch,Math.max(0,y))/G.bh;ustaw(k);graj([330],.05)}
+    if(e.type!=='pointercancel'&&naPl(x,y)){k.s='wolny';k.x=wR(x,G.bw-G.cw)/G.bw;k.y=wR(y,G.bh-G.ch)/G.bh;ustaw(k);graj([330],.05)}
     else{k.s='taca';if(p.nast&&p.nast.parentNode===RZ)RZ.insertBefore(k.el,p.nast);else RZ.append(k.el);ustaw(k)}
   }
   licz();zapisz();if(G.ok===G.n)koniec();
@@ -124,30 +130,44 @@ function pusc(e){
 R.addEventListener('pointerup',pusc);R.addEventListener('pointercancel',pusc);R.addEventListener('contextmenu',e=>e.preventDefault());
 
 function koniec(){
-  const s=Math.round(G.czas+(Date.now()-G.t0)/1000);R.classList.add('koniec');graj([523,659,784,1047],.13);
-  const K=['#ffd21f','#e8475f','#38a9dd','#6dbb4a','#8e5cc0','#ff9a3d'];for(let i=0;i<60;i++){const c=D.createElement('i');c.className='pzc';c.style.cssText=`left:${Math.random()*100}vw;background:${K[i%6]};--dx:${(Math.random()-.5)*160}px;--ro:${Math.random()*900}deg;animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.7}s`;R.append(c);setTimeout(()=>c.remove(),5200)}
-  Q('#pzCz').textContent=`${ile(G.n)} w ${s<60?s+' s':Math.floor(s/60)+' min '+(s%60)+' s'}`;
-  const pkt=Puzzle.naKoniec&&Puzzle.naKoniec(G.n);if(pkt)Q('#pzCz').textContent+=', '+pkt;setTimeout(()=>{if(R.classList.contains('koniec'))Q('#pzKon').classList.add('on')},2300);
+  // 1. kawałki zlewają się w cały obrazek, 2. obrazek rośnie, a obok pojawiają się gratulacje
+  const s=Math.round(G.czas+(Date.now()-G.t0)/1000),g=G;R.classList.add('koniec');graj([523,659,784,1047],.13);
+  const pkt=Puzzle.naKoniec&&Puzzle.naKoniec(G.n);
+  Q('#pzCz').innerHTML=`Obrazek ułożony: ${ile(G.n)} w&nbsp;${s<60?s+'&nbsp;s':Math.floor(s/60)+'&nbsp;min '+(s%60)+'&nbsp;s'}${pkt?`<b>${pkt}</b>`:''}`;
+  setTimeout(()=>{if(G!==g||!R.classList.contains('koniec'))return;R.classList.add('pelny');uklad();konfetti();graj([784,988,1175,1568],.11)},1300);
+}
+function konfetti(){
+  const K=['#ffd21f','#e8475f','#38a9dd','#6dbb4a','#8e5cc0','#ff9a3d'];
+  for(let i=0;i<70;i++){const c=D.createElement('i');c.className='pzc';c.style.cssText=`left:${Math.random()*100}vw;background:${K[i%6]};--dx:${(Math.random()-.5)*160}px;--ro:${Math.random()*900}deg;animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()*.9}s`;R.append(c);setTimeout(()=>c.remove(),5400)}
 }
 
 /* ---------- ekrany ---------- */
 function ile(n){return n+(n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?' kawałki':' kawałków')}
+const W=Q('.pzw');
 function start(){
-  Q('#pzKon').classList.remove('on');R.classList.remove('koniec');
+  R.classList.remove('koniec','pelny');
   Q('#pzStart .pzp').innerHTML=Object.keys(POZ).map((n,i)=>`<button type="button" data-n="${n}" class="${i?'':'rek'}">${n}<small>${['łatwe','średnie','trudne'][i]}</small></button>`).join('');
-  const z=Object.keys(POZ).map(n=>[n,odcz('wypatrz.puz.'+o.id+'.'+n,null)]).filter(x=>x[1]&&x[1].ok.length+x[1].w.length),d=Q('#pzDalej');d.hidden=!z.length;if(z.length){d.textContent=`Dokończ: ${ile(+z[0][0])} (${z[0][1].ok.length} ułożonych)`;d.dataset.n=z[0][0]}
-  Q('#pzStart').classList.add('on');
+  if(!W.children.length)W.innerHTML=OBR.map((q,i)=>`<button type="button" data-o="${i}"><img src="${q.src}" alt="${q.t}" draggable="false"></button>`).join('');
+  Q('#pzStart').classList.add('on');W.classList.toggle('jeden',OBR.length<2);wybierz(OBR.indexOf(o),true);
 }
-Q('#pzStart').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='pzDalej')zacznij(+b.dataset.n,true);else if(b.dataset.n)zacznij(+b.dataset.n,false)});
-function zamknij(){if(G&&G.ok<G.n)zapisz();R.classList.remove('on','koniec');G=null;if(Puzzle.poWyjsciu)Puzzle.poWyjsciu()}
-Q('#pzZ').onclick=zamknij;Q('#pzWyj').onclick=zamknij;Q('#pzJesz').onclick=start;
+function wybierz(i,przewin){
+  o=OBR[i];wczytaj();[...W.children].forEach((b,j)=>{b.classList.toggle('sel',i===j);b.setAttribute('aria-pressed',i===j)});Q('#pzNaz').textContent=o.t;
+  if(przewin){const b=W.children[i];W.scrollTo({left:b.offsetLeft+b.offsetWidth/2-W.clientWidth/2,behavior:przewin===true?'instant':'smooth'})}
+  const z=Object.keys(POZ).map(n=>[n,odcz('wypatrz.puz.'+o.id+'.'+n,null)]).filter(x=>x[1]&&x[1].ok.length+x[1].w.length),d=Q('#pzDalej');d.hidden=!z.length;if(z.length){d.textContent=`Dokończ: ${ile(+z[0][0])} (ułożone: ${z[0][1].ok.length})`;d.dataset.n=z[0][0]}
+}
+let sw=0;W.addEventListener('scroll',()=>{clearTimeout(sw);sw=setTimeout(()=>{ // po przesunięciu palcem wybrany jest obrazek na środku
+  const s=W.scrollLeft+W.clientWidth/2;let n=0,m=1e9;[...W.children].forEach((b,i)=>{const d=Math.abs(b.offsetLeft+b.offsetWidth/2-s);if(d<m){m=d;n=i}});if(OBR[n]!==o)wybierz(n)},90)});
+function wczytaj(){
+  const x=o;R.querySelectorAll('.duch,.cala').forEach(i=>{if(i.dataset.o!==x.id){i.dataset.o=x.id;i.src=x.src}});if(img&&img._o===x)return;img=null;
+  const i=new Image();i._o=x;i.onload=()=>{if(o===x){img=i;uklad()}};i.onerror=()=>setTimeout(()=>{if(o===x&&!img)wczytaj()},2500);i.src=x.src;
+}
+Q('#pzStart').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.o)wybierz(+b.dataset.o,'plynnie');else if(b.id==='pzDalej')zacznij(+b.dataset.n,true);else if(b.dataset.n)zacznij(+b.dataset.n,false)});
+function zamknij(){if(G&&G.ok<G.n)zapisz();R.classList.remove('on','koniec','pelny');G=null;if(Puzzle.poWyjsciu)Puzzle.poWyjsciu()}
+Q('#pzZ').onclick=zamknij;Q('#pzWyj').onclick=zamknij;Q('#pzJesz').onclick=()=>{o=OBR[(OBR.indexOf(o)+1)%OBR.length];start()};
 Q('#pzDom').onclick=()=>{if(G&&G.ok<G.n)zapisz();start()};
 Q('#pzBrz').onclick=()=>brzegi(!G.brz);Q('#pzOko').onclick=()=>podglad(PL.classList.contains('bez'));
 let ot=0;addEventListener('resize',()=>{clearTimeout(ot);ot=setTimeout(uklad,120)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.ok<G.n)zapisz()});
-function otworz(){
-  R.classList.add('on');R.querySelectorAll('.ob,.duch').forEach(i=>{i.src=o.src});start();
-  if(!img){const i=new Image();i.onload=()=>{img=i;uklad()};i.src=o.src}
-}
+function otworz(){R.classList.add('on');start()}
 return{otworz,OBR,get G(){return G}};
 })();

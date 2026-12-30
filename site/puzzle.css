@@ -26,7 +26,10 @@
 .pzo{position:absolute;inset:0;z-index:70;display:none;overflow:auto;padding:16px;background:rgba(3,50,85,.6);backdrop-filter:blur(6px)}.pzo.on{display:grid}
 .pzo .kar{position:relative;margin:auto;width:100%;max-width:400px;background:#fff;border-radius:26px;padding:22px;box-shadow:0 18px 50px rgba(0,40,70,.35);text-align:center}
 .pzo h2{margin:0 0 12px;font:900 30px/1.15 'Nunito',sans-serif}.pzo p{margin:0 0 12px;color:#3b4a78;font-size:16px}
-.pzo .ob{display:block;width:auto;max-width:100%;height:min(46vh,380px);margin:0 auto 16px;border-radius:16px;box-shadow:0 0 0 4px #fff,0 6px 18px rgba(0,50,80,.35)}
+.pzw{--h:min(42vh,340px);display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -22px;padding:6px calc(50% + 22px - var(--h)*.375) 22px;position:relative}.pzw::-webkit-scrollbar{display:none}
+#puz .pzw button{flex:none;height:var(--h);aspect-ratio:3/4;padding:0;border-radius:18px;background:#dff2fb;scroll-snap-align:center;overflow:hidden;opacity:.6;transform:scale(.93);transition:transform .2s,opacity .2s;box-shadow:0 4px 12px rgba(0,50,80,.3)}#puz .pzw button.sel{opacity:1;transform:none;box-shadow:0 0 0 4px #ffd21f,0 6px 18px rgba(0,50,80,.35)}
+#puz .pzw.jeden button.sel{box-shadow:0 0 0 4px #fff,0 6px 18px rgba(0,50,80,.35)}
+.pzw img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}#puz #pzNaz{color:#0b1a4a;font-size:19px;font-weight:900;margin:-8px 0 12px}
 .pzp{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
 #puz .pzp button{min-height:74px;border-radius:20px;background:#dff2fb;font-weight:900;font-size:27px;line-height:1;padding:8px 4px}#puz .pzp small{display:block;margin-top:5px;font-size:13px;font-weight:800;color:#3b4a78}
 #puz .pzp button.rek{background:#ffd21f;box-shadow:0 4px 0 #c99a00}#puz .pzp button.rek small{color:#0b1a4a}
@@ -35,7 +38,18 @@
 #puz .pzj{width:100%;min-height:48px;margin-top:12px;border-radius:99px;background:#dff2fb;font-weight:900;font-size:16px}
 #pzPl .blask{position:absolute;inset:0;z-index:5;pointer-events:none;border-radius:6px;opacity:0;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.75) 50%,transparent 62%) 130% 0/250% 100% no-repeat}
 #puz.koniec .blask{opacity:1;animation:pzBl 1.3s .15s both}@keyframes pzBl{to{background-position:-60% 0}}
-#puz.koniec #pzT{display:none}
+#puz.koniec .pzh button,#puz.koniec #pzPusto{visibility:hidden}
+/* zakończenie: kawałki zlewają się w cały obrazek, potem gratulacje */
+#pzPl .cala{position:absolute;inset:0;width:100%;height:100%;z-index:4;border-radius:6px;opacity:0;pointer-events:none}#puz.koniec .cala{opacity:1;transition:opacity .9s .15s ease-out}
+#pzBr,#pzKon{display:none}
+#puz.pelny{display:grid;grid-template:auto minmax(0,1fr) auto/minmax(0,1fr)}#puz.pelny .pzh,#puz.pelny #pzT,#puz.pelny .pzk,#puz.pelny .duch{display:none}#puz.pelny #pzGra{display:contents}
+#puz.pelny #pzPole{grid-area:2/1;padding:0}#puz.pelny #pzPl{transition:width .6s cubic-bezier(.2,1.2,.4,1),height .6s cubic-bezier(.2,1.2,.4,1);box-shadow:0 0 0 7px #fff,0 0 0 10px rgba(11,26,74,.18),0 16px 34px rgba(0,50,80,.4)}
+#puz.pelny #pzBr{display:block;grid-area:1/1;margin:0;padding:max(10px,env(safe-area-inset-top)) 12px 2px;text-align:center;font:900 clamp(44px,14vw,64px)/1.05 'Nunito',sans-serif;color:#ffd21f;-webkit-text-stroke:9px #0b1a4a;paint-order:stroke fill;animation:pzP .6s .25s cubic-bezier(.2,1.7,.4,1) both}
+#puz.pelny #pzKon{display:block;grid-area:3/1;padding:4px 16px max(16px,env(safe-area-inset-bottom));text-align:center;animation:pzP .5s .5s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pzP{from{opacity:0;transform:scale(.6)}}
+#pzKon p{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 10px;margin:0 auto 12px;font-size:17px;line-height:1.3;color:#0b1a4a}#pzKon p b{background:#0b1a4a;color:#fff;border-radius:99px;padding:3px 12px;font-weight:900;white-space:nowrap}
+#pzKon>div{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:10px;max-width:440px;margin:0 auto}#puz #pzKon .pzj{margin:0;min-height:54px;background:#fff}
+#puz.pelny.szer{grid-template:1fr auto auto 1fr/minmax(0,1fr) clamp(250px,36vw,420px)}#puz.pelny.szer #pzPole{grid-area:1/1/5/2}#puz.pelny.szer #pzBr{grid-area:2/2;font-size:clamp(44px,7vw,84px)}#puz.pelny.szer #pzKon{grid-area:3/2;padding:10px 22px 10px 10px}
 .pzc{position:fixed;z-index:80;width:11px;height:16px;border-radius:3px;pointer-events:none;top:-20px;animation:pzC linear forwards}@keyframes pzC{to{transform:translate(var(--dx),108vh) rotate(var(--ro))}}
-@media (prefers-reduced-motion:reduce){.pzk.wsk{transition:none}.pzc{display:none}#puz.koniec .blask{animation:none;opacity:0}}
-@media (max-height:480px){.pzo .ob{height:28vh;margin-bottom:10px}.pzo{padding:8px}.pzo .kar{padding:14px 20px}.pzo h2{margin-bottom:8px;font-size:26px}.pzo p{margin-bottom:8px}#puz .pzp button{min-height:66px}}
+@media (prefers-reduced-motion:reduce){.pzk.wsk{transition:none}.pzc{display:none}#puz.koniec .blask,#puz.pelny #pzBr,#puz.pelny #pzKon{animation:none}#puz.koniec .blask{opacity:0}#puz.pelny #pzPl{transition:none}}
+@media (max-height:480px){.pzw{--h:27vh;padding-bottom:8px}.pzo{padding:8px}.pzo .kar{padding:14px 20px}.pzo h2{margin-bottom:8px;font-size:26px}.pzo p{margin-bottom:8px}#puz .pzp button{min-height:66px}}
