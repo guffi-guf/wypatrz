@@ -1,0 +1,102 @@
+/* ===== MAPA WYSP – ekran startowy i ekran Szukaj w tym samym stylu ===== */
+:root{--navy:#0b1a4a;--sea:#04b0d8}
+#map{display:none;position:fixed;inset:0;overflow:hidden;background:var(--sea) url(img/mapa/morze.webp) center/100% 100%;user-select:none;-webkit-user-select:none;
+  --u:min(calc(100vw / 864),calc(100vh / 1536))}
+@supports (height:100dvh){#map{--u:min(calc(100vw / 864),calc(100dvh / 1536))}}
+body.mapa #menu.on~#map{display:block}
+/* każda rzecz stoi w punkcie --x --y projektu 864×1536; na wyższych telefonach wyspy same się rozsuwają */
+#map>.m{position:absolute;left:calc(50% + (var(--x) - 432)*var(--u));top:calc(var(--y)/1536*100%);width:calc(var(--w)*var(--u));transform:translate(-50%,-50%)}
+#map img{display:block;width:100%;height:auto;pointer-events:none;-webkit-user-drag:none}
+#map .wyspa{border:0;padding:0;background:none;cursor:pointer;transition:transform .16s;-webkit-tap-highlight-color:transparent}
+#map .wyspa:hover{transform:translate(-50%,-50%) scale(1.03)}#map .wyspa:active{transform:translate(-50%,-50%) scale(.95)}
+#map button:focus-visible{outline:4px solid #fff;outline-offset:2px;border-radius:24px}
+#mSnd{aspect-ratio:1;min-width:46px;border:0;padding:0;border-radius:50%;background:#fdfbf5;color:var(--navy);display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 10px rgba(0,50,80,.3)}
+#mSnd svg{width:62%;height:62%}#mSnd .x,#mSnd.off .w{display:none}#mSnd.off .x{display:inline}
+.szlak{position:absolute;top:0;left:calc(50% - 432*var(--u));width:calc(864*var(--u));height:100%;overflow:visible;pointer-events:none}
+.szlak path{fill:none;stroke:#fff;stroke-width:calc(9*var(--u));stroke-linecap:round;stroke-dasharray:calc(15*var(--u)) calc(20*var(--u));vector-effect:non-scaling-stroke}
+.szlak .fala{stroke-width:calc(4*var(--u));stroke-dasharray:none;stroke:rgba(255,255,255,.72);stroke-linejoin:round}
+.szlak.szer{display:none}
+@keyframes kolysz{50%{transform:translate(-50%,-50%) rotate(2.5deg) translateY(-3%)}}
+#map .lodz{animation:kolysz 5s ease-in-out infinite}
+/* ekran szeroki: komputer, tablet i telefon w poziomie */
+@media (min-aspect-ratio:9/10){
+  #map{--u:min(calc(100vw / 1600),calc(100vh / 900))}
+  #map>.m{left:calc(50% + (var(--X) - 800)*var(--u));top:calc(50% + (var(--Y) - 450)*var(--u));width:calc(var(--W)*var(--u))}
+  #map>#mSnd{left:auto;right:18px;top:18px;width:56px;transform:none}
+  .szlak{left:calc(50% - 800*var(--u));top:calc(50% - 450*var(--u));width:calc(1600*var(--u));height:calc(900*var(--u))}
+  .szlak.wys{display:none}.szlak.szer{display:block}
+}
+@media (prefers-reduced-motion:reduce){#map .lodz{animation:none}#map .wyspa{transition:none}}
+
+/* ---------- ekran Szukaj ---------- */
+#menu{background:var(--sea) url(img/mapa/morze.webp) center/cover fixed;color:var(--navy);font-family:'Nunito',system-ui,sans-serif}
+#menu .frame{background:rgba(255,255,255,.28);border:0;box-shadow:none}
+#menu .logo,#menu .rail #nQuiz,#menu .rail #nPary,#menu .rail #nKal{display:none}
+.krok{display:none;margin:4px 0 -2px 4px;font:900 21px/1.2 'Nunito',sans-serif;color:var(--navy)}
+#menu .rail{background:#fff}#menu .rail button{color:var(--navy)}#menu .rail button:hover{background:#e3f4fb}
+#menu .rail button.on{background:var(--navy);color:#fff}
+#menu .ava{background:var(--navy);color:#fff;border:0}
+#menu .search{background:#fff;border:0}#menu .search input{color:var(--navy);font:800 17px 'Nunito',sans-serif}#menu .search input::placeholder{color:#50608a}
+#menu .avb{background:#e3f4fb;border:0;color:var(--navy)}
+#menu .map{filter:none;border:4px solid #fff;background:#fff}#menu .map img{border-radius:inherit}
+#menu .map .mshade{background:linear-gradient(transparent 52%,rgba(5,14,45,.88))}
+#menu .map .num,#menu .map .chk{display:none}
+#menu .map .mcap{display:block;left:10px;right:8px;bottom:9px}#menu .map .mcap b{font:900 15px/1.15 'Nunito',sans-serif;letter-spacing:0}#menu .map .mcap small{display:none}
+#menu .map.sel{border-color:#ffd21f;box-shadow:0 0 0 3px var(--navy)}#menu .map.sel .mcap b{font-size:20px}
+#menu .md{filter:none;opacity:1;box-shadow:none;border:4px solid transparent}
+#menu .md[data-m=free]{background:#1769d6}#menu .md[data-m=timed]{background:#cf1f31}#menu .md[data-m=flash]{background:#7a35d0}#menu .md[data-m=five]{background:#23802f}#menu .md[data-m=online]{background:#c25200}
+#menu .md .num{display:none}
+#menu .md,#menu .md.sel,#menu .md.wide{grid-template-columns:minmax(0,1fr);align-content:center;align-items:center}
+#menu .md .mt{grid-column:1;grid-row:auto;font-family:'Nunito',sans-serif;font-weight:900;line-height:1.3;align-self:center}
+#menu .md .mdesc{grid-column:1;font:700 14px/1.25 'Nunito',sans-serif;padding:0}
+#menu .md.sel{border-color:#fff;box-shadow:0 0 0 3px var(--navy)}
+#menu .pnl{background:#fff;border:0;color:var(--navy)}#menu .pnl:has(.none){visibility:hidden}
+#menu .pnl h3{display:none}#menu .og .l{color:var(--navy);font:800 15px 'Nunito',sans-serif}
+#menu .chips button{border:2px solid #b9c6e4;color:var(--navy);font:800 15px 'Nunito',sans-serif;text-transform:none;letter-spacing:0;min-height:42px;padding:6px 18px}
+#menu .chips button.sel{background:var(--navy);border-color:var(--navy);color:#fff}
+#menu #rc{background:#fff!important;color:var(--navy)!important;border:2px solid #b9c6e4!important;font:800 16px 'Nunito',sans-serif;height:46px;max-width:none}
+#menu .tile{background:#ffd21f;color:var(--navy);box-shadow:0 5px 0 #c99a00}
+#menu .tile .h{font:900 30px/1 'Nunito',sans-serif;letter-spacing:0}#menu .tile .sm,#menu .tile .bst{color:var(--navy);font-family:'Nunito',sans-serif;font-weight:800;font-size:14px;letter-spacing:0}
+#menu .tile .go{border:0;background:var(--navy);color:#fff;font-size:22px}
+@media (max-width:860px){
+  #menu{padding:0}#menu .frame{background:none;border-radius:0;padding:10px 12px 12px;gap:9px;min-height:100dvh}
+  #menu .wlogo{display:none}
+  #menu .rail{height:64px;border-radius:24px;padding:0 8px;gap:4px;flex:1}
+  #menu .rail button{flex:1 1 0;width:auto;height:52px;border-radius:17px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font:800 12px/1.2 'Nunito',sans-serif}
+  #menu .rail button::after{content:attr(data-l)}
+  #menu .rail .ava{flex:0 0 48px;width:48px;height:48px;margin-left:4px}
+  #menu .search{height:50px}
+  .krok{display:block}.krok.a{order:2}#menu .maps{order:3}.krok.b{order:4}#menu .modes{order:5}#menu .pnl{order:6;padding:12px 16px 14px;visibility:visible}#menu .pnl:has(.none){display:none}#menu .tile{order:7}
+  #menu .og{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;margin-bottom:6px}#menu .og .l{margin:0}#menu .og:last-child{margin-bottom:0}#menu .chips{gap:6px}#menu .chips button{padding:6px 14px}
+  #menu .maps{display:flex;gap:10px;margin:0 -12px;padding:4px 12px 6px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:12px;scrollbar-width:none;flex:none}#menu .maps::-webkit-scrollbar{display:none}
+  #menu .map,#menu .map.sel{flex:0 0 148px;width:148px;height:clamp(170px,27dvh,226px);aspect-ratio:auto;border-radius:20px;scroll-snap-align:start;animation:none}
+  #menu .map .mcap b,#menu .map.sel .mcap b{font-size:16px}
+  #menu .modes{gap:8px}
+  #menu .md,#menu .md.wide{height:56px;min-height:56px;padding:0 14px;border-radius:18px}#menu .md .mt{font-size:18px}
+  #menu .md.sel{height:76px;min-height:76px;padding:0 16px}#menu .md.sel .mt{font-size:22px;line-height:1.2;align-self:end}
+  #menu .tile{position:sticky;bottom:14px;z-index:8;height:70px;flex:none;border-radius:24px;padding:11px 74px 0 20px;margin-top:auto;margin-bottom:5px;overflow:hidden}
+  #menu .tile .h{font-size:26px}#menu .tile .sm{margin-top:3px;max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#menu .tile .bst,#menu .tile .fan{display:none}
+  #menu .tile .go{top:11px;right:12px;width:48px;height:48px}
+}
+@media (max-width:860px){#menu:has(.og) .map,#menu:has(.og) .map.sel{height:clamp(150px,21dvh,186px)}}
+
+/* ---------- okienka gier: Pary, Quiz, Kalambury ---------- */
+#pw,#kw{background:rgba(3,50,85,.6)}#qStart{background:var(--sea) url(img/mapa/morze.webp) center/cover}
+#pw .pcard,#kw .kcard,#qStart .qcard{background:#fff;color:var(--navy);border:0;font-family:'Nunito',system-ui,sans-serif;box-shadow:0 18px 50px rgba(0,40,70,.35)}
+#pw .ptt,#kw h2,#qStart h2{font:900 30px/1.15 'Nunito',sans-serif;color:var(--navy)}
+#pw p,#kw p,#qStart p{color:#3b4a78;opacity:1;font-weight:700;font-size:15px}
+#pw button,#kw button,#qStart button{font-family:'Nunito',sans-serif;font-weight:900}
+#pw input,#kw input,#qOn input{background:#eef8fd!important;border:2px solid #b9c6e4!important;color:var(--navy)!important;font-family:'Nunito',sans-serif!important;font-weight:800!important}
+#pw input:focus,#kw input:focus,#qOn input:focus{border-color:var(--navy)!important;outline:0}
+#pw input::placeholder,#kw input::placeholder,#qOn input::placeholder{color:#50608a}
+.kl{color:var(--navy);font-weight:800;font-size:15px}
+#pw .pset button,#kw .kset button,.qtab{background:#dff2fb;color:var(--navy);border-color:transparent}.qtab button{color:var(--navy)}
+#pw .pset button.on,#kw .kset button.on,.qtab button.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+#pw .pgo,#kw .kgo,#qStart .qgo{background:#ffd21f;color:var(--navy);font-size:19px;box-shadow:0 4px 0 #c99a00}
+#pw .psolo{background:#1769d6!important;color:#fff!important;box-shadow:0 4px 0 #0f4c9e}
+#pw .por,.kor,.qor{color:#3b4a78;opacity:1;font-weight:700;font-size:14px;letter-spacing:0}
+#pw .pj button,#kw .kj button,.qj button{background:var(--navy);color:#fff}
+#pw .pcl,#kw .kx,#qStart .xc{background:#dff2fb;color:var(--navy);width:44px;height:44px}
+.qn .qm{background:#dff2fb;color:var(--navy)}.qnv b{font:900 28px 'Nunito',sans-serif}#qStart .qnv input{background:none!important;border:0!important;accent-color:#1769d6}
+#qHint,#qCred{color:#3b4a78;opacity:1!important}
+#toast:not(.on){opacity:0}

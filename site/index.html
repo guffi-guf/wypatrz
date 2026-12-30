@@ -473,6 +473,8 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 #qHint{font-size:12px;opacity:.7;margin-top:10px}
 </style>
 <link rel="stylesheet" href="kalambury.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
+<link rel="stylesheet" href="mapa.css">
 </head>
 <body>
 
@@ -482,10 +484,10 @@ button{font-family:inherit;color:inherit;cursor:pointer}
   <aside class="side">
    <div class="logo" aria-label="Wypatrz!"><svg viewBox="0 0 24 24"><path d="M12 0c1 6.5 5.5 11 12 12-6.500 1-11 5.500-12 12-1-6.500-5.500-11-12-12C6.500 11 11 6.500 12 0z" fill="#0d0d10"/></svg></div>
    <nav class="rail">
-    <button class="on" title="Start"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></button>
-    <button id="nBest" title="Rekordy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg></button>
-    <button id="nSnd" title="Dźwięk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></button>
-    <button id="nHelp" title="Jak grać"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.4-1 .9-1 1.700M12 17h.01"/></svg></button>
+    <button class="on" title="Mapa gier" data-l="Mapa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg></button>
+    <button id="nBest" title="Rekordy" data-l="Rekordy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3"/></svg></button>
+    <button id="nSnd" title="Dźwięk" data-l="Dźwięk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg></button>
+    <button id="nHelp" title="Jak grać" data-l="Pomoc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.7.4-1 .9-1 1.700M12 17h.01"/></svg></button>
     <span class="sp"></span>
     <button id="nQuiz" title="Quiz z głosem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.6.300-1 .8-1 1.500"/><path d="M12 16.500v.01"/></svg></button>
     <button id="nPary" title="Gra w pary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="10" height="13" rx="2" transform="rotate(-10 8 12)"/><rect x="11" y="5" width="10" height="13" rx="2" transform="rotate(10 16 11)"/><path d="M15.500 10.500v.01M16.500 13.500v.01"/></svg></button>
@@ -495,6 +497,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
   </aside>
 
   <main class="stage">
+   <h2 class="krok a">Gdzie szukasz?</h2>
    <div class="maps" id="boards"></div>
    <div class="pnl">
     <h3><span>Ustawienia</span><em id="optMode"></em></h3>
@@ -505,6 +508,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
   <section class="right">
    <img class="wlogo" src="img/logo.webp" alt="Wypatrz!" width="720" height="245">
    <div class="search" id="srch"><button type="button" class="avb" id="avBtn" aria-label="Wybierz awatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.500-3.500"/></svg></button><input id="n1" maxlength="14" placeholder="Twoje imię" autocomplete="off"><div class="avpop" id="avPop"></div></div>
+   <h2 class="krok b">Jak szukasz?</h2>
    <div class="modes" id="modes"></div>
    <button class="tile" id="go">
      <div class="h">Gramy!</div><div class="sm" id="tMode"></div><div class="bst" id="best"></div>
@@ -513,6 +517,25 @@ button{font-family:inherit;color:inherit;cursor:pointer}
   </section>
  </div>
 </section>
+
+<!-- ================= MAPA WYSP (ekran startowy) ================= -->
+<main id="map" aria-label="Wybierz grę">
+ <svg class="szlak wys" viewBox="0 0 864 1536" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M400 400C505 380 575 450 535 560"/><path d="M470 610C350 625 280 700 290 800"/><path d="M350 885C470 875 520 950 485 1070"/><path d="M300 1160C225 1205 220 1265 330 1300"/>
+  <g class="fale"><path class="fala" d="M22 134q28 6 44-8 16 14 44 8M440 268q24 6 38-8 16 14 42 6M756 196q22 4 36-6 14 12 38 6M42 686q30 8 52-10 20 16 52 8M748 914q22 4 34-8 14 12 40 6M690 966q26 6 48-12 18 16 54 8M60 1284q32 6 54-8 18 14 48 8M24 1320q26 4 42-8 16 14 46 6M22 1410q28 6 46-8 20 14 54 8M124 1486q26 6 48-8 18 12 46 6M536 244q20 4 32-8 14 12 34 6"/></g>
+ </svg>
+ <svg class="szlak szer" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M400 460C500 430 545 480 560 560"/><path d="M770 560C840 520 860 470 900 430"/><path d="M1090 430C1180 420 1230 470 1250 540"/>
+  <path class="fala" d="M60 200q30 8 52-10 20 16 52 8M330 820q30 8 52-10 20 16 52 8M880 780q30 8 52-10 20 16 52 8M1430 330q30 8 52-10 20 16 52 8M90 760q30 8 52-10 20 16 52 8"/>
+ </svg>
+ <h1 class="m" style="--x:431;--y:102;--w:548;--X:800;--Y:98;--W:470;margin:0"><img src="img/logo.webp" alt="Wypatrz!" width="720" height="245"></h1>
+ <span class="m lodz" style="--x:678;--y:303;--w:196;--X:1370;--Y:190;--W:190"><img src="img/mapa/lodka.webp" alt="" width="196" height="144"></span>
+ <button type="button" class="m wyspa" id="mSzukaj" style="--x:244;--y:418;--w:489;--X:240;--Y:480;--W:440"><img src="img/mapa/szukaj.webp" alt="Szukaj" width="489" height="458"></button>
+ <button type="button" class="m wyspa" id="mPary" style="--x:597;--y:649;--w:534;--X:640;--Y:630;--W:460"><img src="img/mapa/pary.webp" alt="Pary" width="534" height="506"></button>
+ <button type="button" class="m wyspa" id="mQuiz" style="--x:233;--y:975;--w:467;--X:990;--Y:420;--W:400"><img src="img/mapa/quiz.webp" alt="Quiz" width="467" height="445"></button>
+ <button type="button" class="m wyspa" id="mKal" style="--x:514;--y:1243;--w:699;--X:1300;--Y:640;--W:560"><img src="img/mapa/kalambury.webp" alt="Kalambury" width="699" height="573"></button>
+ <button type="button" class="m" id="mSnd" aria-label="Dźwięk" aria-pressed="true" style="--x:791;--y:81;--w:104"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 9.500v5h3.500L12 19V5L7 9.500z" fill="currentColor"/><path class="w" d="M15.500 9a4.500 4.500 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+</main>
 
 <div id="toast" role="status"></div>
 <div id="lobby"><div class="lcard">
@@ -1558,5 +1581,6 @@ if(window.__quiz)qOpen('on',window.__quiz);
 })();
 </script>
 <script src="kalambury.js"></script>
+<script src="mapa.js"></script>
 </body>
 </html>
