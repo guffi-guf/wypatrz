@@ -506,8 +506,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
   </main>
 
   <section class="right">
-   <img class="wlogo" src="img/logo.webp" alt="Wypatrz!" width="720" height="245">
-   <div class="search" id="srch"><button type="button" class="avb" id="avBtn" aria-label="Wybierz awatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.500-3.500"/></svg></button><input id="n1" maxlength="14" placeholder="Twoje imię" autocomplete="off"><div class="avpop" id="avPop"></div></div>
+   <header class="sznag"><button type="button" id="doMapy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Mapa</button><h1>Szukaj</h1></header>
    <h2 class="krok b">Jak szukasz?</h2>
    <div class="modes" id="modes"></div>
    <button class="tile" id="go">
@@ -518,23 +517,35 @@ button{font-family:inherit;color:inherit;cursor:pointer}
  </div>
 </section>
 
+<!-- ================= PROFIL ================= -->
+<div id="prof"><div class="pcard" role="dialog" aria-labelledby="prT"><button type="button" class="kx" id="prX" aria-label="Zamknij">×</button>
+ <h2 id="prT">Twój profil</h2><div class="kl">Twoje imię</div>
+ <div class="search" id="srch"><button type="button" class="avb" id="avBtn" aria-label="Wybierz awatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.500-3.500"/></svg></button><input id="n1" maxlength="14" placeholder="Twoje imię" autocomplete="off"><div class="avpop" id="avPop"></div></div>
+ <div class="kl" id="prA">Twój stworek</div>
+ <button type="button" class="kgo" id="prOk">Gotowe</button>
+ <button type="button" class="prk" id="prK"></button>
+</div></div>
+
 <!-- ================= MAPA WYSP (ekran startowy) ================= -->
 <main id="map" aria-label="Wybierz grę">
  <svg class="szlak wys" viewBox="0 0 864 1536" preserveAspectRatio="none" aria-hidden="true">
   <path d="M400 400C505 380 575 450 535 560"/><path d="M470 610C350 625 280 700 290 800"/><path d="M350 885C470 875 520 950 485 1070"/><path d="M300 1160C225 1205 220 1265 330 1300"/>
-  <g class="fale"><path class="fala" d="M22 134q28 6 44-8 16 14 44 8M440 268q24 6 38-8 16 14 42 6M756 196q22 4 36-6 14 12 38 6M42 686q30 8 52-10 20 16 52 8M748 914q22 4 34-8 14 12 40 6M690 966q26 6 48-12 18 16 54 8M60 1284q32 6 54-8 18 14 48 8M24 1320q26 4 42-8 16 14 46 6M22 1410q28 6 46-8 20 14 54 8M124 1486q26 6 48-8 18 12 46 6M536 244q20 4 32-8 14 12 34 6"/></g>
+  <g class="fale"><path class="fala" d="M440 268q24 6 38-8 16 14 42 6M756 196q22 4 36-6 14 12 38 6M42 686q30 8 52-10 20 16 52 8M748 914q22 4 34-8 14 12 40 6M690 966q26 6 48-12 18 16 54 8M560 940q26 6 44-8 16 14 46 6M20 660q26 4 40-8 14 12 38 6M536 244q20 4 32-8 14 12 34 6"/></g>
  </svg>
  <svg class="szlak szer" viewBox="0 0 1600 900" preserveAspectRatio="none" aria-hidden="true">
   <path d="M400 460C500 430 545 480 560 560"/><path d="M770 560C840 520 860 470 900 430"/><path d="M1090 430C1180 420 1230 470 1250 540"/>
-  <path class="fala" d="M60 200q30 8 52-10 20 16 52 8M330 820q30 8 52-10 20 16 52 8M880 780q30 8 52-10 20 16 52 8M1430 330q30 8 52-10 20 16 52 8M90 760q30 8 52-10 20 16 52 8"/>
+  <path class="fala" d="M60 200q30 8 52-10 20 16 52 8M330 820q30 8 52-10 20 16 52 8M880 780q30 8 52-10 20 16 52 8M90 760q30 8 52-10 20 16 52 8"/>
  </svg>
  <h1 class="m" style="--x:431;--y:102;--w:548;--X:800;--Y:98;--W:470;margin:0"><img src="img/logo.webp" alt="Wypatrz!" width="720" height="245"></h1>
- <span class="m lodz" style="--x:678;--y:303;--w:196;--X:1370;--Y:190;--W:190"><img src="img/mapa/lodka.webp" alt="" width="196" height="144"></span>
+ <span class="m lodz" style="--x:678;--y:303;--w:196;--X:1450;--Y:310;--W:160"><img src="img/mapa/lodka.webp" alt="" width="196" height="144"></span>
  <button type="button" class="m wyspa" id="mSzukaj" style="--x:244;--y:418;--w:489;--X:240;--Y:480;--W:440"><img src="img/mapa/szukaj.webp" alt="Szukaj" width="489" height="458"></button>
  <button type="button" class="m wyspa" id="mPary" style="--x:597;--y:649;--w:534;--X:640;--Y:630;--W:460"><img src="img/mapa/pary.webp" alt="Pary" width="534" height="506"></button>
  <button type="button" class="m wyspa" id="mQuiz" style="--x:233;--y:975;--w:467;--X:990;--Y:420;--W:400"><img src="img/mapa/quiz.webp" alt="Quiz" width="467" height="445"></button>
  <button type="button" class="m wyspa" id="mKal" style="--x:514;--y:1243;--w:699;--X:1300;--Y:640;--W:560"><img src="img/mapa/kalambury.webp" alt="Kalambury" width="699" height="573"></button>
- <button type="button" class="m" id="mSnd" aria-label="Dźwięk" aria-pressed="true" style="--x:791;--y:81;--w:104"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 9.500v5h3.500L12 19V5L7 9.500z" fill="currentColor"/><path class="w" d="M15.500 9a4.500 4.500 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button>
+ <button type="button" class="m mb" id="mProf" style="--x:88;--y:98;--w:112"><span class="kolo"></span><b>Profil</b></button>
+ <button type="button" class="m mb" id="mSnd" aria-label="Dźwięk" aria-pressed="true" style="--x:791;--y:81;--w:104"><span class="kolo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 9.500v5h3.500L12 19V5L7 9.500z" fill="currentColor"/><path class="w" d="M15.500 9a4.500 4.500 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></span></button>
+ <button type="button" class="m mb" id="mRek" style="--x:88;--y:1266;--w:112"><span class="kolo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8M9.500 18h5v3h-5z"/><path d="M7 3.500h10V9a5 5 0 0 1-10 0z" fill="#ffd21f"/></svg></span><b>Rekordy</b></button>
+ <button type="button" class="m mb" id="mPom" style="--x:88;--y:1430;--w:112"><span class="kolo"><svg viewBox="0 0 24 24" fill="none" stroke="#7a35d0" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8.500a4 4 0 1 1 6 3.500c-1.300.8-2 1.500-2 3M12 19.500v.01"/></svg></span><b>Pomoc</b></button>
 </main>
 
 <div id="toast" role="status"></div>
@@ -716,7 +727,7 @@ const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60
 function modal(t,html){$('#mT').textContent=t;$('#mB').innerHTML=html;$('#modal').classList.add('on')}
 $('#mX').onclick=()=>$('#modal').classList.remove('on');$('#mXt').onclick=()=>$('#modal').classList.remove('on');addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('on')});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')});
-$('#nHelp').onclick=()=>modal('Jak grać?',`<ul><li><b>Wolna zabawa</b> – znajdź wszystko na planszy, dotykając miejsc.</li><li><b>Na czas</b> – znajdź wybrane rzeczy, zanim skończy się czas.</li><li><b>Błysk</b> – karta jest widoczna 3, 5 lub 10 sekund (do wyboru). Trafisz w jej miejsce?</li><li><b>Zapamiętywanie</b> – zapamiętaj 3 lub 5 kart, potem zaznacz ich miejsca z pamięci.</li><li><b>Online</b> – utwórz pokój i wyślij znajomym kod albo link. Wszyscy szukają tej samej rzeczy naraz, punkt dostaje najszybszy.</li><li><b>Kalambury</b> (paleta w górnym pasku) – jedna osoba rysuje przez 2 minuty, reszta zgaduje: stuka obrazek albo wpisuje hasło. Punkty: 3 za pierwszą odpowiedź, 2 za drugą, potem po 1. Rysujący dostaje 1 za każdego, kto zgadł.</li></ul><p>Planszę można przybliżać palcami (szczypanie) albo przyciskami + i −.</p>`);
+$('#nHelp').onclick=()=>modal('Jak grać?',`<ul><li><b>Wolna zabawa</b> – znajdź wszystko na planszy, dotykając miejsc.</li><li><b>Na czas</b> – znajdź wybrane rzeczy, zanim skończy się czas.</li><li><b>Błysk</b> – karta jest widoczna 3, 5 lub 10 sekund (do wyboru). Trafisz w jej miejsce?</li><li><b>Zapamiętywanie</b> – zapamiętaj 3 lub 5 kart, potem zaznacz ich miejsca z pamięci.</li><li><b>Online</b> – utwórz pokój i wyślij znajomym kod albo link. Wszyscy szukają tej samej rzeczy naraz, punkt dostaje najszybszy.</li><li><b>Kalambury</b> – jedna osoba rysuje przez 2 minuty, reszta zgaduje: stuka obrazek albo wpisuje hasło. Punkty: 3 za pierwszą odpowiedź, 2 za drugą, potem po 1. Rysujący dostaje 1 za każdego, kto zgadł.</li></ul><p>Planszę można przybliżać palcami (szczypanie) albo przyciskami + i −.</p>`);
 function openAch(){
   const done=ACHS.filter(a=>ACH[a.id]).length;
   const list=ACHS.map(a=>{const [c,m]=a.p(STATS),got=!!ACH[a.id],pc=Math.min(100,Math.round(c/m*100));
@@ -727,8 +738,8 @@ function openAch(){
     const det=Object.values(o).join(' / ');
     const val=mid==='free'?fmt(v):mid==='timed'?Math.floor(v/1000)+' pkt':v+' pkt';
     return `<div class="row"><span>${m.t}${det?' ('+det+')':''}<br><small>${b.title}</small></span><b>${val}</b></div>`}).join('');
-  const hint=ACC?'':`<p class="ahint">Zaloguj się w profilu (kółko na dole paska), żeby osiągnięcia były zapisane na koncie.</p>`;
-  modal('Osiągnięcia',`<div class="astat">Zdobyte: <b>${done}</b> z ${ACHS.length}</div>${hint}<div class="alist">${list}</div><h4 class="rech">Twoje rekordy</h4>${rows||'<p>Jeszcze nic tu nie ma. Zagraj pierwszą partię!</p>'}`)}
+  const hint=ACC?'':`<p class="ahint">Zaloguj się w profilu na mapie, żeby osiągnięcia były zapisane na koncie.</p>`;
+  modal('Twoje rekordy',`${hint}${rows||'<p>Jeszcze nic tu nie ma. Zagraj pierwszą partię w Szukaj!</p>'}<h3 class="rech">Osiągnięcia: ${done} z ${ACHS.length}</h3><div class="alist">${list}</div>`)}
 $('#nBest').onclick=openAch;
 $('#nBest').title='Osiągnięcia i rekordy';
 function syncSnd(){$('#bSnd').style.opacity=muted?.45:1;$('#bSnd').textContent=muted?'Cisza':'Dźwięk';$('#nSnd').style.opacity=muted?.4:1}
@@ -1344,7 +1355,7 @@ function openAcc(){
   const top=ACC?`<p>Zalogowano jako <b>${esc(ACC.name)}</b>. Osiągnięcia i rekordy zapisują się na koncie.</p><button type="button" id="aOut">Wyloguj</button>`
    :`<p>Zaloguj się lub załóż konto – osiągnięcia i rekordy będą zapisane i dostępne na każdym urządzeniu.</p><form id="aF"><input id="aN" placeholder="Nick" maxlength="14" autocomplete="username" autocapitalize="off"><input id="aP" type="password" placeholder="Hasło (min. 4 znaki)" autocomplete="current-password"><div class="arow"><button type="submit">Zaloguj</button><button type="button" id="aReg" class="g">Załóż konto</button></div><div class="aerr" id="aErr"></div></form>`;
   const done=ACHS.filter(a=>ACH[a.id]).length;
-  modal('Konto',top+`<div class="astat">Osiągnięcia: <b>${done}</b> z ${ACHS.length} – zobaczysz je pod pucharkiem.</div>`);
+  modal('Konto',top+`<div class="astat">Osiągnięcia: <b>${done}</b> z ${ACHS.length} – zobaczysz je w Rekordach na mapie.</div>`);
   const f=$('#aF');if(f){f.onsubmit=e=>{e.preventDefault();authDo('login')};$('#aReg').onclick=()=>authDo('register')}
   const o=$('#aOut');if(o)o.onclick=logout}
 $('#ava').onclick=openAcc;
