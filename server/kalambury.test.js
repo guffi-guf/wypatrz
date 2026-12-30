@@ -1,0 +1,88 @@
+'use strict';
+// Uruchom: node --test server/kalambury.test.js
+const test=require('node:test'),assert=require('node:assert');
+const fs=require('fs'),path=require('path');
+const KAL=require('./kalambury.js'),WORDS=require('./kalambury-hasla.js');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const FAST={pick:80,draw:400,hint:150,show:50,lock:60,away:60,empty:120,gone:5000};
+function setup(cfg){
+  const k=KAL({send:(c,o)=>c.out.push(JSON.parse(JSON.stringify(o))),clean:(s,d)=>String(s||'').slice(0,14)||d},{...FAST,...cfg});
+  const con=()=>({id:'x',out:[]});
+  const last=(c,t)=>[...c.out].reverse().find(m=>m.t===t);
+  const join=(n,o={})=>{const cs=[];for(let i=0;i<n;i++){const c=con();cs.push(c);
+    k.msg(c,i?{t:'kal:join',code:last(cs[0],'kal:room').code,name:'G'+i,key:String(i).repeat(16)}:{t:'kal:create',name:'G0',key:'0'.repeat(16),guess:o.guess||'pisanie',laps:o.laps||1})}
+    return cs};
+  const me=c=>last(c,'kal:room').you;
+  const split=cs=>{const d=last(cs[0],'kal:phase').drawer;return{dr:cs.find(c=>me(c)===d),gs:cs.filter(c=>me(c)!==d)}};
+  const word=dr=>last(dr,'kal:phase').word.w;
+  return {k,con,last,join,me,split,word};
+}
+test('hasła: obrazki istnieją, hasła się nie powtarzają',()=>{
+  assert.ok(WORDS.length>=300);
+  assert.equal(new Set(WORDS.map(w=>w[0])).size,WORDS.length);
+  WORDS.forEach(w=>{if(w[1].startsWith('img/'))assert.ok(fs.existsSync(path.join(__dirname,'..','site',w[1])),w[0])});
+  assert.ok(WORDS.filter(w=>w[1].startsWith('img/')).length>WORDS.length/2);
+});
+test('sprawdzanie odpowiedzi',()=>{
+  const W=w=>WORDS.find(x=>x[0]===w),c=(w,g)=>KAL.check(W(w),g);
+  assert.equal(c('bałwan','Bałwan'),'ok');assert.equal(c('bałwan',' balwan '),'ok');assert.equal(c('bałwan','bawan'),'ok');
+  assert.equal(c('bałwan','balon'),'nie','inne hasło z listy to nie literówka');
+  assert.equal(c('kot','kto'),'blisko');assert.equal(c('kot','pies'),'nie');
+  assert.equal(c('samochód','auto'),'ok');assert.equal(c('latarnia morska','latarniamorska'),'ok');assert.equal(c('latarnia morska','latarnia'),'blisko');
+  assert.equal(c('jojo','jo-jo'),'ok');assert.equal(c('kot',''),'nie');
+  WORDS.forEach(w=>{assert.equal(KAL.check(w,w[0]),'ok',w[0]);(w[2]||[]).forEach(a=>assert.equal(KAL.check(w,a),'ok',a))});
+});
+test('hasło widzi tylko rysujący',()=>{
+  const {k,join,split,last,word}=setup(),cs=join(3);k.msg(cs[0],{t:'kal:start'});
+  const {dr,gs}=split(cs);assert.equal(last(dr,'kal:phase').choices.length,3);assert.equal(last(gs[0],'kal:phase').choices,undefined);
+  k.msg(gs[0],{t:'kal:pick',k:0});assert.equal(last(dr,'kal:phase').phase,'pick');
+  k.msg(dr,{t:'kal:pick',k:1});assert.equal(last(dr,'kal:phase').phase,'draw');
+  const w=word(dr);gs.forEach(g=>{const p=last(g,'kal:phase');assert.equal(p.word,undefined);assert.equal(p.mask.join(' ').length,w.length)});
+  k.stop();
+});
+test('punkty 3, 2, 1 i po 1 dla rysującego, potem kolejna osoba',async()=>{
+  const {k,join,split,last,word,me}=setup(),cs=join(5);k.msg(cs[0],{t:'kal:start'});
+  const {dr,gs}=split(cs);k.msg(dr,{t:'kal:pick',k:0});const w=word(dr);
+  k.msg(dr,{t:'kal:guess',g:w});
+  k.msg(gs[0],{t:'kal:guess',g:'xyzxyz'});assert.equal(last(gs[0],'kal:miss').near,false);assert.equal(last(gs[1],'kal:miss'),undefined);await wait(70);
+  for(const g of gs){k.msg(g,{t:'kal:guess',g:w});k.msg(g,{t:'kal:guess',g:w})}
+  await wait(20);const s=last(cs[0],'kal:phase');assert.equal(s.phase,'show');assert.equal(s.word.w,w);
+  assert.deepEqual(gs.map(g=>s.scores[me(g)]),[3,2,1,1]);assert.equal(s.scores[me(dr)],4);
+  await wait(60);assert.equal(last(cs[0],'kal:phase').phase,'pick');assert.notEqual(last(cs[0],'kal:phase').drawer,me(dr));
+  k.stop();
+});
+test('obrazki: sześć różnych, po pudle blokada',async()=>{
+  const {k,join,split,last,word}=setup(),cs=join(2,{guess:'obrazki'});k.msg(cs[0],{t:'kal:start'});
+  const {dr,gs:[g]}=split(cs);k.msg(dr,{t:'kal:pick',k:0});const o=last(g,'kal:phase').opts,w=word(dr),good=o.findIndex(x=>x.w===w);
+  assert.equal(new Set(o.map(x=>x.w)).size,6);assert.ok(good>=0);
+  k.msg(g,{t:'kal:guess',k:(good+1)%6});assert.ok(last(g,'kal:miss').lock>0);
+  k.msg(g,{t:'kal:guess',k:good});assert.equal(last(g,'kal:got'),undefined,'zablokowany');
+  await wait(80);k.msg(g,{t:'kal:guess',k:good});assert.equal(last(g,'kal:got').gain,3);k.stop();
+});
+test('rysunek trafia do zgadujących, śmieci są odrzucane',()=>{
+  const {k,join,split,last,con}=setup(),cs=join(3);k.msg(cs[0],{t:'kal:start'});const {dr,gs}=split(cs);k.msg(dr,{t:'kal:pick',k:0});
+  k.msg(gs[0],{t:'kal:s',c:1,w:1,x:5,y:5});assert.equal(last(gs[1],'kal:s'),undefined,'zgadujący nie rysuje');
+  k.msg(dr,{t:'kal:s',c:1,w:1,x:5,y:5});k.msg(dr,{t:'kal:p',p:[10,10,20,99999]});k.msg(dr,{t:'kal:p',p:['a',1]});k.msg(dr,{t:'kal:s',c:99,w:1,x:5,y:5});
+  assert.deepEqual(last(gs[0],'kal:p').p,[10,10,20,1000]);assert.equal(last(dr,'kal:p'),undefined);
+  const l=con();k.msg(l,{t:'kal:join',code:last(cs[0],'kal:room').code,name:'Nowy',key:'9'.repeat(16)});
+  assert.deepEqual(last(l,'kal:phase').ops,[{c:1,w:1,p:[5,5,10,10,20,1000]}],'spóźniony widzi cały rysunek');
+  k.msg(dr,{t:'kal:u'});assert.ok(last(l,'kal:u'));k.stop();
+});
+test('powrót po zerwaniu połączenia zachowuje punkty',()=>{
+  const {k,join,split,last,word,me,con}=setup(),cs=join(3);k.msg(cs[0],{t:'kal:start'});const {dr,gs}=split(cs);k.msg(dr,{t:'kal:pick',k:0});
+  k.msg(gs[0],{t:'kal:guess',g:word(dr)});const id=me(gs[0]),key=String(cs.indexOf(gs[0])).repeat(16);
+  k.leave(gs[0]);assert.equal(last(dr,'kal:room').players.find(p=>p.id===id).on,false);
+  const b=con();k.msg(b,{t:'kal:join',code:last(dr,'kal:room').code,name:'zzz',key});
+  assert.equal(me(b),id);assert.equal(last(b,'kal:room').players.find(p=>p.id===id).score,3);assert.equal(last(b,'kal:phase').word.w,word(dr));k.stop();
+});
+test('gdy rysujący zniknie, gra idzie dalej; gdy zostanie jedna osoba, kończy się',async()=>{
+  const {k,join,split,last}=setup({draw:5000}),cs=join(3);k.msg(cs[0],{t:'kal:start'});const {dr,gs}=split(cs);k.msg(dr,{t:'kal:pick',k:0});
+  k.leave(dr);await wait(90);assert.equal(last(gs[0],'kal:phase').phase,'show');
+  k.msg(gs[1],{t:'kal:leave'});await wait(200);assert.equal(last(gs[0],'kal:end').aborted,true);assert.equal(last(gs[0],'kal:room').state,'lobby');k.stop();
+});
+test('pełna gra bez zgadywania kończy się po wszystkich turach',async()=>{
+  const {k,join,last}=setup({pick:15,draw:30,hint:10,show:10}),cs=join(2,{laps:2});k.msg(cs[1],{t:'kal:start'});assert.equal(last(cs[0],'kal:phase'),undefined,'startuje tylko gospodarz');
+  k.msg(cs[0],{t:'kal:start'});await wait(500);const e=last(cs[0],'kal:end');assert.equal(e.aborted,false);assert.equal(e.rank.length,2);
+  assert.equal(cs[0].out.filter(m=>m.t==='kal:phase'&&m.phase==='show').length,4);assert.ok(cs[0].out.some(m=>m.t==='kal:hint'));
+  cs.forEach(c=>k.leave(c));assert.equal(k.rooms.size,0);k.stop();
+});
