@@ -3,7 +3,7 @@
 // układanie sprawdza telefon gracza i zgłasza tylko, że tratwa jest gotowa.
 const crypto=require('crypto');
 const MAXP=6,ILE=5,PKT=[5,3,2,1,1,1];
-const POZ={latwy:{s:75,po:20},sredni:{s:150,po:35},trudny:{s:210,po:45}}; // s – czas na tratwę, po – ile najwyżej zostaje innym, gdy ktoś już skończył
+const POZ={latwy:{s:75,po:20},sredni:{s:130,po:30},trudny:{s:240,po:50}}; // s – czas na tratwę, po – ile najwyżej zostaje innym, gdy ktoś już skończył
 module.exports=function(H,cfg){
   const {send,clean}=H,T={count:3600,away:45000,min:1300,sek:1000,krotka:2400,dluga:4300,...cfg};
   const rooms=new Map();

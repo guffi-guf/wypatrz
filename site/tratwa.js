@@ -5,7 +5,7 @@
 window.Tratwa=(()=>{
 const D=document,Q=s=>D.querySelector(s),BASE='img/tratwa/',U=TrUklad,ILE=5;
 const KOL=[['#ff7b6b','#e23b36','#8f1d1d'],['#ffdf5c','#f7a90f','#a86404'],['#5fc3ff','#1f7fe6','#0d4394'],['#a5e35a','#53ae2c','#2a6b12'],['#c793ff','#8743d8','#4c1c8f'],['#ffa6cf','#ea4f97','#94235a'],['#6fe6d8','#17a79a','#0a625a'],['#ffb56b','#f0751f','#93400a']];
-const NAZ={latwy:'Łatwy',sredni:'Średni',trudny:'Trudny'},OPIS={latwy:'3–4 klocki, tylko przesuwasz',sredni:'6 klocków, tylko przesuwasz',trudny:'5 klocków, obracasz i odwracasz'};
+const NAZ={latwy:'Łatwy',sredni:'Średni',trudny:'Trudny'},OPIS={latwy:'3–4 klocki, tylko przesuwasz',sredni:'5 klocków, tylko przesuwasz',trudny:'6 klocków, stuknięcie obraca'};
 const zap=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},odcz=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 D.body.insertAdjacentHTML('beforeend',`<section id="tra" aria-label="Tratwa"><canvas id="trC"></canvas>
  <div id="trH"><button type="button" id="trDom" aria-label="Wyjdź z gry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div id="trN" role="status"></div><button type="button" id="trPod"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.7.500 1 1.200 1 2.100h5c0-.9.3-1.600 1-2.100A6 6 0 0 0 12 3z"/></svg>Pomóż</button></div>
@@ -49,7 +49,7 @@ function uklad(){
   E.tac=szer?{x:E.dx+bok+12,y:gora+4+lista,w:vw-(E.dx+bok+12)-12,h:vh-gora-14-lista}:{x:8,y:E.dy+bok+6,w:vw-16,h:vh-(E.dy+bok+6)-10};R.style.setProperty('--tx',E.dx+E.bok/2+'px');R.style.setProperty('--lx',(szer?E.tac.x:8)+'px');R.style.setProperty('--ly',(szer?gora:(vw>=700&&vh>=600?76:60))+'px');R.style.setProperty('--lw',(szer?E.tac.w:vw-16)+'px');if(!S||!S.p)return;
   const p=S.p;S.c=Math.min(bok*.80/Math.max(p.w,p.h,5),92);S.ox=E.dx+(bok-p.w*S.c)/2;S.oy=E.dy+(bok-p.h*S.c)/2;
   // miejsca na klocki: tyle rzędów, żeby były jak największe
-  const n=S.k.length,od=S.poz==='trudny'?48:0,T={...E.tac,h:E.tac.h-od};let naj=null;for(let rz=1;rz<=3;rz++){const ko=Math.ceil(n/rz),b=Math.min(T.w/ko,T.h/rz);if(!naj||b>naj.b)naj={b,rz,ko}}
+  const n=S.k.length,od=U.POZ[S.poz].odw?48:0,T={...E.tac,h:E.tac.h-od};let naj=null;for(let rz=1;rz<=3;rz++){const ko=Math.ceil(n/rz),b=Math.min(T.w/ko,T.h/rz);if(!naj||b>naj.b)naj={b,rz,ko}}
   S.k.forEach(k=>{const i=k.i,r=Math.floor(i/naj.ko),w=Math.min(naj.ko,n-r*naj.ko),m=Math.max(...U.wym(k.c));k.sx=T.x+T.w*((i%naj.ko)+.5)/w;k.sy=T.y+T.h*(r+.5)/naj.rz;k.st=Math.min(S.c*.86,Math.min(T.w/w,T.h/naj.rz)/(Math.max(m,3)+.35))});
   const o=Q('#trOdw');o.style.left=T.x+T.w/2+'px';o.style.top=T.y+T.h+2+'px';
 }
@@ -63,8 +63,8 @@ function plansza(){
 const U_los=z=>{const v=Math.sin(z*12.9898)*43758.5453;return v-Math.floor(v)};
 function nowa(poz,ziarna,net,nr){ // net: tratwa czeka za ekranem, aż serwer da znak
   S={poz,ziarna:ziarna||[...Array(ILE)].map(()=>Math.floor(Math.random()*2e9)),nr:nr||0,gw:[],czasy:[],net:!!net,czekaj:!!net,p:null,k:[],isk:[],nap:[]};plansza();if(net)S.stan='czeka';podpowiedzTekst()}
-function podpowiedzTekst(){const t={latwy:'Przeciągnij klocki do dziury',sredni:'Przeciągnij klocki do dziury',trudny:'Stuknij klocek, żeby go obrócić. Odwróć zamienia lewą stronę z prawą'}[S.poz],k='wypatrz.tratwa.umie.'+S.poz;if(!odcz(k,false)&&S.nr===0){Q('#trT').textContent=t;Q('#trT').className='on';Q('#trT').style.top=dymekY()}}
-const dymekY=()=>Math.min(vh-8,E.dy+E.bok+14)+'px'; // dolny brzeg dymka: na tratwie, nad klockami
+function podpowiedzTekst(){const t={latwy:'Przeciągnij klocki do dziury',sredni:'Przeciągnij klocki do dziury',trudny:'Stuknij klocek, żeby go obrócić'}[S.poz],k='wypatrz.tratwa.umie.'+S.poz;if(!odcz(k,false)&&S.nr===0){Q('#trT').textContent=t;Q('#trT').className='on';Q('#trT').style.top=dymekY()}}
+const dymekY=()=>Math.min(vh-8,E.dy+E.bok)+'px'; // dolny brzeg dymka: na tratwie, nad klockami
 let dyT=0;function dymek(t){const e=Q('#trT');clearTimeout(dyT);e.textContent=t;e.className='on';e.style.top=dymekY();dyT=setTimeout(()=>{e.className=''},2600)}
 const zajete=bez=>{const m=new Map();for(const k of S.k)if(k!==bez&&k.na)for(const[x,y]of k.c)m.set((x+k.na[0])+','+(y+k.na[1]),k);return m};
 function pasuje(k,a,b,z){return k.c.every(([x,y])=>{const q=(x+a)+','+(y+b);return S.cel.has(q)&&!z.has(q)})}
@@ -159,14 +159,14 @@ function rysuj(){
   const rw=E.szer?50:58,blis=q>.8?1:0;X.save();X.translate(rx,T.y+Math.sin(czas*4)*2.5);X.rotate(Math.sin(czas*(5+blis*5))*.05);X.scale(-1,1);X.drawImage(Z.rekin,-rw/2,-rw*.39,rw,rw*Z.rekin.height/Z.rekin.width);X.restore();
   // klocki na dole
   if(S.stan!=='rekin'&&S.stan!=='gotowe'&&S.stan!=='czeka'){const wej=S.stan==='wplywa'?wyg(S.a/.6):1;for(const k of S.k){if(k.na||W&&W.ru&&W.k===k)continue;const g=gdzie(k);let{x,y,s}=g;if(k.wx!=null){const t=wyg(k.lot);x=k.wx+(x-k.wx)*t;y=k.wy+(y-k.wy)*t;s=k.ws+(s-k.ws)*t}
-    if(S.wyb===k&&S.poz==='trudny'&&k.wx==null){const[a,b]=U.wym(k.c),m=Math.max(a,b)*s*.5+10;X.fillStyle='rgba(255,255,255,.34)';X.beginPath();X.arc(k.sx,k.sy,m,0,7);X.fill()}
+    if(S.wyb===k&&U.POZ[S.poz].odw&&k.wx==null){const[a,b]=U.wym(k.c),m=Math.max(a,b)*s*.5+10;X.fillStyle='rgba(255,255,255,.34)';X.beginPath();X.arc(k.sx,k.sy,m,0,7);X.fill()}
     rysKl(k,x,y+(1-wej)*200,s)}}
   if(W&&W.ru){X.save();X.shadowColor='rgba(0,25,60,.45)';X.shadowBlur=14*dpr;X.shadowOffsetY=12*dpr;rysKl(W.k,W.x,W.y,S.c);X.restore()}
   for(const p of S.isk){const f=1-p.t/p.T;X.save();X.translate(p.x,p.y);X.rotate(p.r);X.globalAlpha=Math.min(1,f*2);if(p.k){X.fillStyle=p.k;X.beginPath();X.arc(0,0,p.s*f,0,7);X.fill()}else X.drawImage(Z.gwiazda,-p.s/2,-p.s/2,p.s,p.s);X.restore()}
   X.textAlign='center';X.lineJoin='round';for(const n of S.nap){const k=Math.min(1,n.t*6),r=k*(1+.2*Math.sin(Math.min(1,n.t*4)*Math.PI)),fs=Math.max(26,Math.min(vw*.115,54));X.save();X.globalAlpha=n.t>1.15?Math.max(0,(1.5-n.t)/.35):1;X.font=`900 ${fs}px Nunito,sans-serif`;const mw=X.measureText(n.tx).width,sk=Math.min(1,(2*Math.min(n.x,vw-n.x)-fs*.3)/mw);X.translate(n.x,n.y-n.t*22);X.scale(r*sk,r*sk);X.lineWidth=fs*.26;X.strokeStyle='#0b1a4a';X.strokeText(n.tx,0,0);X.fillStyle=n.k;X.fillText(n.tx,0,0);X.restore()}X.globalAlpha=1}
 function petla(t){raf=requestAnimationFrame(petla);const dt=Math.min(.05,(t-ost)/1000||0);ost=t;if(!S||!gotowe||S.stan==='koniec')return;krok(dt);if(S.stan!=='koniec')rysuj()}
 /* ---------- ekrany ---------- */
-function hud(){Q('#trN').innerHTML=`Tratwa ${Math.min(S.ziarna.length,S.nr+1)} z ${S.ziarna.length}`;Q('#trOdw').hidden=S.poz!=='trudny';Q('#trPod').style.visibility=S.net?'hidden':'';Q('#trPod').disabled=S.stan!=='gra'&&S.stan!=='wplywa'}
+function hud(){Q('#trN').innerHTML=`Tratwa ${Math.min(S.ziarna.length,S.nr+1)} z ${S.ziarna.length}`;Q('#trOdw').hidden=!U.POZ[S.poz].odw;Q('#trPod').style.visibility=S.net?'hidden':'';Q('#trPod').disabled=S.stan!=='gra'&&S.stan!=='wplywa'}
 function okladka(){ // obrazek na karcie startowej: kawałek tratwy, dwa klocki i rekin
   const c=Q('#trOb'),x=c.getContext('2d');const cz=czas;woda(x,640,330);x.drawImage(Z.poklad,120,96,400,400);['lis','osmio','zaba','jez'].forEach((n,i)=>x.drawImage(Z[n],128+i*96,14,104,109));x.drawImage(Z.poklad,0,0,1000,560,120,96,400,224);
   const s=62;[[[[0,0],[1,0],[2,0],[1,1]],0,190,170],[[[0,0],[0,1],[1,1]],2,392,160]].forEach(([k,q,X0,Y0])=>{const o=klocek(k,s,q);x.drawImage(o,X0-o.pad,Y0-o.pad)});x.save();x.translate(70,236);x.scale(-1,1);x.drawImage(Z.rekin,-62,-48,124,97);x.restore();czas=cz}
