@@ -5,7 +5,8 @@
 window.Puzzle=(()=>{
 const OBR=[ // kolejność zostaje: od niej zależy kształt kawałków, więc nowe dopisujemy na końcu
   {id:'czajnik',t:'Lot czajnikiem',src:'img/puzzle/czajnik.webp'},
-  {id:'piekarnia',t:'Podwodna piekarnia',src:'img/puzzle/piekarnia.webp'}];
+  {id:'piekarnia',t:'Podwodna piekarnia',src:'img/puzzle/piekarnia.webp'},
+  {id:'koty',t:'Kosmiczny piknik',src:'img/puzzle/koty.webp'}];
 const POZ={24:[4,6],48:[6,8],96:[8,12]};
 const Q=s=>document.querySelector(s),D=document;
 const zap=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
