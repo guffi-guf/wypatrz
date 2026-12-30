@@ -2,7 +2,7 @@
 /* ---------- MOZAIKA ----------
    2–6 telefonów na stole układa się w jeden obrazek. Telefon nie wie, gdzie leży, więc boki łączy się palcami:
    dotyka się naraz kropek na dwóch sąsiednich telefonach, a serwer (server/mozaika.js) sprawdza, czy pasują.
-   Otwieranie: Mozaika.otworz(). Korzysta z funkcji z index.html i mapa.js: $, esc, avImg, avSel, wsUrl, lsSet, mName, openProf, modal, BOARDS, Puzzle. */
+   Otwieranie: Mozaika.otworz(). Korzysta z funkcji z index.html i mapa.js: $, esc, avImg, avSel, wsUrl, lsSet, mName, openProf, modal, STATS, commit, mozPkt, BOARDS, Puzzle. */
 window.Mozaika=(()=>{
 const D=document,Q=s=>D.querySelector(s),GX=22,GY=44,BRZEG=46; // GX, GY – ile obrazka chowa się pod ramkami telefonów; BRZEG – jak daleko od krawędzi jest kropka
 const LISTA=[...BOARDS.map(b=>({t:b.title,src:b.img})),...Puzzle.OBR];
@@ -12,7 +12,7 @@ D.body.insertAdjacentHTML('beforeend',`<section id="moz" aria-label="Mozaika"><c
  <div id="mzObr"><b>Obróć telefon pionowo</b></div>
  <div class="moz" id="mzW"><div class="kar"><button type="button" class="mzz" data-w="zamknij" aria-label="Zamknij">×</button><h2>Mozaika</h2><img id="mzJak" src="img/mozaika/jak.webp" alt="Dwa telefony obok siebie i dwa palce na sąsiednich kropkach" width="640" height="330"><p>Każdy telefon dostaje kawałek obrazka. Ułóżcie je na stole i połączcie palcami!</p><button type="button" class="mzg" data-w="nowy">Załóż pokój</button><p class="wolub">albo dołącz do znajomych</p><form class="woj"><input id="mzK" maxlength="4" placeholder="KOD" aria-label="Kod pokoju" autocomplete="off" autocapitalize="characters" spellcheck="false"><button disabled>Dołącz</button></form><p class="woe" id="mzE" role="alert"></p></div></div>
  <div class="moz" id="mzP"><div class="kar"><button type="button" class="mzz" data-w="wyjdz" aria-label="Wyjdź z pokoju">×</button><p class="wok">Kod pokoju</p><div id="mzKod"></div><button type="button" class="mzj" data-w="link" id="mzL">Wyślij link</button><div id="mzPl"></div><p id="mzM"></p><button type="button" class="mzg" data-w="start" id="mzS">Start</button></div></div>
- <div class="moz" id="mzR"><div class="kar"><h2></h2><div id="mzG"></div><p id="mzCz"></p><button type="button" class="mzg" data-w="pokoj">Jeszcze raz</button><button type="button" class="mzj" data-w="wyjdz">Wyjdź</button></div></div>
+ <div class="moz" id="mzR"><div class="kar"><h2></h2><div id="mzG"></div><p id="mzCz"></p><p id="mzPk"></p><button type="button" class="mzg" data-w="pokoj">Jeszcze raz</button><button type="button" class="mzj" data-w="wyjdz">Wyjdź</button></div></div>
  <div class="moz" id="mzQ"><div class="kar"><h2>Wyjść z gry?</h2><p>Bez Twojego telefonu inni układają od nowa.</p><button type="button" class="mzg" data-w="zostan">Gramy dalej</button><button type="button" class="mzj" data-w="pomin" id="mzPom">Pomiń ten obrazek</button><button type="button" class="mzj" data-w="wyjdz">Wyjdź</button></div></div></section>`);
 const R=Q('#moz'),C=Q('#mzC'),X=C.getContext('2d'),okno=id=>['#mzW','#mzP','#mzR','#mzQ'].forEach(s=>Q(s).classList.toggle('on',s===id));
 const N={ws:null,on:false,room:null,you:null,key:'',code:'',hb:0,tries:0,ph:'',off:0,rtt:1e9};
@@ -128,7 +128,7 @@ function petla(){raf=requestAnimationFrame(petla);if(N.ph==='gra')rysuj()}
 const mmss=ms=>{const s=Math.round(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function wynik(m){
   N.ph='wynik';R.classList.remove('gra','uklada');X.setTransform(dpr,0,0,dpr,0,0);X.fillStyle='#0b1a4a';X.fillRect(0,0,vw,vh);const s=m.gw.reduce((a,b)=>a+b,0);Q('#mzR h2').textContent=m.aborted?'Został jeden telefon':s===9?'Komplet gwiazdek!':s?'Świetna drużyna!':'Koniec gry';
-  Q('#mzG').innerHTML=m.gw.map((g,i)=>`<div><small>${mmss(m.czasy[i])}</small>${[1,2,3].map(k=>`<img src="img/kroliki/gwiazda.webp" alt="" class="${k<=g?'':'nie'}">`).join('')}</div>`).join('');Q('#mzCz').textContent=m.gw.length?`Razem ${mmss(m.czasy.reduce((a,b)=>a+b,0))}`:'';okno('#mzR');dz(s?'brawo':'dot');
+  Q('#mzG').innerHTML=m.gw.map((g,i)=>`<div><small>${mmss(m.czasy[i])}</small>${[1,2,3].map(k=>`<img src="img/kroliki/gwiazda.webp" alt="" class="${k<=g?'':'nie'}">`).join('')}</div>`).join('');Q('#mzCz').textContent=m.gw.length?`Razem ${mmss(m.czasy.reduce((a,b)=>a+b,0))}`:'';const pkt=mozPkt(m.gw);if(pkt){STATS.mozPts+=pkt;commit()}Q('#mzPk').innerHTML=pkt?`<span>Do rankingu: +${pkt} pkt</span>`:'';okno('#mzR');dz(s?'brawo':'dot');
 }
 function link(){const u=location.origin+location.pathname+'?room='+N.room.code+'&g=moz',ok=()=>{Q('#mzL').textContent='Link skopiowany ✓';setTimeout(()=>{Q('#mzL').textContent='Wyślij link'},1800)},recznie=()=>modal('Link do pokoju',`<p>Skopiuj i wyślij znajomym:</p><textarea rows="2" readonly onfocus="this.select()">${u}</textarea>`);
   if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title:'Mozaika',text:'Ułóżmy obrazek z telefonów! Kod pokoju: '+N.room.code,url:u}).catch(e=>{if(e.name!=='AbortError')recznie()});return}

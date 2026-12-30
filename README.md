@@ -23,8 +23,8 @@ Króliki (`site/kroliki.js`, `site/kroliki.css`, obrazki w `site/img/kroliki/`):
 `plan(ziarno, poziom)` ustala, kto, kiedy i skąd wyskoczy, więc to samo ziarno daje wszystkim to samo. Tempo poziomów jest w `POZ`.
 Online (`server/kroliki.js`, `site/kroliki-online.js`): 2–6 osób przez minutę zbiera punkty, każdy u siebie. Testy: `node --test server/kroliki.test.js`.
 
-Mozaika (`site/mozaika.js`, `site/mozaika.css`, `server/mozaika.js`), **wersja na próbę, nie ma jej jeszcze na mapie**: 2–6 telefonów leży na stole i układa się w jeden obrazek z gry. Boki łączy się palcami: dwie sąsiednie kropki dotknięte naraz. Wejście tylko z linku `?g=moz`, zaproszenie do pokoju: `?room=KOD&g=moz`.
+Mozaika (`site/mozaika.js`, `site/mozaika.css`, `server/mozaika.js`): 2–6 telefonów leży na stole i układa się w jeden obrazek z gry. Boki łączy się palcami: dwie sąsiednie kropki dotknięte naraz. Link prosto do gry: `?g=moz`, zaproszenie do pokoju: `?room=KOD&g=moz`.
 
 Mapa jest dłuższa niż ekran i się przewija. Nowa wyspa to kolejny przycisk w `site/index.html` z miejscem `--x --y` (pion) i `--X --Y` (poziom), kształt dotyku i większe `--H` w `site/mapa.css`.
 
-Ranking graczy: `GET /api/ranking?g=razem|szukaj|pary|quiz|kal|puz|wie|tra|kro`, punkty liczone ze statystyk konta (`PTS` w `server/server.js`).
+Ranking graczy: `GET /api/ranking?g=razem|szukaj|pary|quiz|kal|puz|wie|tra|kro|moz`, punkty liczone ze statystyk konta (`PTS` w `server/server.js`).
