@@ -489,6 +489,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
     <span class="sp"></span>
     <button id="nQuiz" title="Quiz z głosem"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20l1-4.600A8 8 0 1 1 21 12z"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.500 2.300c-.6.300-1 .8-1 1.500"/><path d="M12 16.500v.01"/></svg></button>
     <button id="nPary" title="Gra w pary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="10" height="13" rx="2" transform="rotate(-10 8 12)"/><rect x="11" y="5" width="10" height="13" rx="2" transform="rotate(10 16 11)"/><path d="M15.500 10.500v.01M16.500 13.500v.01"/></svg></button>
+    <button id="nKal" title="Kalambury" aria-label="Kalambury"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a9 9 0 1 0 0 18c1.500 0 2-1 1.600-2.200-.5-1.400.3-2.800 1.900-2.800H18a3 3 0 0 0 3-3c0-5.500-4-10-9-10z"/><path d="M7.500 12.500v.01M9.500 8v.01M14.500 8v.01"/></svg></button>
     <div class="ava" id="ava">·</div>
    </nav>
   </aside>
@@ -607,9 +608,8 @@ const MODES=[
  {id:'flash',ic:'',t:'Błysk',d:'Karta pokazuje się na kilka sekund. Trafisz w miejsce?',opts:[{k:'n',l:'Ile kart?',v:[5,10,20]},{k:'secs',l:'Czas na znalezienie',v:[3,5,10],f:v=>v+' s'}]},
  {id:'five', ic:'',t:'Zapamiętywanie',d:'Zapamiętaj karty, potem zaznacz ich miejsca z pamięci',opts:[{k:'cnt',l:'Ile rzeczy?',v:[3,5]},{k:'show',l:'Czas na zapamiętanie',v:[5,10,15],f:v=>v+' s'}]},
  {id:'online',ic:'',t:'Online',d:'Ścigaj się ze znajomymi przez internet',opts:[{k:'n',l:'Ile rund?',v:[5,10,15]}]},
- {id:'kal',ic:'',t:'Kalambury',d:'Rysuj i zgaduj ze znajomymi przez internet',opts:[{k:'g',l:'Jak zgadujecie?',v:['obrazki','pisanie'],f:v=>v==='obrazki'?'Obrazkami':'Pisaniem'},{k:'n',l:'Ile razy każdy rysuje?',v:[1,2,3]}]},
 ];
-const OPT={timed:{n:10,t:120},flash:{n:10,secs:3},five:{cnt:5,show:10},online:{n:10},kal:{g:'obrazki',n:2}};
+const OPT={timed:{n:10,t:120},flash:{n:10,secs:3},five:{cnt:5,show:10},online:{n:10}};
 const ST={board:BOARDS[0],mode:'free'};
 let muted=false;
 
@@ -675,15 +675,15 @@ function buildMenu(){
       b.onclick=()=>{OPT[m.id][op.k]=v;buildMenu();showBest()};d.querySelector('.chips').appendChild(b)});
     o.appendChild(d);
   });
-  if(m.id==='online'||m.id==='kal'){const g=document.createElement('div');g.className='og';g.innerHTML='<div class="l">Dołączasz do znajomych?</div>';o.appendChild(g);g.appendChild(RC)}
+  if(m.id==='online'){const g=document.createElement('div');g.className='og';g.innerHTML='<div class="l">Dołączasz do znajomych?</div>';o.appendChild(g);g.appendChild(RC)}
   buildTile();
   const its=ST.board.items,pick=[3,17,31].map(k=>its[k%its.length]);
   $('#fan').innerHTML=pick.map(it=>`<img src="${it.img}" alt="">`).join('');
 }
 function buildTile(){const m=MODES.find(x=>x.id===ST.mode);
-  const net=m.id==='online'||m.id==='kal';RC.style.display=net?'block':'none';
+  RC.style.display=m.id==='online'?'block':'none';
   const code=(RC.value||'').trim();
-  $('#tMode').textContent=net?(code.length===4?`Dołącz do pokoju ${code}`:`Nowy pokój · ${m.id==='kal'?m.t:ST.board.title}`):`${m.t} · ${ST.board.title}`}
+  $('#tMode').textContent=m.id==='online'?(code.length===4?`Dołącz do pokoju ${code}`:`Nowy pokój · ${ST.board.title}`):`${m.t} · ${ST.board.title}`}
 function bestKey(){return ST.board.id+'|'+ST.mode+'|'+JSON.stringify(OPT[ST.mode]||{})}
 function showBest(){
   const b=BEST[bestKey()];
@@ -693,7 +693,7 @@ const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60
 function modal(t,html){$('#mT').textContent=t;$('#mB').innerHTML=html;$('#modal').classList.add('on')}
 $('#mX').onclick=()=>$('#modal').classList.remove('on');$('#mXt').onclick=()=>$('#modal').classList.remove('on');addEventListener('keydown',e=>{if(e.key==='Escape')$('#modal').classList.remove('on')});
 $('#modal').addEventListener('click',e=>{if(e.target.id==='modal')$('#modal').classList.remove('on')});
-$('#nHelp').onclick=()=>modal('Jak grać?',`<ul><li><b>Wolna zabawa</b> – znajdź wszystko na planszy, dotykając miejsc.</li><li><b>Na czas</b> – znajdź wybrane rzeczy, zanim skończy się czas.</li><li><b>Błysk</b> – karta jest widoczna 3, 5 lub 10 sekund (do wyboru). Trafisz w jej miejsce?</li><li><b>Zapamiętywanie</b> – zapamiętaj 3 lub 5 kart, potem zaznacz ich miejsca z pamięci.</li><li><b>Online</b> – utwórz pokój i wyślij znajomym kod albo link. Wszyscy szukają tej samej rzeczy naraz, punkt dostaje najszybszy.</li><li><b>Kalambury</b> – jedna osoba rysuje przez 2 minuty, reszta zgaduje: stuka obrazek albo wpisuje hasło. Punkty: 3 za pierwszą odpowiedź, 2 za drugą, potem po 1. Rysujący dostaje 1 za każdego, kto zgadł.</li></ul><p>Planszę można przybliżać palcami (szczypanie) albo przyciskami + i −.</p>`);
+$('#nHelp').onclick=()=>modal('Jak grać?',`<ul><li><b>Wolna zabawa</b> – znajdź wszystko na planszy, dotykając miejsc.</li><li><b>Na czas</b> – znajdź wybrane rzeczy, zanim skończy się czas.</li><li><b>Błysk</b> – karta jest widoczna 3, 5 lub 10 sekund (do wyboru). Trafisz w jej miejsce?</li><li><b>Zapamiętywanie</b> – zapamiętaj 3 lub 5 kart, potem zaznacz ich miejsca z pamięci.</li><li><b>Online</b> – utwórz pokój i wyślij znajomym kod albo link. Wszyscy szukają tej samej rzeczy naraz, punkt dostaje najszybszy.</li><li><b>Kalambury</b> (paleta w górnym pasku) – jedna osoba rysuje przez 2 minuty, reszta zgaduje: stuka obrazek albo wpisuje hasło. Punkty: 3 za pierwszą odpowiedź, 2 za drugą, potem po 1. Rysujący dostaje 1 za każdego, kto zgadł.</li></ul><p>Planszę można przybliżać palcami (szczypanie) albo przyciskami + i −.</p>`);
 function openAch(){
   const done=ACHS.filter(a=>ACH[a.id]).length;
   const list=ACHS.map(a=>{const [c,m]=a.p(STATS),got=!!ACH[a.id],pc=Math.min(100,Math.round(c/m*100));
@@ -824,7 +824,6 @@ function stopGame(){if(G){G.over=true;clearInterval(G.iv);G.to.forEach(clearTime
 function after(ms,fn){const t=setTimeout(()=>{if(G&&!G.over||fn.always)fn()},ms);G.to.push(t);return t}
 function startGame(){
   if(ST.mode==='online'){onlineStart();return}
-  if(ST.mode==='kal'){kalStart(RC.value);return}
   stopGame();
   const b=ST.board,m=ST.mode,o=OPT[m]||{};
   
@@ -1328,7 +1327,7 @@ function openAcc(){
 $('#ava').onclick=openAcc;
 if(ACC){lockName();apiCall('me',undefined,ACC.token).then(j=>{adopt(j.data);checkAch();scheduleSync()}).catch(e=>{if(e.status===401)dropSession()})}else lockName();
 
-try{const q=new URLSearchParams(location.search).get('room');if(q&&/^[A-Za-z]{4}$/.test(q)){if(new URLSearchParams(location.search).get('g')==='pary'){openPw(q.toUpperCase())}else if(new URLSearchParams(location.search).get('g')==='quiz'){window.__quiz=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='kal'){ST.mode='kal';RC.value=window.__kal=q.toUpperCase()}else{ST.mode='online';RC.value=q.toUpperCase()}}}catch(e){}
+try{const q=new URLSearchParams(location.search).get('room');if(q&&/^[A-Za-z]{4}$/.test(q)){if(new URLSearchParams(location.search).get('g')==='pary'){openPw(q.toUpperCase())}else if(new URLSearchParams(location.search).get('g')==='quiz'){window.__quiz=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='kal'){window.__kal=q.toUpperCase()}else{ST.mode='online';RC.value=q.toUpperCase()}}}catch(e){}
 buildMenu();showBest();syncAva();
 window.__dbg={get G(){return G},ST,OPT,V}; // pomoc przy testowaniu
 </script>

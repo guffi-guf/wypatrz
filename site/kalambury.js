@@ -29,7 +29,7 @@ function kalConnect(){
   KS.ws=w;
   w.onopen=()=>{clearInterval(KS.hb);KS.hb=setInterval(()=>ksend({t:'ping'}),25000);
     const me={name:$('#n1').value.trim(),av:avSel,key:KS.key};
-    ksend(KS.code?{t:'kal:join',code:KS.code,...me}:{t:'kal:create',guess:OPT.kal.g,laps:OPT.kal.n,...me})};
+    ksend(KS.code?{t:'kal:join',code:KS.code,...me}:{t:'kal:create',guess:KO.g,laps:KO.n,...me})};
   w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(KS.ws===w)kalMsg(m)};
   w.onerror=()=>{};
   w.onclose=()=>{if(KS.ws===w)kalLost()};
@@ -234,9 +234,27 @@ function kalMsg(m){
 }
 $('#kHome').onclick=()=>{if(KS.ended||!KS.room||confirm('Wyjść z gry? Stracisz punkty.'))closeKal()};
 
-/* wejście z linku: imię i od razu do pokoju */
-if(window.__kal){
-  modal('Kalambury',`<p>Zaproszenie do pokoju <b>${window.__kal}</b>. Jedna osoba rysuje, reszta zgaduje!</p><input id="kjN" maxlength="14" placeholder="Twoje imię" autocomplete="off"><div class="arow"><button type="button" id="kjGo">Dołącz do gry</button></div>`);
-  const n=$('#kjN');n.value=$('#n1').value;n.readOnly=$('#n1').readOnly;
-  $('#kjGo').onclick=()=>{if(!n.readOnly){$('#n1').value=n.value;syncAva()}$('#modal').classList.remove('on');kalStart(window.__kal)};
+/* okno startowe: ikona palety w górnym pasku albo link z zaproszeniem */
+document.body.insertAdjacentHTML('beforeend',`<div id="kw"><div class="kcard" role="dialog" aria-labelledby="kwT"><button type="button" class="kx" id="kwX" aria-label="Zamknij">×</button>
+ <h2 class="ku" id="kwT">Kalambury</h2><p>Jedna osoba rysuje, reszta zgaduje. 2–6 graczy, 2 minuty na rysunek.</p>
+ <input id="kwName" maxlength="14" placeholder="Twoje imię" aria-label="Twoje imię" autocomplete="off">
+ <div id="kwMake"><div class="kl">Jak zgadujecie?</div><div class="kset" data-o="g"><button type="button" data-v="obrazki">Obrazkami</button><button type="button" data-v="pisanie">Pisaniem</button></div>
+ <div class="kl">Ile razy każdy rysuje?</div><div class="kset" data-o="n"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button></div>
+ <button type="button" class="kgo" id="kwNew">Utwórz pokój</button><div class="kor">albo dołącz do znajomych</div></div>
+ <div class="kj"><input id="kwCode" maxlength="4" placeholder="KOD" aria-label="Kod pokoju" autocomplete="off" autocapitalize="characters"><button type="button" id="kwJoin" disabled>Dołącz</button></div>
+</div></div>`);
+const KO=Object.assign({g:'obrazki',n:2},lsGet('wypatrz.kal',{}));
+function kwUi(){document.querySelectorAll('#kw .kset').forEach(b=>[...b.children].forEach(x=>x.classList.toggle('on',x.dataset.v===String(KO[b.dataset.o]))))}
+function openKw(code){
+  const n=$('#n1');$('#kwName').value=n.value;$('#kwName').readOnly=n.readOnly;$('#kwCode').value=code||'';$('#kwJoin').disabled=!code;
+  $('#kwMake').style.display=code?'none':'';kwUi();$('#kw').classList.add('on');
 }
+const kwClose=()=>$('#kw').classList.remove('on');
+document.querySelectorAll('#kw .kset button').forEach(b=>b.onclick=()=>{const o=b.parentNode.dataset.o;KO[o]=o==='n'?+b.dataset.v:b.dataset.v;lsSet('wypatrz.kal',KO);kwUi()});
+$('#nKal').onclick=()=>openKw('');
+$('#kwX').onclick=kwClose;$('#kw').addEventListener('click',e=>{if(e.target.id==='kw')kwClose()});
+$('#kwName').oninput=()=>{if(!$('#n1').readOnly){$('#n1').value=$('#kwName').value;syncAva()}};
+$('#kwCode').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');$('#kwJoin').disabled=e.target.value.length!==4};
+$('#kwNew').onclick=()=>{kwClose();kalStart('')};
+$('#kwJoin').onclick=()=>{const c=$('#kwCode').value;if(c.length===4){kwClose();kalStart(c)}};
+if(window.__kal)openKw(window.__kal);

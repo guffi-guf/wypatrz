@@ -1,5 +1,21 @@
 /* ===== KALAMBURY – wygląd jak menu Wypatrz ===== */
-.md[data-m=kal]{background:linear-gradient(120deg,#14532d,#16a34a)}
+/* siedem ikon w górnym pasku na telefonie: ozdobna gwiazdka ustępuje im miejsca */
+@media (max-width:430px){.side .logo{display:none}.side,.rail{min-width:0}.rail{flex:1;gap:0;padding:0 6px}.rail button,.rail .ava{flex:0 1 36px;min-width:0}}
+#kw{position:fixed;inset:0;z-index:55;display:none;overflow:auto;background:rgba(8,8,10,.82);backdrop-filter:blur(6px);padding:16px}#kw.on{display:grid}
+.kcard{position:relative;margin:auto;width:100%;max-width:400px;border-radius:26px;padding:24px;color:#fff;font-family:'Poppins',Inter,sans-serif;background:linear-gradient(150deg,#1c2b52,#34173f 78%);border:1px solid rgba(255,255,255,.12);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#kw h2{font-family:'Ultra',Georgia,serif;font-weight:400;font-size:29px;line-height:1.1;margin:0 44px 8px 0}
+#kw p{font-size:14px;line-height:1.45;margin:0 0 14px;color:#cdd3ea}
+#kw button{font:inherit;font-weight:700;border:0;border-radius:999px;cursor:pointer;color:#fff}
+#kw input{display:block;width:100%;height:50px;padding:0 18px;border-radius:16px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.1);color:#fff;font:600 16px 'Poppins',sans-serif;outline:0}
+#kw input:focus{border-color:#fff}#kw input::placeholder{color:#aab4d8}
+#kw .kx{position:absolute;top:14px;right:14px;width:44px;height:44px;font-size:24px;line-height:1;background:rgba(255,255,255,.15)}
+.kl{font-size:13px;font-weight:600;color:#aab4d8;margin:14px 0 7px}
+.kset{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+#kw .kset button{min-height:46px;background:rgba(255,255,255,.12);border:2px solid transparent;font-size:15px}#kw .kset button.on{background:#fff;color:#1c2b52}
+#kw .kgo{width:100%;min-height:54px;margin-top:18px;font-size:17px;background:linear-gradient(135deg,#f59e0b,#e11d48 68%,#9d174d)}
+.kor{text-align:center;font-size:13px;color:#aab4d8;margin:16px 0 9px}
+.kj{display:flex;gap:8px;margin-top:12px}.kor+.kj{margin-top:0}#kw .kj input{flex:1;min-width:0;text-transform:uppercase;letter-spacing:.28em;text-align:center;font-family:'Ultra',Georgia,serif;font-weight:400}
+#kw .kj button{background:#fff;color:#1c2b52;padding:0 24px;min-height:50px}#kw .kj button[disabled]{opacity:.4;cursor:default}
 #kal{flex-direction:column;gap:8px;padding:10px;color:#fff;font-family:'Poppins',Inter,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
   background:
    radial-gradient(1.4px 1.4px at 12% 18%,#fff9,transparent),radial-gradient(1px 1px at 33% 8%,#fff7,transparent),
