@@ -5,13 +5,13 @@
 window.Tratwa=(()=>{
 const D=document,Q=s=>D.querySelector(s),BASE='img/tratwa/',U=TrUklad,ILE=5;
 const KOL=[['#ff7b6b','#e23b36','#8f1d1d'],['#ffdf5c','#f7a90f','#a86404'],['#5fc3ff','#1f7fe6','#0d4394'],['#a5e35a','#53ae2c','#2a6b12'],['#c793ff','#8743d8','#4c1c8f'],['#ffa6cf','#ea4f97','#94235a'],['#6fe6d8','#17a79a','#0a625a'],['#ffb56b','#f0751f','#93400a']];
-const NAZ={latwy:'Łatwy',sredni:'Średni',trudny:'Trudny'},OPIS={latwy:'3–4 klocki, tylko przesuwasz',sredni:'4 klocki, stuknięcie obraca',trudny:'5 klocków, obracasz i odwracasz'};
+const NAZ={latwy:'Łatwy',sredni:'Średni',trudny:'Trudny'},OPIS={latwy:'3–4 klocki, tylko przesuwasz',sredni:'6 klocków, tylko przesuwasz',trudny:'5 klocków, obracasz i odwracasz'};
 const zap=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},odcz=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 D.body.insertAdjacentHTML('beforeend',`<section id="tra" aria-label="Tratwa"><canvas id="trC"></canvas>
  <div id="trH"><button type="button" id="trDom" aria-label="Wyjdź z gry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div id="trN" role="status"></div><button type="button" id="trPod"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.7.500 1 1.200 1 2.100h5c0-.9.3-1.600 1-2.100A6 6 0 0 0 12 3z"/></svg>Pomóż</button></div>
  <button type="button" id="trOdw" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8 7L3 12l5 5M16 7l5 5-5 5"/></svg>Odwróć</button>
  <div id="trT" role="status"></div>
- <div class="tro" id="trStart"><div class="kar"><button type="button" class="trz" id="trZ" aria-label="Zamknij">×</button><h2>Tratwa</h2><canvas id="trOb" width="640" height="330" aria-hidden="true"></canvas><p>Załataj dziurę klockami, zanim dopłynie rekin!</p><div id="trPo">${Object.keys(NAZ).map(k=>`<button type="button" data-p="${k}"><b>${NAZ[k]}</b><small>${OPIS[k]}</small><i></i></button>`).join('')}</div></div></div>
+ <div class="tro" id="trStart"><div class="kar"><button type="button" class="trz" id="trZ" aria-label="Zamknij">×</button><h2>Tratwa</h2><canvas id="trOb" width="640" height="330" aria-hidden="true"></canvas><p>Załataj dziurę klockami, zanim dopłynie rekin!</p><p class="trs">Zagraj samemu</p><div id="trPo">${Object.keys(NAZ).map(k=>`<button type="button" data-p="${k}"><b>${NAZ[k]}</b><small>${OPIS[k]}</small><i></i></button>`).join('')}</div></div></div>
  <div class="tro" id="trKon"><div class="kar"><h2></h2><div id="trG"></div><p id="trO"></p><button type="button" class="trg" id="trJ">Jeszcze raz</button><button type="button" class="trj" id="trI">Zmień poziom</button><button type="button" class="trj" id="trW">Wyjdź</button></div></div></section>`);
 const R=Q('#tra'),C=Q('#trC'),X=C.getContext('2d');
 /* ---------- obrazki ---------- */
@@ -46,7 +46,7 @@ function uklad(){
   const szer=vw>vh*1.05,net=!!(S&&S.net),lista=net?(vw>=700&&vh>=600?54:42):0,gora=szer?62:Math.max(104,vh*.150)+lista,gl=Math.min(szer?vh*.13:vw*.17,78);R.classList.toggle('szer',szer);
   const bok=szer?Math.min(vw*.52,vh-gora-gl*.60-10):Math.min(vw-14,(vh-gora-gl*.60)*.655);E={szer,gora,gl,bok,dx:szer?Math.max(10,(vw*.56-bok)/2):(vw-bok)/2,dy:gora+gl*.60};
   E.tor=szer?{x0:vw>900?330:262,x1:vw-(vw>900?200:160),y:34}:{x0:34,x1:vw-30,y:86+lista};
-  E.tac=szer?{x:E.dx+bok+12,y:gora+4+lista,w:vw-(E.dx+bok+12)-12,h:vh-gora-14-lista}:{x:8,y:E.dy+bok+6,w:vw-16,h:vh-(E.dy+bok+6)-10};R.style.setProperty('--lx',(szer?E.tac.x:8)+'px');R.style.setProperty('--ly',(szer?gora:(vw>=700&&vh>=600?76:60))+'px');R.style.setProperty('--lw',(szer?E.tac.w:vw-16)+'px');if(!S||!S.p)return;
+  E.tac=szer?{x:E.dx+bok+12,y:gora+4+lista,w:vw-(E.dx+bok+12)-12,h:vh-gora-14-lista}:{x:8,y:E.dy+bok+6,w:vw-16,h:vh-(E.dy+bok+6)-10};R.style.setProperty('--tx',E.dx+E.bok/2+'px');R.style.setProperty('--lx',(szer?E.tac.x:8)+'px');R.style.setProperty('--ly',(szer?gora:(vw>=700&&vh>=600?76:60))+'px');R.style.setProperty('--lw',(szer?E.tac.w:vw-16)+'px');if(!S||!S.p)return;
   const p=S.p;S.c=Math.min(bok*.80/Math.max(p.w,p.h,5),92);S.ox=E.dx+(bok-p.w*S.c)/2;S.oy=E.dy+(bok-p.h*S.c)/2;
   // miejsca na klocki: tyle rzędów, żeby były jak największe
   const n=S.k.length,od=S.poz==='trudny'?48:0,T={...E.tac,h:E.tac.h-od};let naj=null;for(let rz=1;rz<=3;rz++){const ko=Math.ceil(n/rz),b=Math.min(T.w/ko,T.h/rz);if(!naj||b>naj.b)naj={b,rz,ko}}
@@ -63,7 +63,7 @@ function plansza(){
 const U_los=z=>{const v=Math.sin(z*12.9898)*43758.5453;return v-Math.floor(v)};
 function nowa(poz,ziarna,net,nr){ // net: tratwa czeka za ekranem, aż serwer da znak
   S={poz,ziarna:ziarna||[...Array(ILE)].map(()=>Math.floor(Math.random()*2e9)),nr:nr||0,gw:[],czasy:[],net:!!net,czekaj:!!net,p:null,k:[],isk:[],nap:[]};plansza();if(net)S.stan='czeka';podpowiedzTekst()}
-function podpowiedzTekst(){const t={latwy:'Przeciągnij klocki do dziury',sredni:'Stuknij klocek, żeby go obrócić',trudny:'Stuknij klocek, żeby go obrócić. Odwróć zamienia lewą stronę z prawą'}[S.poz],k='wypatrz.tratwa.umie.'+S.poz;if(!odcz(k,false)&&S.nr===0){Q('#trT').textContent=t;Q('#trT').className='on';Q('#trT').style.top=dymekY()}}
+function podpowiedzTekst(){const t={latwy:'Przeciągnij klocki do dziury',sredni:'Przeciągnij klocki do dziury',trudny:'Stuknij klocek, żeby go obrócić. Odwróć zamienia lewą stronę z prawą'}[S.poz],k='wypatrz.tratwa.umie.'+S.poz;if(!odcz(k,false)&&S.nr===0){Q('#trT').textContent=t;Q('#trT').className='on';Q('#trT').style.top=dymekY()}}
 const dymekY=()=>Math.min(vh-8,E.dy+E.bok+14)+'px'; // dolny brzeg dymka: na tratwie, nad klockami
 let dyT=0;function dymek(t){const e=Q('#trT');clearTimeout(dyT);e.textContent=t;e.className='on';e.style.top=dymekY();dyT=setTimeout(()=>{e.className=''},2600)}
 const zajete=bez=>{const m=new Map();for(const k of S.k)if(k!==bez&&k.na)for(const[x,y]of k.c)m.set((x+k.na[0])+','+(y+k.na[1]),k);return m};
@@ -89,7 +89,7 @@ function pomoz(){ // rozwiązanie pasujące do tego, co już leży; jak go nie m
   if(!S||S.stan!=='gra')return;const kar=S.lim/3;let r=dopelnij();if(!r){S.k.forEach(k=>{if(k.na&&(U.kl(k.c)!==U.kl(k.roz.roz)||k.na[0]!==k.roz.x||k.na[1]!==k.roz.y))k.na=null});r=dopelnij()}
   if(!r)return;const q=r.sort((a,b)=>b.c.length-a.c.length)[0];S.t=Math.max(S.t,Math.min(S.lim*.93,S.t+kar));S.pods++;const k=q.k;k.c=q.c;uklad();poloz(k,q.a,q.b);napis('Rekin bliżej!',E.dx+E.bok/2,E.dy+E.bok*.86,'#ffd21f');hud()}
 function dopelnij(){
-  const wol=new Set(S.cel);for(const q of zajete().keys())wol.delete(q);const kk=S.k.filter(k=>!k.na),pol=kk.map(k=>S.poz==='latwy'?[k.c]:U.polozenia(k.c,S.poz==='trudny')),uz=new Set(),w=[];
+  const wol=new Set(S.cel);for(const q of zajete().keys())wol.delete(q);const kk=S.k.filter(k=>!k.na),pol=kk.map(k=>U.POZ[S.poz].obr?U.polozenia(k.c,U.POZ[S.poz].odw):[k.c]),uz=new Set(),w=[];
   const idz=()=>{if(!wol.size)return true;let m=null;for(const q of wol){const[x,y]=q.split(',').map(Number);if(!m||y<m[1]||y===m[1]&&x<m[0])m=[x,y]}
     for(let i=0;i<kk.length;i++){if(uz.has(i))continue;for(const c of pol[i]){const a=m[0]-c[0][0],b=m[1]-c[0][1],q=c.map(([x,y])=>(x+a)+','+(y+b));if(q.some(z=>!wol.has(z)))continue;q.forEach(z=>wol.delete(z));uz.add(i);w.push({k:kk[i],c,a,b});if(idz())return true;w.pop();uz.delete(i);q.forEach(z=>wol.add(z))}}return false};return idz()?w:null}
 
@@ -105,7 +105,7 @@ C.addEventListener('pointermove',e=>{
   const[w,h]=U.wym(W.k.c),up=W.my?0:Math.min(70,S.c*1.05);W.x=px-Math.max(0,Math.min(w,W.u))*S.c;W.y=py-Math.max(0,Math.min(h,W.v))*S.c-up;W.m=miejsce(W.k,W.x,W.y)});
 function pusc(e){
   if(!W||e.pointerId!==W.id)return;const w=W,k=w.k;W=null;if(!S||S.stan!=='gra')return;
-  if(!w.ru){if(k.na){k.na=null;dz('klik')}else if(S.poz!=='latwy')obroc(k);else k.trz=1;return}
+  if(!w.ru){if(k.na){k.na=null;dz('klik')}else if(U.POZ[S.poz].obr)obroc(k);else k.trz=1;return}
   k.wx=w.x;k.wy=w.y;k.ws=S.c;k.lot=0;if(w.m&&e.type!=='pointercancel'){k.wx=null;poloz(k,w.m.a,w.m.b)}else dz('klik')}
 C.addEventListener('touchstart',e=>e.preventDefault(),{passive:false}); // bez tego Chrome gubi pierwsze stuknięcie w przycisk zaraz po szybkim przeciągnięciu
 C.addEventListener('pointerup',pusc);C.addEventListener('pointercancel',pusc);R.addEventListener('contextmenu',e=>e.preventDefault());
