@@ -30,13 +30,13 @@ function rozmiar(){
 
 /* ---------- stan gry ---------- */
 let S=null,raf=0,ost=0,reszta=0,czas=0;
-function nowa(){
-  S={b:[{x:0,t:-1,on:1,sk:0}],h:null,f:null,g:[],p:[],n:[],serca:3,pkt:0,ideal:0,idl:0,kam:0,kx:0,faza:0,lean:null,k:0,wst:0,stan:'gra',cz:0,ost:-1,cel:0,nap:0};S.kam=S.cel=kamCel();haczyk();hud();
+function nowa(net){
+  S={b:[{x:0,t:-1,on:1,sk:0}],h:null,f:null,g:[],p:[],n:[],serca:3,pkt:0,ideal:0,idl:0,kam:0,kx:0,faza:0,lean:null,k:0,wst:0,stan:'gra',cz:0,ost:-1,cel:0,nap:0,net:!!net,best:0,wiatr:0};S.kam=S.cel=kamCel();haczyk();hud();
 }
 const szczyt=()=>S.b.length*BH;
 const kamCel=()=>Math.max(0,szczyt()-vh*.20/U); // czubek wieży trzyma się na 2/3 ekranu
 function haczyk(){let t;do{t=Math.floor(Math.random()*ILE)}while(t===S.ost);S.ost=t;S.h={t,s:0}}
-const okres=()=>Math.max(1.75,3.1-.034*S.b.length),wych=()=>Math.min(1.95,1.5+.022*S.b.length);
+const okres=()=>Math.max(1.75,3.1-.034*S.b.length)/(1+.55*Math.min(1,S.wiatr)),wych=()=>Math.min(1.95,1.5+.022*S.b.length)*(1+.10*Math.min(1,S.wiatr));
 /* świat -> ekran; ziemia (y=0) na starcie jest na 86 % wysokości */
 const ey=y=>vh*.86-(y-S.kam)*U,ex=x=>vw/2+(x-S.kx)*U;
 const yE=e=>S.kam+(vh*.86-e)/U; // ekran -> świat
@@ -63,7 +63,7 @@ function upusc(){
   if(!S||S.stan!=='gra'||!S.h||S.h.s<.75||S.f)return;const w=wahadlo();S.f={x:w.x,y:w.y,a:w.a,v:0,t:S.h.t};S.h=null;S.wst=.45;dz('hop');schowajReke();
 }
 function krok(dt){
-  czas+=dt;S.faza+=dt*2*Math.PI/okres();const n=S.b.length;
+  czas+=dt;if(S.wiatr>0)S.wiatr=Math.max(0,S.wiatr-dt);S.faza+=dt*2*Math.PI/okres();const n=S.b.length;
   if(S.h)S.h.s=Math.min(1,S.h.s+dt*4.5);else if(S.stan==='gra'&&!S.f&&(S.wst-=dt)<=0&&S.serca>0)haczyk();
   if(S.f)spadanie(dt);
   // kołysanie wysokiej wieży
@@ -98,17 +98,18 @@ function spadanie(dt){
 function ladowanie(lx,f){
   const n=S.b.length,ide=Math.abs(lx)<IDEAL,x=S.b[n-1].x+(ide?0:lx);S.f=null;S.b.push({x,t:f.t,on:ide?1:0,sk:1,pop:ide?0:1});const p=poz(n);
   kurz(p.x-.8,n*BH,3,.5);kurz(p.x+.8,n*BH,3,.5);S.trz=Math.max(S.trz,ide?.12:.22);wibr(ide?18:12);
-  if(ide){S.ideal++;S.idl++;const w=S.ideal>=3?5:3;S.pkt+=w;napis(S.ideal>=3?`Idealnie ×${S.ideal}!`:'Idealnie!',p.x,p.y+1.2,'#ffd21f');gwiazdki(p.x,n*BH,14);dz('ideal',S.ideal);if(S.ideal%3===0&&S.serca<3){S.serca++;napis('+1 serce',p.x,p.y+2.1,'#ff6b8a')}}
+  if(ide){S.ideal++;S.idl++;const w=S.ideal>=3?5:3;S.pkt+=w;napis(S.ideal>=3?`Idealnie ×${S.ideal}!`:'Idealnie!',p.x,p.y+1.2,'#ffd21f');gwiazdki(p.x,n*BH,14);dz('ideal',S.ideal);if(S.net){if(S.ideal%3===0){napis('Wiatr dla rywali!',p.x,p.y+2.1,'#9ff0ff');if(Wieza.naWiatr)Wieza.naWiatr()}}else if(S.ideal%3===0&&S.serca<3){S.serca++;napis('+1 serce',p.x,p.y+2.1,'#ff6b8a')}}
   else{S.ideal=0;S.pkt++;dz('stuk')}
   const m=rownowaga();if(m.m<PROG())ostrzez(m.d);else if(S.lean)ostrzez(0);
   if(n===10||n===25||n===50||n===75||n===100){napis(pietra(n)+'!',p.x,p.y+2.3,'#ffffff');konfetti(40)}
   hud();
 }
-function strata(tx){S.ideal=0;S.serca--;S.trz=.25;wibr(40);napis(tx,S.kx,szczyt()+1.4,'#ffffff');hud();if(S.serca<=0)koniec(false)}
+function strata(tx){S.ideal=0;if(!S.net)S.serca--;S.trz=.25;wibr(40);napis(tx,S.kx,szczyt()+1.4,'#ffffff');hud();if(S.serca<=0)koniec(false)}
 function runiecie(){
   const l=S.lean,n=S.b.length,ile=n-1-l.j;const nowe=[];for(let i=l.j+1;i<n;i++){const p=poz(i),w=l.d*(.55+.10*Math.min(8,ile)),dx=p.x-l.piv,dy=p.y-(l.j+1)*BH,b=S.b[i];nowe.push({x:p.x,y:p.y,a:p.a,vx:w*dy*.55+(Math.random()-.5)*.8,vy:-w*dx*.5+(Math.random()-.3)*.8,w:w*(.7+Math.random()*.9),t:b.t,on:b.on,z:0})}
   S.g.push(...nowe);S.b.length=l.j+1;S.lean=null;S.f=null;kurz(l.piv,(l.j+1)*BH,14,.9);ostrzez(0);
-  if(ile<=2){dz('pud');strata(ile>1?'Ojej, dwa piętra spadły!':'Ojej, spadła!')}
+  if(S.net){dz(ile>2?'runiecie':'pud');S.ideal=0;S.trz=Math.min(1,.2+ile*.12);wibr(ile>2?[60,40,120]:40);napis(ile>2?'Runęło! Budujesz dalej':'Ojej, spadło!',S.kx,szczyt()+1.4,'#ffffff');S.wst=.8;hud()}
+  else if(ile<=2){dz('pud');strata(ile>1?'Ojej, dwa piętra spadły!':'Ojej, spadła!')}
   else{S.max=n-1;dz('runiecie');S.trz=1;wibr([60,40,120]);koniec(true)}
 }
 function koniec(runela){
@@ -173,10 +174,11 @@ function rysuj(){
   for(let k=od;k<n;k++){const p=poz(k),b=s.b[k];if(ey(p.y)<-U*2)break;cegla(b,p.x,p.y,p.a,b.sk);
     if(k+1<n){const u=s.b[k+1].x-b.x,a=Math.max(-1.03,u-1.0),z=Math.min(1.03,u+1.16);X.save();X.translate(ex(p.x),ey(p.y));X.rotate(p.a);X.fillStyle='rgba(60,30,80,.20)';X.fillRect(a*U,-(BH/2+.34)*U,(z-a)*U,.35*U);X.restore()}}
   for(const g of s.g){const q=g.st===2?Math.max(0,1-g.z*.5):null;if(g.st===2)g.y-=.012;cegla(g,g.x,g.y,g.a,0,q)}
+  if(s.net)rywale();
   // statek, sznur, hak i cegła
   const W=wahadlo(),bx=vw/2,by=PIV,ks=U*.44/108;
   const st=ZR.statek,ss=Math.sin(czas*1.1)*3;X.strokeStyle='#8a5a2c';const hx=ex(W.x),hy2=ey(W.y),c=Math.cos(W.a),sn=Math.sin(W.a),ry=-(BH/2+.84)*U,rx0=hx-ry*sn*1,ry0=hy2+ry*c,odl=s.stan==='gra'||s.f?1:0;
-  s.zw=(s.zw==null?1:s.zw)+((s.stan==='gra'?1:0)-(s.zw==null?1:s.zw))*.06;const pod=(1-s.zw)*-vh*.5;
+  s.zw=(s.zw==null?1:s.zw)+((s.stan==='gra'||s.stan==='czeka'?1:0)-(s.zw==null?1:s.zw))*.06;const pod=(1-s.zw)*-vh*.5;
   X.save();X.translate(0,pod);
   X.lineCap='round';X.lineWidth=Math.max(4,U*.085);X.beginPath();X.moveTo(bx,by+ss-4);X.lineTo(rx0,ry0);X.stroke();X.strokeStyle='#e2b26a';X.lineWidth=Math.max(2,U*.045);X.setLineDash([U*.10,U*.09]);X.stroke();X.setLineDash([]);
   X.drawImage(st,bx-st.width*ks/2,by+ss-(st.height/2+363)*ks,st.width*ks,st.height*ks);
@@ -184,14 +186,22 @@ function rysuj(){
   if(s.h){const q=s.h.s,e=q<1?1-Math.pow(1-q,3):1;X.save();X.translate(0,-BH/2*U);X.scale(e,e);X.translate(0,BH/2*U);const b=SP[`b_${s.h.t}_0`];X.drawImage(b,-b.width/dpr/2,-b.height/dpr/2,b.width/dpr,b.height/dpr);X.restore()}
   X.drawImage(hk,-hw/2,-(BH/2+.24)*U-hh/2,hw,hh);X.restore();X.restore();
   if(s.f)cegla({t:s.f.t,on:0},s.f.x,s.f.y,s.f.a,0);
+  if(s.wiatr>0)smugi();
   for(const p of s.p){const q=1-p.t/p.T,x=ex(p.x),y=ey(p.y);X.globalAlpha=Math.min(1,q*1.6);if(p.k==='g'){const i=ZR.gwiazda,r=p.s*U*2.2;X.save();X.translate(x,y);X.rotate(p.r);X.drawImage(i,-r/2,-r/2,r,r);X.restore()}else if(p.k==='p'){X.save();X.translate(x,y);X.rotate(p.r);X.fillStyle=p.c;X.fillRect(-p.s*U*.5,-p.s*U*.7,p.s*U,p.s*U*1.4);X.restore()}else{X.fillStyle=p.c;X.globalAlpha*=.85;X.beginPath();X.arc(x,y,p.s*U*(1.6-q*.7),0,7);X.fill()}}X.globalAlpha=1;
   X.textAlign='center';X.lineJoin='round';for(const q of s.n){const k=Math.min(1,q.t*6),r=k*(1+.18*Math.sin(Math.min(1,q.t*4)*Math.PI)),fs=Math.round(Math.max(22,U*.52));X.globalAlpha=q.t>.95?Math.max(0,(1.3-q.t)/.35):1;X.save();X.font=`900 ${fs}px Nunito,sans-serif`;const mw=X.measureText(q.tx).width/2+12;X.translate(Math.max(mw,Math.min(vw-mw,ex(q.x))),ey(q.y+q.t*.8));X.scale(r,r);X.lineWidth=fs*.28;X.strokeStyle='#0b1a4a';X.strokeText(q.tx,0,0);X.fillStyle=q.c;X.fillText(q.tx,0,0);X.restore()}X.globalAlpha=1;
 }
+const TWA={};function rywale(){ // przerywana linia z buźką na wysokości, do której doszedł rywal
+  const l=(Wieza.rywale||[]).filter(r=>r.h>0).map(r=>({r,y:ey((r.h+1)*BH)})).filter(q=>q.y>vh*.24&&q.y<vh-60).sort((a,b)=>a.y-b.y);let pop=-99;
+  for(const {r,y} of l){const yy=Math.max(y,pop+30);pop=yy;X.globalAlpha=r.on?.95:.45;X.strokeStyle='#fff';X.lineWidth=2.5;X.setLineDash([9,8]);X.beginPath();X.moveTo(0,y);X.lineTo(vw,y);X.stroke();X.setLineDash([]);
+    X.font='900 15px Nunito,sans-serif';X.textAlign='left';const w=Math.min(110,X.measureText(r.name).width),W=w+46,x0=vw-W-6;X.fillStyle='#fff';X.beginPath();X.roundRect(x0,yy-14,W,28,14);X.fill();
+    if(r.av){let i=TWA[r.av];if(!i){i=TWA[r.av]=new Image();i.src=r.av}if(i.complete&&i.naturalWidth){X.save();X.beginPath();X.arc(x0+15,yy,12,0,7);X.clip();X.drawImage(i,x0+3,yy-12,24,24);X.restore()}}else{X.fillStyle='#b9c6e4';X.beginPath();X.arc(x0+15,yy,12,0,7);X.fill()}
+    X.fillStyle='#0b1a4a';X.fillText(r.name,x0+32,yy+5,w)}X.globalAlpha=1}
+function smugi(){const m=Math.min(1,S.wiatr);X.strokeStyle='#fff';X.lineCap='round';for(let k=0;k<14;k++){const y=vh*(.16+.5*los(k+500)),v=(czas*(520+los(k+520)*420)+los(k+540)*vw*2)%(vw*1.6)-vw*.3,l=50+los(k+560)*90;X.globalAlpha=m*(.35+.45*los(k+580));X.lineWidth=2+los(k+590)*2;X.beginPath();X.moveTo(v,y);X.quadraticCurveTo(v+l*.5,y-9,v+l,y);X.stroke()}X.globalAlpha=1}
 const WYS=1.15*Math.cos(14*Math.PI/180)-(-.75+1.2)*Math.sin(14*Math.PI/180); // środek rysunku wyspy nad linią postawienia cegły
 function petla(t){raf=requestAnimationFrame(petla);const dt=Math.min(.05,(t-ost)/1000||0);ost=t;if(!S||!gotowe)return;reszta+=dt;while(reszta>1/120){krok(1/120);reszta-=1/120}rysuj();waga()}
 
 /* ---------- ekran ---------- */
-function hud(){const n=S.b.length-1;Q('#wiL b').textContent=n;Q('#wiL small').textContent=pietra(n).split(' ')[1];Q('#wiS').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<S.serca?'':'pus'}"><path d="M12 21C5 15.500 2.500 12 2.500 8.300A5 5 0 0 1 12 6a5 5 0 0 1 9.500 2.300C21.500 12 19 15.500 12 21z"/></svg>`).join('')}
+function hud(){const n=S.b.length-1;if(n>S.best)S.best=n;if(S.net&&Wieza.naWysokosc&&S.zgl!==n){S.zgl=n;Wieza.naWysokosc(n,S.best)}Q('#wiL b').textContent=n;Q('#wiL small').textContent=pietra(n).split(' ')[1];R.classList.toggle('net',S.net);Q('#wiS').innerHTML=S.net?'':[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<S.serca?'':'pus'}"><path d="M12 21C5 15.500 2.500 12 2.500 8.300A5 5 0 0 1 12 6a5 5 0 0 1 9.500 2.300C21.500 12 19 15.500 12 21z"/></svg>`).join('')}
 let wq=0;function waga(){ // wskaźnik równowagi: kropka ucieka w stronę, w którą wieża się przechyla
   const r=rownowaga(),v=S.stan==='gra'?r.d*Math.min(1,(1-Math.min(1,r.m))/(1-PROG())*.90):0;wq+=(v-wq)*.12;const e=Q('#wiR');e.firstChild.style.transform=`translateX(${(wq*78).toFixed(1)}px)`;const k=Math.abs(v)>=.90?'zle':Math.abs(v)>.62?'uwa':'';if(e.dataset.k!==k){e.dataset.k=k;e.className=k}
 }
@@ -209,8 +219,10 @@ function zamknij(){cancelAnimationFrame(raf);raf=0;S=null;R.classList.remove('on
 const ostrzez0=()=>{Q('#wiU').className=''};
 C.addEventListener('pointerdown',e=>{e.preventDefault();upusc()});R.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(!R.classList.contains('on'))return;if(/^( |Enter|ArrowDown)$/.test(e.key)&&S&&S.stan==='gra'&&!e.repeat){e.preventDefault();upusc()}});
-Q('#wiGo').onclick=graj;Q('#wiJ').onclick=graj;Q('#wiW').onclick=zamknij;Q('#wiZ').onclick=zamknij;Q('#wiDom').onclick=()=>{S&&S.stan==='gra'&&S.b.length>3?(S.max=S.b.length-1,koniec(false),S.ile=0):zamknij()};
+Q('#wiGo').onclick=graj;Q('#wiJ').onclick=graj;Q('#wiW').onclick=zamknij;Q('#wiZ').onclick=zamknij;Q('#wiDom').onclick=()=>{if(S&&S.net){if(Wieza.wyjscieNet)Wieza.wyjscieNet();return}S&&S.stan==='gra'&&S.b.length>3?(S.max=S.b.length-1,koniec(false),S.ile=0):zamknij()};
 let ot=0;addEventListener('resize',()=>{clearTimeout(ot);ot=setTimeout(()=>{if(!R.classList.contains('on'))return;rozmiar();if(S)S.cel=kamCel()},100)});
 function otworz(){R.classList.add('on');rozmiar();S=null;start();wczytaj().then(()=>{if(!S&&R.classList.contains('on')){nowa();S.stan='pokaz'}},()=>{});ost=performance.now();if(!raf)raf=requestAnimationFrame(petla)}
-return{otworz,upusc,get S(){return S},wahadlo,rownowaga,poz,krok,naKoniec:null,poWyjsciu:null};
+// gra w sieci: przygotuj wieżę i czekaj na sygnał, potem buduj do sygnału końca
+const sieciowa=()=>wczytaj().then(()=>{Q('#wiStart').classList.remove('on');Q('#wiKon').classList.remove('on');nowa(true);S.stan='czeka';ostrzez(0)}),rusz=()=>{if(S&&S.net){S.stan='gra';reka()}},stoj=()=>{if(S&&S.net){S.stan='stop';S.h=S.f=null;ostrzez(0)}},wieje=s=>{if(S)S.wiatr=Math.max(S.wiatr,s)};
+return{otworz,start,sieciowa,rusz,stoj,wieje,dz:(k,v)=>dz(k,v),konfetti:n=>S&&konfetti(n),napis:(tx,k)=>S&&napis(tx,S.kx,szczyt()+2,k||'#ffffff'),rywale:[],naWysokosc:null,naWiatr:null,wyjscieNet:null,upusc,get S(){return S},wahadlo,rownowaga,poz,krok,naKoniec:null,poWyjsciu:null};
 })();

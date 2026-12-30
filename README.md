@@ -13,5 +13,6 @@ i wiersz w `OBR`. Postęp zapisuje się w przeglądarce; po ułożeniu całości
 
 Wieża (`site/wieza.js`, `site/wieza.css`, obrazki w `site/img/wieza/`): cegły spadają ze sznura, a krzywa wieża się przewraca.
 O równowadze decyduje środek ciężkości pięter nad każdym złączem (`rownowaga()`), a `PROG()` ustala, ile wieża wybacza.
+Online (`server/wieza.js`, `site/wieza-online.js`): 2–6 osób buduje naraz, wygrywa najwyższa wieża w 1, 2 albo 3 minuty. Testy: `node --test server/wieza.test.js`.
 
 Ranking graczy: `GET /api/ranking?g=razem|szukaj|pary|quiz|kal|puz|wie`, punkty liczone ze statystyk konta (`PTS` w `server/server.js`).
