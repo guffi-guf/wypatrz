@@ -10,7 +10,7 @@ const TIMES={pick:15000,draw:120000,hint:60000,show:7000,lock:20000,away:12000,e
 /* ---------- sprawdzanie odpowiedzi ---------- */
 const norm=s=>String(s==null?'':s).toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 const answers=w=>[w[0],...(w[2]||[])].map(norm);
-const BY=new Map(WORDS.map(w=>[w[0],w])),near=w=>w[3].slice(0,3),far=w=>w[3].slice(3); // trzy najbardziej podobne i dalsze, od najbardziej podobnych
+const BY=new Map(WORDS.map(w=>[w[0],w])),alike=w=>w[3].map(x=>BY.get(x)); // od najbardziej podobnego kształtem (liczy narzedzia/podobne.py)
 const KNOWN=new Set(WORDS.flatMap(answers));
 function dist(a,b){ // liczba literówek (też zamiana sąsiednich liter)
   const d=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
@@ -65,9 +65,10 @@ module.exports=function(H,cfg){
     const order=shuffle(r.players.map(p=>p.id));r.queue=[];for(let k=0;k<r.laps;k++)r.queue.push(...order);
     sync(r);turn(r);
   }
-  function draft(r){ // trzy podobne hasła, np. trzy bałwany
-    let free=WORDS.filter(w=>!r.used.has(w[0]));if(free.length<40){r.used.clear();free=WORDS}
-    const w=free[rnd(free.length)];return shuffle([w,...shuffle(near(w)).slice(0,2).map(x=>BY.get(x))]);
+  function draft(r){ // trzy hasła o podobnym kształcie, np. trzy bałwany
+    let free=WORDS.filter(w=>!r.used.has(w[0]));if(free.length<60){r.used.clear();free=WORDS}
+    const w=free[rnd(free.length)],a=alike(w),fresh=a.filter(x=>!r.used.has(x[0])),c=[w,...shuffle((fresh.length>1?fresh:a).slice(0,3)).slice(0,2)];
+    c.forEach(x=>r.used.add(x[0]));return shuffle(c);
   }
   function turn(r){
     do r.i++;while(r.i<r.queue.length&&!r.players.some(p=>p.id===r.queue[r.i]&&p.c));
@@ -76,8 +77,8 @@ module.exports=function(H,cfg){
     phase(r,'pick',T.pick,()=>pick(r,rnd(3)));
   }
   function pick(r,k){
-    r.word=r.choices[k];[r.word[0],...near(r.word)].forEach(x=>r.used.add(x)); // podobne odpoczywają, żeby bałwany nie wracały co chwilę
-    const f=far(r.word);r.opts=shuffle([r.word,...[...near(r.word),...f.slice(0,2),...shuffle(f.slice(2))].slice(0,OPTS-1).map(x=>BY.get(x))]);
+    r.word=r.choices[k];
+    r.opts=shuffle([r.word,...alike(r.word).slice(0,OPTS-1)]);
     r.players.forEach(p=>{p.lock=0});
     phase(r,'draw',T.draw,()=>show(r));
     if(r.guess==='pisanie')r.hintT=setTimeout(()=>{r.hinted=true;r.players.forEach(p=>{if(p.id!==r.drawer&&!r.done.includes(p.id))tell(p,{t:'kal:hint',mask:mask(r)})})},T.hint);

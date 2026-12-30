@@ -17,9 +17,9 @@ function setup(cfg){
   const word=dr=>last(dr,'kal:phase').word.w;
   return {k,con,last,join,me,split,word};
 }
-test('hasła: 200 obrazków, każdy istnieje i jest użyty raz',()=>{
+test('hasła: 300 obrazków, każdy istnieje i jest użyty raz',()=>{
   const pics=WORDS.map(w=>w[1]),dir=path.join(__dirname,'..','site');
-  assert.equal(WORDS.length,200);assert.equal(new Set(WORDS.map(w=>w[0])).size,200);
+  assert.equal(WORDS.length,300);assert.equal(new Set(WORDS.map(w=>w[0])).size,300);
   assert.deepEqual([...pics].sort(),fs.readdirSync(path.join(dir,'img/kal')).map(f=>'img/kal/'+f).sort());
   assert.ok(WORDS.every(w=>w[3]));
 });
@@ -32,18 +32,21 @@ test('sprawdzanie odpowiedzi',()=>{
   assert.equal(c('piłka nożna','piłka'),'blisko');assert.equal(c('hot dog','hotdog'),'ok');assert.equal(c('kot',''),'nie');
   WORDS.forEach(w=>{assert.equal(KAL.check(w,w[0]),'ok',w[0]);w[2].forEach(a=>assert.equal(KAL.check(w,a),'ok',a))});
 });
-test('każde hasło ma podobne rzeczy: trzy bliskie, wzajemnie, i co najmniej cztery dalsze',()=>{
-  const by=new Map(WORDS.map(w=>[w[0],w]));
-  WORDS.forEach(w=>{assert.ok(w[3].length>=7,w[0]);assert.equal(new Set([w[0],...w[3]]).size,w[3].length+1,w[0]);
-    w[3].forEach(x=>assert.ok(by.has(x),w[0]+' -> '+x));w[3].slice(0,3).forEach(x=>assert.ok(by.get(x)[3].slice(0,3).includes(w[0]),w[0]+' <-> '+x))});
+test('każde hasło ma listę podobnych kształtów',()=>{
+  const by=new Map(WORDS.map(w=>[w[0],w])),ma=(w,...x)=>x.forEach(y=>assert.ok(by.get(w)[3].slice(0,7).includes(y),w+' -> '+y));
+  WORDS.forEach(w=>{assert.ok(w[3].length>=7,w[0]);assert.equal(new Set([w[0],...w[3]]).size,w[3].length+1,w[0]);w[3].forEach(x=>assert.ok(by.has(x),w[0]+' -> '+x))});
+  ma('namiot','ser','wulkan','znak ostrzegawczy');ma('lizak','lupa','paletka','patelnia');ma('bałwan z garnkiem','bałwan w kapeluszu','bałwan w nausznikach','bałwan z miotłą');ma('magnes','podkowa','słuchawki');
 });
-test('odpowiedzi i hasła do wyboru są podobne',()=>{
+test('odpowiedzi to siedem najbardziej podobnych, hasła do wyboru też są podobne',()=>{
   const near=w=>WORDS.find(x=>x[0]===w)[3],{k,join,split,last}=setup();
   for(let n=0;n<80;n++){const cs=join(2,{guess:'obrazki'});k.msg(cs[0],{t:'kal:start'});const {dr,gs}=split(cs);
-    const ch=last(dr,'kal:phase').choices.map(x=>x.w);assert.equal(new Set(ch).size,3);ch.slice(1).forEach(x=>assert.ok(near(ch[0]).slice(0,3).includes(x)));
-    k.msg(dr,{t:'kal:pick',k:0});const o=last(gs[0],'kal:phase').opts.map(x=>x.w);assert.equal(new Set(o).size,8);assert.ok(o.includes(ch[0]));
-    near(ch[0]).slice(0,5).forEach(x=>assert.ok(o.includes(x)));o.forEach(x=>assert.ok(x===ch[0]||near(ch[0]).includes(x)))}
+    const ch=last(dr,'kal:phase').choices.map(x=>x.w);assert.equal(new Set(ch).size,3);assert.ok(ch.some(w=>ch.every(x=>x===w||near(w).slice(0,3).includes(x))));
+    k.msg(dr,{t:'kal:pick',k:0});assert.deepEqual(last(gs[0],'kal:phase').opts.map(x=>x.w).sort(),[ch[0],...near(ch[0]).slice(0,7)].sort())}
   k.stop();
+});
+test('w jednej grze to samo hasło nie wraca do wyboru',()=>{
+  const {k,join,split,last}=setup({pick:60000,draw:60000,show:60000}),cs=join(2);k.msg(cs[0],{t:'kal:start'});
+  const r=[...k.rooms.values()][0];assert.equal(r.used.size,3);assert.deepEqual([...r.used].sort(),last(split(cs).dr,'kal:phase').choices.map(x=>x.w).sort());k.stop();
 });
 test('hasło widzi tylko rysujący',()=>{
   const {k,join,split,last,word}=setup(),cs=join(3);k.msg(cs[0],{t:'kal:start'});
