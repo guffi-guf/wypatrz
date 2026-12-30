@@ -10,9 +10,9 @@ function polozenia(c,flip){const o=[],w=new Set();for(let f=0;f<(flip?2:1);f++){
 const los=z=>{let a=z>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const wym=c=>[Math.max(...c.map(p=>p[0]))+1,Math.max(...c.map(p=>p[1]))+1];
 const POZ={ // n – ile klocków, z – z jakich, box – największy rozmiar kształtu, obr/odw – czy trzeba obracać i odwracać, sek – czas na tratwę
-  latwy:{n:[3,4],z:['I2','I3','I3','V3','V3','I4','O4','T4','L4','S4'],box:5,pol:[9,13],obr:false,odw:false,sek:60},
-  sredni:{n:[5,5],z:['I2','I3','V3','I4','O4','T4','L4','S4','P5','U5','L5','V5'],box:6,pol:[16,20],obr:false,odw:false,sek:100},
-  trudny:{n:[6,6],z:['V3','I4','T4','L4','S4','F5','L5','N5','P5','T5','U5','V5','W5','Y5','Z5'],box:6,pol:[22,28],obr:true,odw:false,sek:210}};
+  latwy:{n:[3,3],z:['I2','I3','I3','V3','V3','I4','O4','T4','L4','S4'],box:5,pol:[9,12],obr:false,odw:false,sek:60},
+  sredni:{n:[4,4],z:['I2','I3','V3','I4','O4','T4','L4','S4','P5','U5','L5','V5'],box:6,pol:[13,17],obr:false,odw:false,sek:80},
+  trudny:{n:[5,5],z:['V3','I4','T4','L4','S4','F5','L5','N5','P5','T5','U5','V5','W5','Y5','Z5'],box:6,pol:[19,24],obr:true,odw:false,sek:180}};
 function dziury(S,w,h){ // czy w środku kształtu jest puste pole
   const p=[[-1,-1]],b=new Set(['-1,-1']);while(p.length){const[x,y]=p.pop();for(const[a,c]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+c,k=X+','+Y;if(X<-1||Y<-1||X>w||Y>h||b.has(k)||S.has(k))continue;b.add(k);p.push([X,Y])}}return(w+2)*(h+2)-b.size-S.size>0}
 function proba(P,r){

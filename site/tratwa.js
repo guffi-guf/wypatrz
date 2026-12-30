@@ -5,7 +5,7 @@
 window.Tratwa=(()=>{
 const D=document,Q=s=>D.querySelector(s),BASE='img/tratwa/',U=TrUklad,ILE=5;
 const KOL=[['#ff7b6b','#e23b36','#8f1d1d'],['#ffdf5c','#f7a90f','#a86404'],['#5fc3ff','#1f7fe6','#0d4394'],['#a5e35a','#53ae2c','#2a6b12'],['#c793ff','#8743d8','#4c1c8f'],['#ffa6cf','#ea4f97','#94235a'],['#6fe6d8','#17a79a','#0a625a'],['#ffb56b','#f0751f','#93400a']];
-const NAZ={latwy:'Łatwy',sredni:'Średni',trudny:'Trudny'},OPIS={latwy:'3–4 klocki, tylko przesuwasz',sredni:'5 klocków, tylko przesuwasz',trudny:'6 klocków, stuknięcie obraca'};
+const NAZ={latwy:'Łatwy',sredni:'Średni',trudny:'Trudny'},OPIS={latwy:'3 klocki, tylko przesuwasz',sredni:'4 klocki, tylko przesuwasz',trudny:'5 klocków, stuknięcie obraca'};
 const zap=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},odcz=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 D.body.insertAdjacentHTML('beforeend',`<section id="tra" aria-label="Tratwa"><canvas id="trC"></canvas>
  <div id="trH"><button type="button" id="trDom" aria-label="Wyjdź z gry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div id="trN" role="status"></div><button type="button" id="trPod"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.7.500 1 1.200 1 2.100h5c0-.9.3-1.600 1-2.100A6 6 0 0 0 12 3z"/></svg>Pomóż</button></div>
