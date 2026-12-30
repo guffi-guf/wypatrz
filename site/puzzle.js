@@ -3,7 +3,9 @@
    Obrazek 3:4 pocięty na kawałki z wypustkami. Kawałki leżą na tacy; przeciągnięty blisko swojego miejsca sam wskakuje.
    Otwieranie: Puzzle.otworz(). Nowy obrazek = nowy wiersz w OBR. */
 window.Puzzle=(()=>{
-const OBR=[{id:'czajnik',t:'Lot czajnikiem',src:'img/puzzle/czajnik.webp'}];
+const OBR=[ // kolejność zostaje: od niej zależy kształt kawałków, więc nowe dopisujemy na końcu
+  {id:'czajnik',t:'Lot czajnikiem',src:'img/puzzle/czajnik.webp'},
+  {id:'piekarnia',t:'Podwodna piekarnia',src:'img/puzzle/piekarnia.webp'}];
 const POZ={24:[4,6],48:[6,8],96:[8,12]};
 const Q=s=>document.querySelector(s),D=document;
 const zap=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -145,6 +147,7 @@ function konfetti(){
 function ile(n){return n+(n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?' kawałki':' kawałków')}
 const W=Q('.pzw');
 function start(){
+  G=null; // poprzednia układanka jest już zapisana; wybór innego obrazka nie może jej nadpisać
   R.classList.remove('koniec','pelny');
   Q('#pzStart .pzp').innerHTML=Object.keys(POZ).map((n,i)=>`<button type="button" data-n="${n}" class="${i?'':'rek'}">${n}<small>${['łatwe','średnie','trudne'][i]}</small></button>`).join('');
   if(!W.children.length)W.innerHTML=OBR.map((q,i)=>`<button type="button" data-o="${i}"><img src="${q.src}" alt="${q.t}" draggable="false"></button>`).join('');

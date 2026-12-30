@@ -23,7 +23,7 @@
 #puz.szer #pzGra{flex-direction:row}#puz.szer #pzT{width:var(--tac,250px);height:auto;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;align-items:flex-start;padding:10px 6px;box-shadow:-3px 0 0 rgba(255,255,255,.7)}
 #puz.szer #pzT .rz{grid-auto-flow:row;grid-template-rows:none;grid-template-columns:repeat(var(--rz,2),1fr);height:auto;width:100%;justify-items:center}#puz.szer #pzT .pzk{touch-action:pan-y}
 #puz #pzT.luz,#puz #pzT.luz .pzk{touch-action:none}
-.pzo{position:absolute;inset:0;z-index:70;display:none;overflow:auto;padding:16px;background:rgba(3,50,85,.6);backdrop-filter:blur(6px)}.pzo.on{display:grid}
+.pzo{position:absolute;inset:0;z-index:70;display:none;overflow:auto;padding:16px;background:rgba(3,50,85,.6);backdrop-filter:blur(6px)}.pzo.on{display:grid;grid-template-columns:minmax(0,1fr)}
 .pzo .kar{position:relative;margin:auto;width:100%;max-width:400px;background:#fff;border-radius:26px;padding:22px;box-shadow:0 18px 50px rgba(0,40,70,.35);text-align:center}
 .pzo h2{margin:0 0 12px;font:900 30px/1.15 'Nunito',sans-serif}.pzo p{margin:0 0 12px;color:#3b4a78;font-size:16px}
 .pzw{--h:min(42vh,340px);display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -22px;padding:6px calc(50% + 22px - var(--h)*.375) 22px;position:relative}.pzw::-webkit-scrollbar{display:none}
