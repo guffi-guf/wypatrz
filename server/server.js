@@ -90,6 +90,7 @@ function onMsg(c,m){
   if(typeof m.t==='string'&&m.t.startsWith('bom:')){BOM.msg(c,m);return}
   if(typeof m.t==='string'&&m.t.startsWith('lab:')){LAB.msg(c,m);return}
   if(typeof m.t==='string'&&m.t.startsWith('wys:')){WYS.msg(c,m);return}
+  if(typeof m.t==='string'&&m.t.startsWith('law:')){LAW.msg(c,m);return}
   switch(m.t){
     case 'ping':send(c,{t:'pong'});break;
     case 'create':{
@@ -131,6 +132,7 @@ const BAL=require('./balon.js')({send,clean});
 const BOM=require('./bomba.js')({send,clean});
 const LAB=require('./labirynt.js')({send,clean});
 const WYS=require('./wyscig.js')({send,clean});
+const LAW=require('./lawa.js')({send,clean});
 
 /* ---------- konta (plik JSON w wolumenie /data) ---------- */
 const DATA=process.env.DATA_DIR||path.join(__dirname,'..','data');
@@ -147,7 +149,7 @@ const NAME_RE=/^[\p{L}\p{N}][\p{L}\p{N} _-]{1,13}$/u;
 const hits=new Map();
 function limited(ip,max){const now=Date.now(),h=hits.get(ip)||{n:0,t:now};if(now-h.t>600000){h.n=0;h.t=now}h.n++;hits.set(ip,h);return h.n>max}
 setInterval(()=>{const now=Date.now();hits.forEach((h,k)=>{if(now-h.t>600000)hits.delete(k)})},600000);
-const STAT_KEYS=['found','games','flawless','timedOk','timedFast','flashPerfect','fivePerfect','onlineRounds','onlineWins','onlineGames','quizPts','pairs','kalPts','puzPts','wiePts','traPts','kroPts','mozPts','misPts','bomPts','labPts','wysPts'];
+const STAT_KEYS=['found','games','flawless','timedOk','timedFast','flashPerfect','fivePerfect','onlineRounds','onlineWins','onlineGames','quizPts','pairs','kalPts','puzPts','wiePts','traPts','kroPts','mozPts','misPts','bomPts','labPts','wysPts','lawPts'];
 const emptyData=()=>({stats:{maps:{},modes:{}},ach:{},best:{},av:-1});
 const num=v=>Number.isFinite(+v)?Math.max(0,Math.min(1e6,Math.floor(+v))):0;
 function mergeData(d,inc){
@@ -164,7 +166,7 @@ function mergeData(d,inc){
   return d;
 }
 /* ranking: punkty liczymy ze statystyk konta; inni widzą tylko nick, stworka i punkty */
-const PTS={szukaj:s=>num(s.found)+2*num(s.onlineRounds),pary:s=>2*num(s.pairs),quiz:s=>3*num(s.quizPts),kal:s=>5*num(s.kalPts),puz:s=>num(s.puzPts),wie:s=>num(s.wiePts),tra:s=>num(s.traPts),kro:s=>num(s.kroPts),moz:s=>num(s.mozPts),mis:s=>num(s.misPts),bom:s=>num(s.bomPts),lab:s=>num(s.labPts),wys:s=>num(s.wysPts)};
+const PTS={szukaj:s=>num(s.found)+2*num(s.onlineRounds),pary:s=>2*num(s.pairs),quiz:s=>3*num(s.quizPts),kal:s=>5*num(s.kalPts),puz:s=>num(s.puzPts),wie:s=>num(s.wiePts),tra:s=>num(s.traPts),kro:s=>num(s.kroPts),moz:s=>num(s.mozPts),mis:s=>num(s.misPts),bom:s=>num(s.bomPts),lab:s=>num(s.labPts),wys:s=>num(s.wysPts),law:s=>num(s.lawPts)};
 const SUMA=Object.values(PTS);PTS.razem=s=>SUMA.reduce((n,f)=>n+f(s),0);
 function ranking(g,me){
   const a=[];for(const u of Object.values(DB.users)){const p=PTS[g](u.data.stats||{});if(p)a.push({u,p})}
@@ -225,9 +227,9 @@ server.on('upgrade',(req,socket)=>{
   const key=req.headers['sec-websocket-key'];
   if(!key||!/^\/ws/.test(req.url)){socket.destroy();return}
   socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: '+crypto.createHash('sha1').update(key+GUID).digest('base64')+'\r\n\r\n');
-  attach(socket,onMsg,c=>{leave(c);MEMO.leave(c);QUIZ.leave(c);KAL.leave(c);WIE.leave(c);TRA.leave(c);KRO.leave(c);MOZ.leave(c);MIS.leave(c);BAL.leave(c);BOM.leave(c);LAB.leave(c);WYS.leave(c)});
+  attach(socket,onMsg,c=>{leave(c);MEMO.leave(c);QUIZ.leave(c);KAL.leave(c);WIE.leave(c);TRA.leave(c);KRO.leave(c);MOZ.leave(c);MIS.leave(c);BAL.leave(c);BOM.leave(c);LAB.leave(c);WYS.leave(c);LAW.leave(c)});
 });
 server.listen(PORT,()=>console.log('Wypatrz online na porcie '+PORT));
 // sprzątanie martwych połączeń: ping co 30 s
 setInterval(()=>{[rooms,MEMO.rooms,QUIZ.rooms].forEach(m=>m.forEach(r=>r.players.forEach(p=>{try{p.socket.write(frame(9,Buffer.alloc(0)))}catch(e){}})));
-  [...KAL.sockets(),...WIE.sockets(),...TRA.sockets(),...KRO.sockets(),...MOZ.sockets(),...MIS.sockets(),...BAL.sockets(),...BOM.sockets(),...LAB.sockets(),...WYS.sockets()].forEach(s=>{try{s.write(frame(9,Buffer.alloc(0)))}catch(e){}})},30000);
+  [...KAL.sockets(),...WIE.sockets(),...TRA.sockets(),...KRO.sockets(),...MOZ.sockets(),...MIS.sockets(),...BAL.sockets(),...BOM.sockets(),...LAB.sockets(),...WYS.sockets(),...LAW.sockets()].forEach(s=>{try{s.write(frame(9,Buffer.alloc(0)))}catch(e){}})},30000);

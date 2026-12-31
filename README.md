@@ -43,6 +43,10 @@ Labirynt Jeżyka (`site/labirynt.js`, `site/labirynt.css`, `site/labirynt-silnik
 - Chmury zasłaniają wszystko, czego jeżyk nie odkrył (`G.odk`), żeby z mapy nie dało się odgadnąć odpowiedzi. Odsłania je dopiero dobra odpowiedź, a w domku odpływają wszystkie.
 - Przewodnik (2–4 telefony): serwer wysyła numer labiryntu i kroki jeżyka, sprawdza drogę i pilnuje zmiany ról. Testy: `node --test server/labirynt.test.js`.
 
+Podłoga to lawa (`site/lawa.js`, `site/lawa.css`, `site/lawa-silnik.js`, `server/lawa.js`): kamienie zapalają się po kolei i gasną, dziecko z pamięci skacze po nich na wyspę, a z tyłu płynie lawa. Link: `?g=law`, zaproszenie: `?room=KOD&g=law`.
+- Drogi, wielkość plansz, tempo świecenia i prędkość lawy dla każdego wieku są w `WIEK` w `lawa-silnik.js`. Telefon i serwer liczą drogę z tego samego ziarna.
+- Na kilku telefonach (2–6) serwer sprawdza każdy skok; lawę liczy telefon. Nagrania: `site/audio/lawa/`. Testy: `node --test server/lawa.test.js`.
+
 Wyścig zwierzaków (`site/wyscig.js`, `site/wyscig.css`, `site/wyscig-silnik.js`, `server/wyscig.js`): dobra odpowiedź rozpędza zwierzaka, po złej potyka się o kłodę. Link: `?g=wys`, zaproszenie: `?room=KOD&g=wys`.
 - `wyscig-silnik.js` liczy bieg z samych odpowiedzi, tak samo na telefonie i na serwerze. Długość toru jest w `DL`, prędkości w stałych na górze, poziomy komputera w `BC` i `BP`.
 - Pytania i nagrania są wspólne z Labiryntem (`labirynt-pytania.js`, `site/audio/labirynt/`); własne zdania leżą w `site/audio/wyscig/`.
