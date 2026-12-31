@@ -24,6 +24,19 @@ $('#mBom').onclick=()=>Bomba.wejdz('');
 $('#mLab').onclick=()=>Labirynt.wejdz('');
 $('#mWys').onclick=()=>Wyscig.wejdz('');
 $('#mLaw').onclick=()=>Lawa.wejdz('');
+/* królik wita dzieci: 24 klatki stania, 30 machania i 26 podskoku w jednym arkuszu 10×8; rysuje się tylko wtedy, gdy go widać */
+{const b=$('#mKrol'),x=b.querySelector('canvas').getContext('2d'),spokoj=matchMedia('(prefers-reduced-motion:reduce)').matches,RUCH={stoi:[0,24,10],macha:[24,30,12],hop:[54,26,17]},GLOS=['kr1','kr2','kr3'];
+ let ark=null,co='stoi',nr=0,ile=0,ost=-1,widac=false,t=0,g=0,au=null;
+ const rys=k=>{if(k===ost)return;ost=k;x.clearRect(0,0,250,330);x.drawImage(ark,k%10*250,(k/10|0)*330,250,330,0,0,250,330)};
+ const krok=()=>{t=0;if(!widac||document.hidden||!ark)return;const[od,n,fps]=RUCH[co];rys(od+nr);
+  if(++nr>=n){nr=0;co=co==='stoi'&&++ile%3===1?'macha':'stoi'} // co trzeci oddech pomacha
+  if(!spokoj)t=setTimeout(krok,1000/fps)};
+ const rusz=()=>{if(!t)krok()};
+ const p=new Image();p.onload=()=>{if(!ark)x.drawImage(p,0,0)};p.src='img/mapa/krolik.webp';
+ const wez=()=>{const a=new Image();a.src='img/mapa/krolik_ruch.webp';a.decode().then(()=>{ark=a;ost=-1;rusz()}).catch(()=>{})};
+ document.readyState==='complete'?wez():addEventListener('load',()=>setTimeout(wez,300));
+ new IntersectionObserver(e=>{widac=e[e.length-1].isIntersecting;if(widac)rusz()}).observe(b);document.addEventListener('visibilitychange',rusz);
+ b.onclick=()=>{if(ark&&co!=='hop'){co='hop';nr=0;clearTimeout(t);krok()}if(muted)return;if(au)au.pause();au=new Audio('audio/mapa/'+GLOS[g++%3]+'.mp3');au.play().catch(()=>{})};}
 $('#doMapy').onclick=()=>mapa(true);
 const mSndUi=()=>{$('#mSnd').classList.toggle('off',muted);$('#mSnd').setAttribute('aria-pressed',String(!muted))};
 $('#mSnd').onclick=()=>{muted=!muted;syncSnd();mSndUi();if(!muted)sTick()};
@@ -37,6 +50,7 @@ let mPotem=null;
 const mName=()=>$('#n1').value.trim();
 const M_LUDZIK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4.2" fill="#ffd21f"/><path d="M4.500 20c.8-4 3.800-6 7.500-6s6.700 2 7.500 6"/></svg>';
 function mProfUi(){
+  $('#mCzesc').textContent=(mName()?'Cześć, '+mName()+'!':'Cześć!')+' W co dziś gramy?';
   $('#mProf .kolo').innerHTML=avSel>=0&&avSel<AV.length?`<img src="${AV[avSel]}" alt="">`:M_LUDZIK;
   $('#mProf b').textContent=mName()||'Profil';$('#mProf').setAttribute('aria-label','Profil'+(mName()?': '+mName():''));
   $('#prK').textContent=ACC?'Konto: '+ACC.name:'Zaloguj się albo załóż konto';

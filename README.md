@@ -54,6 +54,8 @@ Wyścig zwierzaków (`site/wyscig.js`, `site/wyscig.css`, `site/wyscig-silnik.js
 
 Ekran startowy z logo jest na początku `<body>` w `site/index.html`; czas ustawia `ILE`.
 
+Na górze mapy stoi królik (`#mKrol`): model 3D zrobiony w Higgsfield, zamieniony na arkusz 80 klatek `site/img/mapa/krolik_ruch.webp` (stoi, macha, skacze). Po dotknięciu podskakuje i wita się głosem z `site/audio/mapa/`.
+
 Mapa jest dłuższa niż ekran i się przewija. Nowa wyspa to kolejny przycisk w `site/index.html` z miejscem `--x --y` (pion) i `--X --Y` (poziom), kształt dotyku i większe `--H` w `site/mapa.css`.
 
 Ranking graczy: `GET /api/ranking?g=razem|szukaj|pary|quiz|kal|puz|wie|tra|kro|moz|mis|bom|lab|wys|law`, punkty liczone ze statystyk konta (`PTS` w `server/server.js`).

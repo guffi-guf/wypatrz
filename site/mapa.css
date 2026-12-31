@@ -2,7 +2,7 @@
 :root{--navy:#0b1a4a;--sea:#04b0d8}
 /* mapa jest dłuższa niż ekran i przewija się ją palcem z góry na dół; --H to jej długość w jednostkach projektu */
 #map{display:none;position:fixed;inset:0;overflow:hidden auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.7) transparent;background:var(--sea);user-select:none;-webkit-user-select:none;
-  --H:3464;--u:calc(100vw / 864)}
+  --H:3694;--u:calc(100vw / 864)}
 #mapW{position:relative;min-height:100%;height:calc(var(--H)*var(--u));overflow:hidden;background:url(img/mapa/morze.webp) center/100% 100%}
 body.mapa #menu.on~#map{display:block}
 /* każda rzecz stoi w punkcie --x --y projektu o szerokości 864; nowa wyspa to kolejny punkt niżej i większe --H */
@@ -39,17 +39,23 @@ body.mapa #menu.on~#map{display:block}
 .szlak.szer{display:none}
 @keyframes kolysz{50%{transform:translate(-50%,-50%) rotate(2.5deg) translateY(-3%)}}
 #map .lodz{animation:kolysz 5s ease-in-out infinite}
+/* królik: stoi na swojej wysepce, macha i podskakuje po dotknięciu (klatki w img/mapa/krolik_ruch.webp rysuje mapa.js) */
+#mKrol{border:0;padding:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#mKrol canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#mCzesc{margin:0;padding:.62em .9em .68em;background:#fff;color:var(--navy);border-radius:1.3em;font:900 clamp(15px,4.3vw,26px)/1.22 'Nunito',sans-serif;text-align:center;text-wrap:balance;overflow-wrap:anywhere;box-shadow:0 4px 0 rgba(0,60,95,.22);pointer-events:none}
+#mCzesc::before{content:'';position:absolute;left:-.62em;top:50%;margin-top:-.5em;border:.5em solid transparent;border-left:0;border-right:.72em solid #fff}
 /* strzałka „niżej jest więcej wysp” */
 #mDol{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));width:56px;height:56px;margin-left:-28px;padding:0;border:0;border-radius:50%;background:#ffd21f;color:var(--navy);display:grid;place-items:center;box-shadow:0 4px 0 #c99a00,0 8px 18px rgba(0,40,70,.4);cursor:pointer;-webkit-tap-highlight-color:transparent;animation:mDol 1.6s ease-in-out infinite;transition:opacity .2s}
 #mDol svg{width:30px;height:30px}#mDol.nie{opacity:0;pointer-events:none;visibility:hidden}@keyframes mDol{50%{transform:translateY(6px)}}
 /* ekran szeroki: komputer, tablet i telefon w poziomie */
 @media (min-aspect-ratio:9/10){
-  #map{--H:2390;--u:min(calc(100vw / 1600),1.2px)}
+  #map{--H:2480;--u:min(calc(100vw / 1600),1.2px)}
   #mapW>.m{left:calc(50% + (var(--X) - 800)*var(--u));top:calc(var(--Y)/var(--H)*100%);width:calc(var(--W)*var(--u))}
   #mapW>.mb{left:auto;top:16px;width:58px;transform:none}#map .mb:active{transform:scale(.94)}#map .mb b{max-width:110px}
   #mapW>#mSnd{right:16px}#mapW>#mPom{right:92px}#mapW>#mRek{right:168px}#mapW>#mRan{left:92px}#mapW>#mProf{left:16px}
   .szlak{left:calc(50% - 800*var(--u));width:calc(1600*var(--u))}
   #mDol{left:auto;right:10px;width:50px;height:50px;margin:0}
+  #mCzesc{display:none}
   .szlak.wys{display:none}.szlak.szer{display:block}
 }
 @media (max-width:340px){#map .mb b{padding:4px 5px 5px}}
