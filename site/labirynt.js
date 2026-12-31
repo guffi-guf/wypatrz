@@ -32,7 +32,7 @@ function wczytaj(){for(const k of['przod','tyl','bok'])for(let i=0;i<4;i++)obr(`
 const N={ws:null,on:false,room:null,you:null,key:'',code:'',hb:0,tries:0};
 let G=null; // {m, post, rola:'sam'|'idzie'|'mapa', stan:'gra'|'dom'|'wynik', nr, q (numer aktywnego pytania albo -1), kol:[]}
 let wiek=lsGet('wypatrz.lab.wiek','')||'maly',temat=lsGet('wypatrz.lab.temat','')||'mix',byly=[],nrLab=0;if(!P.WIEK[wiek])wiek='maly';if(temat!=='mix'&&!P.WIEK[wiek].t.includes(temat))temat='mix';
-let vw=0,vh=0,dpr=1,raf=0,ost=0,U=null,swiat=null,cz=[],naz=[],palec=null,kamY=null,bez=0,ileP=0,H=null,kret=null,scT=0; // H – jeżyk: {a,b,q,x,y,kier,tr:[],fr}
+let vw=0,vh=0,dpr=1,raf=0,ost=0,U=null,swiat=null,cz=[],naz=[],palec=null,kamY=null,kamX=0,bez=0,ileP=0,H=null,kret=null,scT=0; // H – jeżyk: {a,b,q,x,y,kier,tr:[],fr}
 const teraz=()=>performance.now(),wyslij=o=>{try{if(N.ws&&N.ws.readyState===1)N.ws.send(JSON.stringify(o))}catch(e){}},ogr=(x,a,b)=>x<a?a:x>b?b:x;
 /* ---------- dźwięk i głos ---------- */
 let A=null,bufor={},mowa=null,kolej=0;const cicho=()=>{try{return typeof muted!=='undefined'&&!!muted}catch(e){return false}};
@@ -51,19 +51,20 @@ let blok=null;async function czuwaj(on){try{if(!on){if(blok){blok.release().catc
 const kx=c=>c%G.m.W,ky=c=>Math.floor(c/G.m.W),sx=c=>U.x0+(kx(c)+.5)*U.k,sy=c=>U.y0+(ky(c)+.5)*U.k;
 function uklad(){
   vw=R.clientWidth;vh=R.clientHeight;if(!vw)return;dpr=Math.min(2.5,window.devicePixelRatio||1,Math.max(1,Math.sqrt(3e6/(vw*vh))));C.width=Math.round(vw*dpr);C.height=Math.round(vh*dpr);if(!G)return;
-  const {W,H:Hh}=G.m,hud=Q('#laH').offsetHeight||62,mapa=G.rola==='mapa',gora=hud;let k=Math.min((vw-14)/(W+.24),104);if(vw>vh)k=Math.min(k,Math.max(58,vh/7.2));
-  const sw=W*k,wys=(Hh+1.75)*k;U={k,x0:(vw-sw)/2,y0:1.45*k,wys,hud,gora,kw:k*.70,mapa};swiat=null;pary=null;kamY=null;kamera(1)}
-function kamera(dt){if(!U)return;const min=-U.gora,max=Math.max(min,U.wys+10-vh);let c;if(U.wys<=vh-U.gora)c=-(U.gora+(vh-U.gora-U.wys)/2);else c=ogr((H?H.y:0)-vh*.60,min,max);kamY=kamY==null||dt===1?c:kamY+(c-kamY)*(1-Math.exp(-dt/.22))}
+  const {W,H:Hh}=G.m,hud=Q('#laH').offsetHeight||62,mapa=G.rola==='mapa',gora=hud;let k=Math.min((vw-14)/(W+.24),104);if(vw>vh)k=Math.min(k,Math.max(58,vh/7.2));if(k<54)k=ogr(vw*.165,54,66); // szeroki labirynt nie maleje, tylko wystaje poza ekran, a kamera jedzie za jeżykiem
+ 
+  const sw=W*k,wys=(Hh+1.75)*k,sz=Math.max(vw,sw+k*.9);U={k,sz,x0:(sz-sw)/2,y0:1.45*k,wys,hud,gora,kw:k*.70,mapa};swiat=null;pary=null;kamY=null;kamera(1)}
+function kamera(dt){if(!U)return;const min=-U.gora,max=Math.max(min,U.wys+10-vh);let c;if(U.wys<=vh-U.gora)c=-(U.gora+(vh-U.gora-U.wys)/2);else c=ogr((H?H.y:0)-vh*.60,min,max);const d=ogr((H?H.x:0)-vw/2,0,U.sz-vw),t=1-Math.exp(-dt/.22),raz=kamY==null||dt===1;kamY=raz?c:kamY+(c-kamY)*t;kamX=raz?d:kamX+(d-kamX)*t}
 /* świat rysujemy raz: wyspa, żywopłot i wycięte w nim ścieżki; żywopłot ma wysokość, więc od góry widać jego ścianę */
 function rysSwiat(){
-  const m=G.m,k=U.k,c=D.createElement('canvas'),z=Math.min(dpr,2);c.width=Math.ceil(vw*z);c.height=Math.ceil((U.wys+k*.4)*z);const x=c.getContext('2d');x.scale(z,z);const los=S.losy(m.ziarno+5),x0=U.x0-k*.10,y0=U.y0-k*.10,w=m.W*k+k*.20,h=m.H*k+k*.20,r=k*.34,L=O.liscie;
+  const m=G.m,k=U.k,c=D.createElement('canvas'),z=Math.min(dpr,2);c.width=Math.ceil(U.sz*z);c.height=Math.ceil((U.wys+k*.4)*z);const x=c.getContext('2d');x.scale(z,z);const los=S.losy(m.ziarno+5),x0=U.x0-k*.10,y0=U.y0-k*.10,w=m.W*k+k*.20,h=m.H*k+k*.20,r=k*.34,L=O.liscie;
   const lisc=(cx,ciem)=>{const p=jest(L)?cx.createPattern(L,'repeat'):null;if(p){const s=k*2.6/L.naturalWidth;p.setTransform(new DOMMatrix().scale(s*(ciem?.8:1)));cx.fillStyle=p}else cx.fillStyle=ciem?'#2c7a35':'#4bb049'};
   x.save();x.shadowColor='rgba(0,50,90,.4)';x.shadowBlur=18*z;x.shadowOffsetY=6*z;x.fillStyle='#ffe7ad';x.beginPath();x.roundRect(x0-k*.16,y0-k*.16,w+k*.32,h+k*.46,r+k*.16);x.fill();x.restore();
   lisc(x,1);x.beginPath();x.roundRect(x0,y0+k*.14,w,h,r);x.fill();x.fillStyle='rgba(8,50,24,.42)';x.fill();lisc(x);x.beginPath();x.roundRect(x0,y0,w,h,r);x.fill();x.fillStyle='rgba(134,226,96,.26)';x.fill();
   // ścieżki
   const sc=(g,dy)=>{g.lineWidth=U.kw;g.lineCap=g.lineJoin='round';g.beginPath();for(const a of m.zyje)for(const b of m.pol[a])if(b>a){g.moveTo(sx(a),sy(a)+dy);g.lineTo(sx(b),sy(b)+dy)}g.stroke()},war=()=>{const q=D.createElement('canvas');q.width=c.width;q.height=c.height;const g=q.getContext('2d');g.scale(z,z);return[q,g]};
-  const[A1,a]=war();a.strokeStyle='#000';sc(a,0);a.globalCompositeOperation='source-in';lisc(a,1);a.fillRect(0,0,vw,U.wys+k);a.globalCompositeOperation='source-atop';a.fillStyle='rgba(6,46,22,.50)';a.fillRect(0,0,vw,U.wys+k);
-  const[B1,b]=war();b.strokeStyle='#000';sc(b,k*.17);b.globalCompositeOperation='source-in';b.fillStyle='#f7dfa6';b.fillRect(0,0,vw,U.wys+k);b.globalCompositeOperation='source-atop';for(let i=0;i<m.W*m.H*26;i++){b.fillStyle=['#e9c987','#fff0c9','#dcb673','#f3d597'][i%4];const q=k*(.012+los()*.028);b.beginPath();b.ellipse(U.x0+los()*m.W*k,U.y0+los()*m.H*k,q*1.3,q,0,0,7);b.fill()}
+  const[A1,a]=war();a.strokeStyle='#000';sc(a,0);a.globalCompositeOperation='source-in';lisc(a,1);a.fillRect(0,0,U.sz,U.wys+k);a.globalCompositeOperation='source-atop';a.fillStyle='rgba(6,46,22,.50)';a.fillRect(0,0,U.sz,U.wys+k);
+  const[B1,b]=war();b.strokeStyle='#000';sc(b,k*.17);b.globalCompositeOperation='source-in';b.fillStyle='#f7dfa6';b.fillRect(0,0,U.sz,U.wys+k);b.globalCompositeOperation='source-atop';for(let i=0;i<m.W*m.H*26;i++){b.fillStyle=['#e9c987','#fff0c9','#dcb673','#f3d597'][i%4];const q=k*(.012+los()*.028);b.beginPath();b.ellipse(U.x0+los()*m.W*k,U.y0+los()*m.H*k,q*1.3,q,0,0,7);b.fill()}
   b.globalCompositeOperation='destination-in';b.setTransform(1,0,0,1,0,0);b.drawImage(A1,0,0);
   x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(A1,0,0);x.drawImage(B1,0,0);x.restore();
   // jasny brzeg żywopłotu i cień pod ścianą
@@ -81,21 +82,24 @@ function klebek(){const c=D.createElement('canvas');c.width=c.height=160;const x
 function ukladChmur(){const m=G.m,k=U.k,los=S.losy(m.ziarno+77),kr=.33*k,P_=[],od=(px,py,a,b)=>{const ax=sx(a),ay=sy(a),bx=sx(b),by=sy(b),dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy,t=l?ogr(((px-ax)*dx+(py-ay)*dy)/l,0,1):0;return Math.hypot(px-ax-dx*t,py-ay-dy*t)};
   for(let y=U.y0-k*1.50;y<U.y0+(m.H+.12)*k;y+=kr)for(let x=U.x0-k*.34;x<U.x0+(m.W+.38)*k;x+=kr){const X0=x+(los()-.5)*kr*.75,Y0=y+(los()-.5)*kr*.75,rr=k*(.38+los()*los()*.25),za=[];for(const a of m.zyje){if(Math.abs(sx(a)-X0)>2*k||Math.abs(sy(a)-Y0)>2*k)continue;if(od(X0,Y0,a,a)<rr*.86+k*.29)za.push([a,a]);for(const b of m.pol[a])if(b>a&&od(X0,Y0,a,b)<rr*.86+k*.29)za.push([a,b])}
     if(Math.abs(X0-sx(m.meta))<k*.72+rr*.7&&Y0<sy(m.meta)&&Y0>sy(m.meta)-k*2.2)za.push([m.meta,m.meta]);P_.push({x:X0,y:Y0,r:rr,za,f:los()*6})}
+  // na każdej zakrytej kratce i między nimi leży jeszcze własny obłok, żeby nigdzie nie wystawał kawałek ukrytej ścieżki
+  const odp=new Set(m.pyt.flatMap(q=>q.drogi.map(d=>d.c*1e4+q.v)));for(const a of m.zyje){P_.push({x:sx(a),y:sy(a),r:k*.43,za:[[a,a]],f:los()*6});for(const b of m.pol[a])if(b>a&&!odp.has(a*1e4+b)&&!odp.has(b*1e4+a))P_.push({x:(sx(a)+sx(b))/2,y:(sy(a)+sy(b))/2,r:k*.43,za:[[a,a],[b,b]],f:los()*6})}
   P_.sort((a,b)=>a.y+a.r*.5-b.y-b.r*.5);
-  const z=Math.min(dpr,2),c=D.createElement('canvas');c.width=Math.ceil(vw*z);const nad=k*1.5;c.height=Math.ceil((U.wys+k*.5+nad)*z);pary={l:P_,c,z,nad,rys:false,kon:0}}
+  const z=Math.min(dpr,2),c=D.createElement('canvas');c.width=Math.ceil(U.sz*z);const nad=k*1.5;c.height=Math.ceil((U.wys+k*.5+nad)*z);pary={l:P_,c,z,nad,rys:false,kon:0}}
 // jeden gotowy obrazek: wyspa, domek i na nich obłoki; w spokojnej chwili klatka kosztuje tyle samo co bez chmur
-function rysChmury(n){
+function rysChmury(n,cale){
   if(!pary)ukladChmur();klab=klab||klebek();const k=U.k;if(!pary.rys||n<pary.kon||G.odkT!==pary.odkT){
     // przerysowuje tylko ten kawałek, w którym obłoki właśnie się zmieniają: na słabszym telefonie odsłanianie zostaje płynne
-    const dom=G.domT?G.domT+500:Infinity,B=pary.rys?[1e9,1e9,-1e9,-1e9]:[-k,-pary.nad,vw+k,U.wys+k],m=k*.2,nowe=!pary.rys||G.odkT!==pary.odkT;pary.odkT=G.odkT;pary.rys=true;pary.kon=0;
-    for(const p of pary.l){if(nowe){p.t=dom+p.f*170;for(const[a,b]of p.za){const u=G.odk.get(a),v=G.odk.get(b);if(u!=null&&v!=null)p.t=Math.min(p.t,Math.max(u,v))}}const t=p.t;let s=1;
+    const dom=G.domT?G.domT+500:Infinity,B=pary.rys?[1e9,1e9,-1e9,-1e9]:[-k,-pary.nad,U.sz+k,U.wys+k],m=k*.2,nowe=!pary.rys||G.odkT!==pary.odkT;pary.odkT=G.odkT;pary.rys=true;pary.kon=0;
+    const pierw=!isFinite(B[0])||B[0]<0&&B[2]>U.sz;for(const p of pary.l){if(nowe){p.t=dom+p.f*170;for(const[a,b]of p.za){const u=G.odk.get(a),v=G.odk.get(b);if(u!=null&&v!=null)p.t=Math.min(p.t,Math.max(u,v))}}const t=p.t;let s=1;
       if(t<Infinity){const q=(n-t)/520;if(q<1)pary.kon=Math.max(pary.kon,t+560);s=q<=0?1:q<.25?1+q*.5:Math.max(0,1.125*(1-(q-.25)/.75))}
-      if(s!==p.s){const r=p.r*1.13;B[0]=Math.min(B[0],p.x-r);B[1]=Math.min(B[1],p.y-r);B[2]=Math.max(B[2],p.x+r+m);B[3]=Math.max(B[3],p.y+r+m);p.s=s}}
+      if(s!==p.s){const r=p.r*1.13;if(!cale&&!pierw&&(p.x+r<kamX-k||p.x-r>kamX+vw+k||p.y+r<kamY-k||p.y-r>kamY+vh+k)){pary.kon=n+1e4;continue} // poza ekranem: dorysuje się, gdy tam dojedziemy
+        B[0]=Math.min(B[0],p.x-r);B[1]=Math.min(B[1],p.y-r);B[2]=Math.max(B[2],p.x+r+m);B[3]=Math.max(B[3],p.y+r+m);p.s=s}}
     if(B[2]>B[0]){const x=pary.c.getContext('2d'),z=pary.z,L=[];for(let i=0;i<4;i++){const o=i%2?pary.nad:0;B[i]=(i<2?Math.floor:Math.ceil)((B[i]+o)*z)/z-o} // pełne piksele, żeby nie było widać brzegu poprawki
       for(const p of pary.l){const r=p.r*p.s;if(p.s>.02&&p.x+r+m>B[0]&&p.x-r<B[2]&&p.y+r+m>B[1]&&p.y-r<B[3])L.push([p,r])}
       x.setTransform(z,0,0,z,0,pary.nad*z);x.save();x.beginPath();x.rect(B[0],B[1],B[2]-B[0],B[3]-B[1]);x.clip();x.clearRect(B[0],B[1],B[2]-B[0],B[3]-B[1]);x.drawImage(swiat.c,0,0,swiat.c.width/swiat.z,swiat.c.height/swiat.z);if(!G.domT)domek(x,1);
       x.fillStyle='rgba(8,48,78,.20)';x.beginPath();for(const[p,q]of L){x.moveTo(p.x+k*.05+q,p.y+k*.15);x.arc(p.x+k*.05,p.y+k*.15,q,0,7)}x.fill();for(const[p,q]of L)x.drawImage(klab,p.x-q,p.y-q,2*q,2*q);x.restore()}}
-  const c=pary.c,z=pary.z,g0=Math.max(-pary.nad,kamY),wy=Math.min(vh+20,c.height/z-pary.nad-g0);if(wy>0)X.drawImage(c,0,(g0+pary.nad)*z,c.width,wy*z,0,g0,vw,wy)}
+  const c=pary.c,z=pary.z,g0=Math.max(-pary.nad,kamY),wy=Math.min(vh+20,c.height/z-pary.nad-g0);if(wy>0)X.drawImage(c,kamX*z,(g0+pary.nad)*z,vw*z,wy*z,kamX,g0,vw,wy)}
 function domek(x,wd){const m=G.m,k=U.k,d=O.domek,ds=k*1.86;if(jest(d)){const w=ds*d.naturalWidth/d.naturalHeight;x.drawImage(d,sx(m.meta)-w*wd/2,sy(m.meta)-k*.02-ds*wd,w*wd,ds*wd)}}
 /* ---------- drobna grafika ---------- */
 const kolo=(x,y,r,k)=>{X.fillStyle=k;X.beginPath();X.arc(x,y,r,0,7);X.fill()};
@@ -128,7 +132,7 @@ function czastki(dt){for(const p of cz){p.z+=dt;const o=p.t==='k'?1.6:3;p.vx*=Ma
 const PRED={maly:4.2,sredni:4.8,duzy:5.4};
 const dost=c=>G.odk.has(c)||m_pyt(c); // wejść można na to, co widać, i na tabliczki najbliższego pytania
 const m_pyt=c=>G.m.pyt.some((q,i)=>!G.post.Q[i].zrobione&&G.odk.has(q.v)&&q.drogi.some(d=>d.c===c));
-function doKratki(e){const r=C.getBoundingClientRect(),x=(e.clientX-r.left-U.x0)/U.k,y=(e.clientY-r.top+kamY-U.y0)/U.k,m=G.m;let naj=-1,od=.86;for(let dy=-1;dy<2;dy++)for(let dx=-1;dx<2;dx++){const a=Math.floor(x)+dx,b=Math.floor(y)+dy;if(a<0||b<0||a>=m.W||b>=m.H)continue;const c=b*m.W+a;if(!m.zyje.has(c)||!dost(c))continue;const q=Math.hypot(x-a-.5,y-b-.5);if(q<od){od=q;naj=c}}return naj}
+function doKratki(e){const r=C.getBoundingClientRect(),x=(e.clientX-r.left+kamX-U.x0)/U.k,y=(e.clientY-r.top+kamY-U.y0)/U.k,m=G.m;let naj=-1,od=.86;for(let dy=-1;dy<2;dy++)for(let dx=-1;dx<2;dx++){const a=Math.floor(x)+dx,b=Math.floor(y)+dy;if(a<0||b<0||a>=m.W||b>=m.H)continue;const c=b*m.W+a;if(!m.zyje.has(c)||!dost(c))continue;const q=Math.hypot(x-a-.5,y-b-.5);if(q<od){od=q;naj=c}}return naj}
 function idz(cel){ // prowadzi tylko drogą po korytarzach, i tylko gdy jest krótka: przez żywopłot przeskoczyć się nie da
   if(!G||G.stan!=='gra'||G.rola==='mapa'||kret||cel<0||!H)return false;const od=H.b!=null?H.b:H.a;if(cel===od&&!H.tr.length)return true;const t=S.trasa(G.m,od,cel,7);if(!t)return false;const dl=t.length-1,m=G.m,pr=Math.abs(cel%m.W-od%m.W)+Math.abs(Math.floor(cel/m.W)-Math.floor(od/m.W));if(dl>Math.max(3,pr+2))return false;
   const tr=[];for(const c of t.slice(1)){if(G.post.zamknieta(c)||!dost(c)){if(!tr.length){dz('nie')}break}tr.push(c);const i=m.pyt.findIndex(q=>q.drogi.some(d=>d.c===c));if(i>=0&&!G.post.Q[i].zrobione)break} // na tabliczce się zatrzymuje, żeby wybór był świadomy
@@ -153,7 +157,7 @@ function zdarz(e){
     if(G.rola==='mapa'){setTimeout(()=>{if(G&&kret)buch()},420)}else{H.auto=buch;if(!t.length){H.auto=null;buch()}}}
   else if(e.z==='dom'){G.stan='dom';G.domT=n;G.odkT=n;if(pary)pary.rys=false; /* w domku chmury odpływają i widać cały labirynt */Q('#laPy').classList.remove('on');Q('#laNa').textContent='';H.tr=[];dz('dom');wibr([40,60,40,60,120]);const b=G.post.bledy;setTimeout(()=>{if(G&&G.stan==='dom'){sypnij(sx(m.meta),sy(m.meta)-U.k*.6,90,620,'k');mow(b===0?['dom','super']:['dom'])}},380);if(G.rola==='sam')setTimeout(()=>{if(G&&G.stan==='dom')wynik()},b===0?4300:3000)}
 }
-function licznik(){Q('#laJ b').textContent=G.post.jab;const e=Q('#laJ');e.classList.remove('w');void e.offsetWidth;e.classList.add('w');Q('#laKr').innerHTML=G.m.pyt.map((q,i)=>`<i class="${G.post.Q[i].zrobione?(G.post.Q[i].proby?'tak zl':'tak'):G.q===i?'ak':''}"></i>`).join('')}
+function licznik(){Q('#laJ b').textContent=G.post.jab;const e=Q('#laJ');e.classList.remove('w');void e.offsetWidth;e.classList.add('w');Q('#laKr').classList.toggle('du',G.m.pyt.length>6);Q('#laKr').innerHTML=G.m.pyt.map((q,i)=>`<i class="${G.post.Q[i].zrobione?(G.post.Q[i].proby?'tak zl':'tak'):G.q===i?'ak':''}"></i>`).join('')}
 /* ---------- rysowanie ---------- */
 function rysJez(n){
   const k=U.k,idzie=H.b!=null;if(idzie||kret)H.st=n;if(!idzie&&n-(H.st||0)>380&&G.stan==='gra')H.kier=2;if(H.kier===1)H.lew=false;else if(H.kier===3)H.lew=true;const ka=['tyl','bok','przod','bok'][H.kier],f=idzie?Math.floor(H.fr)%4:0,i=O[`j_${ka}_${f}`],s=k*1.30;let x=H.x,y=H.y,z=1,al=1;
@@ -161,7 +165,7 @@ function rysJez(n){
   X.save();X.globalAlpha=.26*al;X.fillStyle='#5a3a00';X.beginPath();X.ellipse(H.x,H.y+k*.27,k*.34*z,k*.10*z,0,0,7);X.fill();X.globalAlpha=al;X.translate(x,y-k*.05+(idzie?0:Math.sin(n*.004)*k*.010));X.scale((H.kier===3||H.kier===0&&H.lew?-1:1)*z,z);if(jest(i))X.drawImage(i,-s/2,-s*.54,s,s);X.restore()}
 function rysuj(dt){
   const n=teraz(),m=G.m,k=U.k;X.setTransform(dpr,0,0,dpr,0,0);const M=O.morze;X.fillStyle='#19b6df';X.fillRect(0,0,vw,vh);if(jest(M)){const z=Math.max(vw/M.naturalWidth,vh/M.naturalHeight);X.drawImage(M,(vw-M.naturalWidth*z)/2,(vh-M.naturalHeight*z)/2,M.naturalWidth*z,M.naturalHeight*z)}
-  if(!swiat||!swiat.ok&&n-scT>300){scT=n;rysSwiat();if(pary)pary.rys=false}X.translate(0,-kamY);const przed=G.stan!=='dom';rysChmury(n);
+  if(!swiat||!swiat.ok&&n-scT>300){scT=n;rysSwiat();if(pary)pary.rys=false}X.translate(-kamX,-kamY);const przed=G.stan!=='dom';rysChmury(n);
   for(const q of m.jablka){const t=G.odk.get(q);if(!G.post.zeb.has(q)&&t<n){const e=ogr((n-t-180)/260,0,1);if(e>0)jablko(sx(q),sy(q)+Math.sin(n*.003+q)*k*.02,k*.40*e*(1+.3*Math.sin(e*Math.PI)))}} // te pod chmurami pojawiają się dopiero po odsłonięciu
   if(!przed)domek(X,1+.05*Math.sin((n-G.domT)*.012)*Math.exp(-(n-G.domT)/900));
   // ślady łapek podpowiadają, dokąd iść, gdy dziecko długo stoi
@@ -172,10 +176,10 @@ function rysuj(dt){
   if(H)rysJez(n);czastki(dt);
   if(G.rola==='idzie'&&G.stan==='gra')mgla(n);
   // jabłka lecą do licznika
-  X.setTransform(dpr,0,0,dpr,0,0);const cj=Q('#laJ').getBoundingClientRect(),cx=cj.left-R.getBoundingClientRect().left+22,cy=cj.top+cj.height/2;naz=naz.filter(o=>{const q=(n-o.t)/620;if(q<0)return true;if(q>=1)return false;const e=q*q*(3-2*q),x=o.x+(cx-o.x)*e,y=(o.y-kamY)+(cy-(o.y-kamY))*e-Math.sin(q*Math.PI)*46;jablko(x,y,k*.42*(1-.35*q));return true});}
+  X.setTransform(dpr,0,0,dpr,0,0);const cj=Q('#laJ').getBoundingClientRect(),cx=cj.left-R.getBoundingClientRect().left+22,cy=cj.top+cj.height/2;naz=naz.filter(o=>{const q=(n-o.t)/620;if(q<0)return true;if(q>=1)return false;const e=q*q*(3-2*q),x=(o.x-kamX)+(cx-(o.x-kamX))*e,y=(o.y-kamY)+(cy-(o.y-kamY))*e-Math.sin(q*Math.PI)*46;jablko(x,y,k*.42*(1-.35*q));return true});}
 /* mgła: widać tylko kółko wokół jeżyka */
 let mg=null;function mgla(n){const z=.5,w=Math.ceil(vw*z),h=Math.ceil(vh*z);if(!mg||mg.width!==w||mg.height!==h){mg=D.createElement('canvas');mg.width=w;mg.height=h}const x=mg.getContext('2d');x.globalCompositeOperation='source-over';x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);x.fillStyle='#cfe3f2';x.fillRect(0,0,w,h);for(let i=0;i<16;i++){const a=(i*137.5)%1000/1000,b=(i*61.7)%1000/1000,r=w*(.16+.12*((i*31)%10)/10),X0=((a*w*1.5+n*.006*(i%2?1:-1)*(1+i%3))%(w*1.5)+w*1.5)%(w*1.5)-w*.25,Y0=b*h+Math.sin(n*.0005+i)*12,g=x.createRadialGradient(X0,Y0,0,X0,Y0,r);g.addColorStop(0,i%3?'rgba(255,255,255,.75)':'rgba(178,206,226,.65)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(X0-r,Y0-r,2*r,2*r)}
-  x.globalCompositeOperation='destination-out';const hx=H.x*z,hy=(H.y-kamY)*z,r1=U.k*1.95*z*(1+.02*Math.sin(n*.002)),g=x.createRadialGradient(hx,hy,r1*.62,hx,hy,r1);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.6,'rgba(0,0,0,.8)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(hx,hy,r1,0,7);x.fill();X.setTransform(dpr,0,0,dpr,0,0);X.drawImage(mg,0,0,vw,vh);X.translate(0,-kamY)}
+  x.globalCompositeOperation='destination-out';const hx=(H.x-kamX)*z,hy=(H.y-kamY)*z,r1=U.k*1.95*z*(1+.02*Math.sin(n*.002)),g=x.createRadialGradient(hx,hy,r1*.62,hx,hy,r1);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.6,'rgba(0,0,0,.8)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(hx,hy,r1,0,7);x.fill();X.setTransform(dpr,0,0,dpr,0,0);X.drawImage(mg,0,0,vw,vh);X.translate(-kamX,-kamY)}
 function petla(t0){raf=requestAnimationFrame(petla);const dt=Math.min(.05,(t0-ost)/1000||0);ost=t0;if(!G||!U||!G.m)return;const n=teraz();ruch(dt);kamera(dt);rysuj(dt);
   if(G.stan==='gra'&&!kret&&palec&&n-palec.t>140){palec.t=n;const c=doKratki(palec.e);if(c>=0&&c!==H.a)idz(c)} // palec stoi, a kamera jedzie
   if(G.stan==='gra'&&G.rola!=='idzie'&&G.q>=0&&!kret&&ileP<2&&n-bez>9000&&!mowa){bez=n;ileP++;mow(G.m.pyt[G.q].mow)}}
@@ -239,6 +243,6 @@ Q('#laKo').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCas
 let ot=0;addEventListener('resize',()=>{clearTimeout(ot);ot=setTimeout(()=>{if(R.classList.contains('on'))uklad()},80)});
 function zamknij(){rozlacz();G=null;cancelAnimationFrame(raf);raf=0;czuwaj(false);R.classList.remove('on','gra');okno('')}
 function otworz(){R.classList.add('on');tematy('ja',wiek,temat);okno('#laW');wczytaj()}
-return{otworz,wejdz,zamknij,idz,get N(){return N},get G(){return G},get U(){return U},get H(){return H},get kret(){return kret},get kamera(){return kamY},sx:c=>sx(c),sy:c=>sy(c),nowy,odkryj,maluj:()=>{rysSwiat();rysChmury(1e12)},get pary(){return pary}};
+return{otworz,wejdz,zamknij,idz,get N(){return N},get G(){return G},get U(){return U},get H(){return H},get kret(){return kret},get kamera(){return kamY},get kameraX(){return kamX},sx:c=>sx(c),sy:c=>sy(c),nowy,odkryj,maluj:()=>{rysSwiat();rysChmury(1e12,1)},get pary(){return pary}};
 })();
 if(window.__lab!=null){mapa(true);Labirynt.wejdz(window.__lab)} // link z zaproszeniem

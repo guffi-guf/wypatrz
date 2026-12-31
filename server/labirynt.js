@@ -26,7 +26,8 @@ module.exports=function(H,cfg){
     if(r.host===p.id){const q=r.players.find(q=>q.c);if(q)r.host=q.id}sync(r);
   }
   /* --- przebieg --- */
-  function start(r){r.players.slice().forEach(p=>{if(!p.c)drop(r,p)});if(!rooms.has(r.code)||r.players.length<2)return;r.players.forEach(p=>{p.byl=0});r.runda=-1;r.rundy=r.players.length===2?4:r.players.length;r.suma=0;r.wyn=[];runda(r)}
+  function start(r){r.players.slice().forEach(p=>{if(!p.c)drop(r,p)});if(!rooms.has(r.code)||r.players.length<2)return;r.players.forEach(p=>{p.byl=0});r.runda=-1;r.rundy=r.players.length; // labirynty są długie, więc każdy prowadzi raz
+    r.suma=0;r.wyn=[];runda(r)}
   function runda(r){
     r.runda++;if(r.runda>=r.rundy)return koniec(r);const naj=Math.min(...r.players.map(p=>p.byl)),p=r.players.find(p=>p.byl===naj&&p.c)||r.players.find(p=>p.c)||r.players[0]; // prowadzi ten, kto robił to najmniej razy
     r.kto=p.id;p.byl++;r.ziarno=crypto.randomInt(1,2**31-1);r.bylyr=r.byly.slice(-14);r.m=S.uloz({ziarno:r.ziarno,wiek:r.wiek,temat:r.temat,byly:r.bylyr});r.byly.push(...r.m.pyt.map(q=>q.id));r.post=S.postep(r.m);r.kroki=[];r.state='rola';sync(r);zegar(r,()=>{r.state='gra';sync(r)},T.rola);

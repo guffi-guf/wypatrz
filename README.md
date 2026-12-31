@@ -38,7 +38,7 @@ Odbij bombę! (`site/bomba.js`, `site/bomba.css`, `site/bomba-silnik.js`, `serve
 - Obrazki: `site/img/bomba/`, nagrania: `site/audio/bomba/`. Testy: `node --test server/bomba.test.js`.
 
 Labirynt Jeżyka (`site/labirynt.js`, `site/labirynt.css`, `site/labirynt-silnik.js`, `site/labirynt-pytania.js`, `server/labirynt.js`): jeżyk idzie do domku, a na rozwidleniach drogę wskazuje dobra odpowiedź. Link: `?g=lab`, zaproszenie: `?room=KOD&g=lab`.
-- `labirynt-silnik.js` układa labirynt z liczby (`uloz({ziarno, wiek, temat})`), więc na każdym telefonie wychodzi taki sam, i liczy przebieg (`postep`). Wielkość, liczba pytań i długość drogi są w `POZ`.
+- `labirynt-silnik.js` układa labirynt z liczby (`uloz({ziarno, wiek, temat})`), więc na każdym telefonie wychodzi taki sam, i liczy przebieg (`postep`). Wielkość, liczba pytań, długość drogi i ślepe odnogi są w `POZ`. Labirynt szerszy niż ekran nie maleje, tylko kamera jedzie za jeżykiem (`kamX`, `kamY`).
 - `labirynt-pytania.js`: dziewięć tematów w trzech grupach wieku. Każde pytanie ma nagranie w `site/audio/labirynt/`; nazwę pliku daje `plik(nazwa)`, a spis zdań `nagrania()`. Głos polski: Piper „gosia” (CC0), angielskie słówka: Piper „ljspeech” (domena publiczna).
 - Chmury zasłaniają wszystko, czego jeżyk nie odkrył (`G.odk`), żeby z mapy nie dało się odgadnąć odpowiedzi. Odsłania je dopiero dobra odpowiedź, a w domku odpływają wszystkie.
 - Przewodnik (2–4 telefony): serwer wysyła numer labiryntu i kroki jeżyka, sprawdza drogę i pilnuje zmiany ról. Testy: `node --test server/labirynt.test.js`.
