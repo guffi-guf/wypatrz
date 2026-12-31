@@ -1,6 +1,7 @@
 'use strict';
 /* ---------- MISIEK ----------
-   Pluszowy miś z tykającą bombą jest zawsze na jednym telefonie. Kto go ma, stuka w ekran i miś skacze do kogoś innego.
+   Pluszowy miś z tykającą bombą jest zawsze na jednym telefonie. Kto go ma, stuka w ekran i miś skacze losowo do kogoś innego.
+   Aż do wybuchu nikt poza posiadaczem nie wie, gdzie jest miś: serwer nie podaje tego innym, a tykanie i skok słychać na wszystkich telefonach naraz, żeby dźwięk też nie zdradzał.
    U kogo wybuchnie, temu telefon czyta na głos śmieszne zadanie (misiek-zadania.js, nagrania w audio/misiek/). Serwer: server/misiek.js.
    Otwieranie: Misiek.wejdz(''). Korzysta z funkcji z index.html i mapa.js: $, esc, avImg, avSel, wsUrl, lsSet, mName, openProf, modal, STATS, commit. */
 window.Misiek=(()=>{
@@ -18,7 +19,7 @@ D.body.insertAdjacentHTML('beforeend',`<section id="mis" aria-label="Misiek"><di
 const R=Q('#mis'),C=Q('#miC'),X=C.getContext('2d'),okno=id=>['#miW','#miPo','#miR','#miQ','#miZ'].forEach(s=>Q(s).classList.toggle('on',s===id)),O={};
 for(const n of['norm','strach','bum']){O[n]=new Image();O[n].src=IMG+n+'.webp'}
 const N={ws:null,on:false,room:null,you:null,key:'',code:'',hb:0,tries:0,ph:'',off:0};
-let vw=0,vh=0,dpr=1,raf=0,zlap=0,rzut=0,rzNr=-1,bumT=0,brT=0,tik=0,cz=[],ost=0,odlicz=-1,czyt=''; // zlap – kiedy miś do mnie wpadł, rzut – kiedy go oddałem, cz – cząstki
+let vw=0,vh=0,dpr=1,raf=0,zlap=0,rzut=0,rzNr=-1,bumT=0,brT=0,tik=0,tyk=-1,cz=[],ost=0,odlicz=-1,czyt=''; // zlap – kiedy miś do mnie wpadł, rzut – kiedy go oddałem, cz – cząstki
 const teraz=()=>performance.now(),srv=()=>teraz()+N.off,wyslij=o=>{try{if(N.ws&&N.ws.readyState===1)N.ws.send(JSON.stringify(o))}catch(e){}};
 const mam=()=>N.room&&N.room.kto===N.you&&rzNr!==N.room.nr,gracz=id=>N.room&&N.room.players.find(p=>p.id===id),ciepl=()=>Math.min(1,Math.max(0,(srv()-N.room.od)/1000/LONT));
 /* ---------- dźwięk i głos ---------- */
@@ -28,7 +29,7 @@ function ton(f,d,o,g,ty,f2){const t=A.currentTime,s=A.createOscillator(),q=A.cre
 function wybuch(g){if(!szum){szum=A.createBuffer(1,A.sampleRate*1.2,A.sampleRate);const d=szum.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.5)}const s=A.createBufferSource(),f=A.createBiquadFilter(),q=A.createGain(),t=A.currentTime;s.buffer=szum;f.type='lowpass';f.frequency.setValueAtTime(2600,t);f.frequency.exponentialRampToValueAtTime(180,t+.8);q.gain.value=g;s.connect(f).connect(q).connect(A.destination);s.start();ton(150,.5,0,g*.8,'sine',38)}
 function dz(k){if(cicho()||!au())return;try{
   if(k==='tik'||k==='tak'){ton(k==='tik'?1500:1050,.045,0,.16,'square',k==='tik'?900:640)}
-  else if(k==='hop')ton(260,.22,0,.16,'sine',760);else if(k==='lap'){ton(640,.10,0,.16,'triangle',300);ton(300,.16,.09,.15,'sine',520)}
+  else if(k==='lap'){ton(640,.10,0,.16,'triangle',300);ton(300,.16,.09,.15,'sine',520)}
   else if(k==='bum'){wybuch(.55);[392,392,523].forEach((f,i)=>ton(f,i===2?.5:.11,.62+i*.14,.10,'sawtooth'))}else if(k==='bumcik')wybuch(.13);
   else if(k==='brawo')[523,659,784,1047,1319].forEach((f,i)=>ton(f,.28,i*.10,.13));else if(k==='licz')ton(660,.10,0,.10);else if(k==='klik')ton(440,.07,0,.07,'sine',560)}catch(e){}}
 const wibr=v=>{if(navigator.vibrate&&!cicho())try{navigator.vibrate(v)}catch(e){}};
@@ -62,14 +63,14 @@ function wiad(m){
       const st=N.room&&N.room.state,ru=N.room&&N.room.runda,kt=N.room&&N.room.kto,zd=N.room&&N.room.zad;N.room=m;N.you=m.you;N.code=m.code;N.tries=0;N.off=m.teraz-teraz();
       if(m.state==='lobby'){R.classList.remove('gra','ja','licz');if(N.ph!=='wynik'){N.ph='lobby';okno('#miPo')}pokoj();break}
       N.ph='gra';R.classList.add('gra');const nowy=st!==m.state||ru!==m.runda,ja=m.kto===m.you;
-      if(m.state==='start'&&nowy){okno('');cz=[];bumT=brT=0;rzNr=-1;zlap=rzut=0;odlicz=-1;czyt='';if(ja)mow(['s_start'])}
+      if(m.state==='start'&&nowy){okno('');cz=[];bumT=brT=0;rzNr=-1;zlap=rzut=0;odlicz=-1;czyt=''}
       if(m.state==='gra'){if(nowy){okno('');rzNr=-1;tik=0;zlap=ja?teraz():0}else if(ja&&kt!==m.kto)zlap=teraz()}
       if(m.state==='bum'&&nowy){okno('');bumT=teraz();if(ja){rzNr=-1;if(!zlap)zlap=bumT-400;boom(vw>vh*1.15?vw*.36:vw/2,vh*.52,1);dz('bum');wibr([200,60,120,60,60])}else dz('bumcik')}
       if(m.state==='zad'&&(nowy||zd!==m.zad))zadanie(m,ja,zd>=0&&!nowy);
       if(m.state==='brawo'&&nowy){okno('');milcz();brT=teraz();boom(vw/2,vh*.4,.6,1);dz('brawo');if(ja)mow(['s_brawo'])}
       if(st==='zad'&&m.state!=='zad'&&m.state!=='brawo')milcz();
       krag();break}
-    case 'mis:u':{const r=N.room;if(!r)break;r.kto=m.kto;r.nr=m.nr;if(m.kto===N.you){zlap=teraz();rzut=0;tik=0;dz('lap');wibr(45)}else if(m.od===N.you&&!rzut)rzut=teraz();krag();break}
+    case 'mis:u':{const r=N.room;if(!r)break;r.kto=m.kto;r.nr=m.nr;dz('lap');if(m.kto===N.you){zlap=teraz();rzut=0;tik=0;wibr(45)}else if(m.od===N.you&&!rzut)rzut=teraz();krag();break}
     case 'mis:end':wynik(m);break;
   }
 }
@@ -83,10 +84,11 @@ function pokoj(){
 let kl='';function krag(){
   const r=N.room;if(!r||r.state==='lobby')return;const n=r.players.length,k=r.players.map(p=>p.id+p.name+p.av).join()+vw+'x'+vh+N.you,ja=r.players.findIndex(p=>p.id===N.you),sz=vw>vh,b=Math.min(n>6?74:n>4?84:96,vh*.17,vw*.25),rx=Math.min(vw/2-b/2-14,sz?vh*.95:250,420),ry=Math.min((vh-(sz?100:190))/2-b*(sz?.5:.6),rx*1.35,300),cy=vh*.5+(sz?24:16);
   if(k!==kl){kl=k;Q('#miS').innerHTML=r.players.map((p,i)=>{const a=Math.PI/2+(i-ja)*2*Math.PI/n;p._=0;return `<div class="mig1" data-id="${p.id}" style="left:${vw/2+rx*Math.cos(a)}px;top:${cy+ry*Math.sin(a)}px;--b:${b}px">${avImg(p.av)}<span>${p.id===N.you?'Ty':esc(p.name)}</span></div>`}).join('')}
-  for(const e of Q('#miS').children){const p=gracz(e.dataset.id);e.classList.toggle('ma',p.id===r.kto);e.classList.toggle('off',!p.on);e.classList.toggle('bum',p.id===r.kto&&r.state==='bum')}
-  const e=[...Q('#miS').children].find(e=>e.dataset.id===r.kto),M=Q('#miM');if(e){M.style.left=e.style.left;M.style.top=`calc(${e.style.top} - ${b*.72}px)`;M.style.width=b*.95+'px'}M.src=IMG+(r.state==='bum'||r.state==='brawo'?'bum':'norm')+'.webp';
-  const h=gracz(r.kto);Q('#miRu').textContent=`${Math.min(r.runda+1,r.rundy)} z ${r.rundy}`;const p=gracz(N.you);Q('#miP').textContent=p?'★ '+p.pkt:'';
-  if(r.state==='gra')Q('#miL').innerHTML=h?`<small>Miśka ma</small><b>${esc(h.name)}</b>`:'';else if(r.state==='bum')Q('#miL').innerHTML='<em>BUM!</em>';else if(r.state==='brawo')Q('#miL').innerHTML='<em>Brawo!</em>';
+  const tajne=r.state==='start'||r.state==='gra',Mi=Q('#miM');R.classList.toggle('tajne',tajne);
+  for(const e of Q('#miS').children){const p=gracz(e.dataset.id);e.classList.toggle('ma',!tajne&&p.id===r.kto);e.classList.toggle('off',!p.on);e.classList.toggle('bum',p.id===r.kto&&r.state==='bum')}
+  const e=[...Q('#miS').children].find(e=>e.dataset.id===r.kto),M=Mi;if(tajne){M.style.left='50%';M.style.top=cy-b*.55+'px';M.style.width=b*1.15+'px'}else if(e){M.style.left=e.style.left;M.style.top=`calc(${e.style.top} - ${b*.72}px)`;M.style.width=b*.95+'px'}M.src=IMG+(r.state==='bum'||r.state==='brawo'?'bum':'norm')+'.webp';
+  Q('#miRu').textContent=`${Math.min(r.runda+1,r.rundy)} z ${r.rundy}`;const p=gracz(N.you);Q('#miP').textContent=p?'★ '+p.pkt:'';
+  if(r.state==='gra')Q('#miL').innerHTML='<b>Kto ma miśka?</b>';else if(r.state==='bum')Q('#miL').innerHTML='<em>BUM!</em>';else if(r.state==='brawo')Q('#miL').innerHTML='<em>Brawo!</em>';
   widok();
 }
 function widok(){const r=N.room,ja=!!r&&((r.state==='gra'&&mam())||(r.state==='bum'&&r.kto===N.you));R.classList.toggle('ja',ja);R.classList.toggle('bach',ja&&r.state==='bum');R.classList.toggle('licz',!!r&&r.state==='start')}
@@ -128,15 +130,16 @@ function rysuj(dt){
     X.fillStyle='#fff';X.beginPath();for(let i=0;i<16;i++){const a=i/16*6.283+n*.01,rr=i%2?R0*.28:R0*(.8+Math.random()*.5);X.lineTo(ix+Math.cos(a)*rr,iy+Math.sin(a)*rr)}X.closePath();X.fill();X.restore();
     if(o){if(Math.random()<.5)cz.push({t:'i',x:x+ix,y:y+iy,vx:(Math.random()-.5)*220,vy:-60-Math.random()*200,s:3+Math.random()*4,z:0,l:.5,k:Math.random()<.5?'#fff2a0':'#ff9a2e'});
       const pu=1+.06*Math.sin(n*.014);tekst('Stukaj!',sz?vw*.75:cx,sz?vh*.55:vh-Math.max(74,vh*.10),Math.min(sz?90:64,vw*(sz?.09:.17))*pu,'#ffffff',vw*(sz?.42:.92));const st=(n%520)/520,dd=Math.abs(Math.sin(st*Math.PI));palec(cx+w*.30,cy+h*.12+dd*26,Math.min(1.25,h/420));
-      const co=560-400*c;if(n-tik>co){tik=n;rysuj.p=!rysuj.p;dz(rysuj.p?'tik':'tak');if(c>.5)wibr(18)}}
+}
   }
+  if(r.state==='gra'){const t=Math.min(LONT*1000,Math.max(0,srv()-r.od)),k=Math.floor(-LONT*2.5*Math.log(1-t/(LONT*1400)));if(k!==tyk){tyk=k;dz(k%2?'tik':'tak');if(mam()){tik=n;if(ciepl()>.5)wibr(18)}}Q('#miM').style.setProperty('--t',(.5-.38*ciepl()).toFixed(2)+'s')} // tyka na wszystkich telefonach w tym samym rytmie, coraz szybciej
   if(r.state==='bum'&&r.kto===N.you){const t=(n-bumT)/1000;tlo(.15,n,1);const z=t<.12?t/.12*1.35:1+.35*Math.exp(-(t-.12)*7)*Math.cos((t-.12)*22);X.save();X.translate(cx+Math.sin(n*.05)*9*Math.exp(-t*3),cy+vh*(sz?0:.05));X.scale(z,z);if(O.bum.complete)X.drawImage(O.bum,-w/2,-h/2,w,h);X.restore();if(t<.28){X.fillStyle=`rgba(255,255,255,${1-t/.28})`;X.fillRect(0,0,vw,vh)}}
   czastki(dt);
   if(r.state==='bum'&&r.kto===N.you){const t=(n-bumT)/1000,z=Math.min(1,t*6)*(1+.12*Math.sin(t*16)*Math.exp(-t*2));X.save();X.translate(sz?vw*.74:cx,vh*(sz?.42:.13));X.rotate(-.06);X.scale(z,z);tekst('BUM!',0,0,Math.min(130,vw*(sz?.16:.29)),'#ff4b3e',vw*(sz?.44:.9));X.restore()}
-  if(r.state==='start'){const s=Math.ceil((3200-(srv()-r.od))/1000),k=Math.min(3,Math.max(1,s));if(k!==odlicz){odlicz=k;dz('licz');Q('#miL').innerHTML=`<em class="cy">${k}</em>`+(r.kto===N.you?'<small>Zaczynasz!</small>':`<small>Zaczyna ${esc((gracz(r.kto)||{}).name||'')}</small>`)}}
+  if(r.state==='start'){const s=Math.ceil((3200-(srv()-r.od))/1000),k=Math.min(3,Math.max(1,s));if(k!==odlicz){odlicz=k;dz('licz');Q('#miL').innerHTML=`<em class="cy">${k}</em>`+(r.kto===N.you?'<small>Zaczynasz!</small>':'<small>Gdzie wskoczy misiek?</small>')}}
 }
 function petla(t){raf=requestAnimationFrame(petla);const dt=Math.min(.05,(t-ost)/1000||0);ost=t;if(N.ph==='gra')rysuj(dt)}
-C.addEventListener('pointerdown',e=>{e.preventDefault();const r=N.room,n=teraz();if(!r||r.state!=='gra'||!mam()||n-zlap<180)return;wyslij({t:'mis:daj',nr:r.nr});rzNr=r.nr;rzut=n;dz('hop');wibr(15);widok()});
+C.addEventListener('pointerdown',e=>{e.preventDefault();const r=N.room,n=teraz();if(!r||r.state!=='gra'||!mam()||n-zlap<180)return;wyslij({t:'mis:daj',nr:r.nr});rzNr=r.nr;rzut=n;wibr(15);widok()});
 C.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});R.addEventListener('contextmenu',e=>e.preventDefault());
 /* ---------- wyniki i okna ---------- */
 function wynik(m){
