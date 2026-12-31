@@ -62,7 +62,7 @@ module.exports=function(H,cfg){
     if(m.t==='bom:create'||m.t==='bom:join'){
       let r;if(m.t==='bom:join'){r=rooms.get(String(m.code||'').toUpperCase().trim());if(!r)return send(c,{t:'bom:err',msg:'Nie ma takiego pokoju. Sprawdź kod.',brak:1})}
       if(c.bomroom&&c.bomroom!==r)leave(c,true);
-      if(!r){r={code:code(),host:null,state:'lobby',players:[],tryb:'latwy',bonusy:false,od:0,mecz:0,wynik:null,silnik:null,timer:0,petla:0};rooms.set(r.code,r)}
+      if(!r){r={code:code(),host:null,state:'lobby',players:[],tryb:'latwy',bonusy:true,od:0,mecz:0,wynik:null,silnik:null,timer:0,petla:0};rooms.set(r.code,r)}
       return join(r,c,m)}
     const f=find(c);if(!f)return;const {r,p}=f,host=r.host===p.id,z=r.silnik&&r.state==='gra'&&p.gra;
     switch(m.t){

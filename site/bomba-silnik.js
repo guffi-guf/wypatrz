@@ -4,16 +4,17 @@
    Nie rysuje i nie ma własnych zegarów: ktoś co chwilę woła krok(), a silnik oddaje listę zdarzeń przez emit([...]).
    Plansza każdego gracza: x od 0 do 1 (szerokość), y od 0 (bramki) do 1 (paletka). Loty są policzone z góry, więc wszystkie telefony widzą to samo. */
 (function(G,F){if(typeof module==='object'&&module.exports)module.exports=F();else G.BombaSilnik=F()})(typeof self!=='undefined'?self:this,()=>{
-const PR=.09,SILA=.95,BRZEG=.12,PRZYSP=.93,OCHRONA=2000,WEJSCIE=140,SERCA=3,MAXG=8; // PR – promień bomby, BRZEG – jak blisko bandy dojedzie środek paletki
-// dol – czas reakcji (ms) od wyjścia bomby z bramki do paletki; nie zależy od wielkości ekranu. Każde odbicie skraca go o 7% (PRZYSP), aż do min
-const TRYBY={latwy:{dol:2500,min:1050,szer:.44,odstep:1000,bon:3400},szybki:{dol:1850,min:700,szer:.32,odstep:720,bon:2700}};
+const PR=.09,SILA=.95,BRZEG=.12,PRZYSP=.92,OCHRONA=2000,WEJSCIE=140,SERCA=3,MAXG=8; // PR – promień bomby, BRZEG – jak blisko bandy dojedzie środek paletki
+// dol – czas reakcji (ms) od wyjścia bomby z bramki do paletki; nie zależy od wielkości ekranu. Każde odbicie skraca go o 8% (PRZYSP), aż do min; dziel – co ile odbić bomba sama się rozdwaja (gdy bonusy są włączone)
+const TRYBY={latwy:{dol:1800,min:800,szer:.44,odstep:700,bon:2800,dziel:4},szybki:{dol:1350,min:560,szer:.32,odstep:520,bon:2300,dziel:3}};
 /* gdy każdy gra według wieku: czas reakcji i paletka zależą od gracza, reszta od trybu pokoju */
-const WGR={maly:{dol:3100,min:1700,szer:.56},sredni:{dol:2500,min:1150,szer:.44},duzy:{dol:1950,min:800,szer:.34},dorosly:{dol:1450,min:560,szer:.24}};
+const WGR={maly:{dol:2700,min:1500,szer:.56,odstep:1000},sredni:{dol:2000,min:950,szer:.44},duzy:{dol:1550,min:680,szer:.34},dorosly:{dol:1150,min:480,szer:.24}};
 const BONUSY=['magnes','tarcza','turbo','sniezynka','rozszerzenie','podwojna'];
 /* Bonusy: magnes, turbo, śnieżynka i szeroka paletka działają na ILEB kolejnych bomb gracza (w ef jest, ile zostało), a tarcza i podwójna bomba na jedno użycie.
    Liczymy bomby, nie sekundy, bo przy wielu graczach bomba wraca rzadko i bonus na czas mógłby minąć bez śladu.
+   ZYC – po ilu odbiciach znika druga bomba z pary, KOPII – ile takich bomb może latać naraz.
    magnes – każda bomba sama dolatuje do paletki; turbo – moje strzały lecą dużo szybciej; śnieżynka – bomby do mnie zwalniają, także te, które już lecą */
-const ILEB=3,DLUGIE=['magnes','turbo','sniezynka','rozszerzenie'],TURBO=.55,ZIMNO=1.6,SZEROKA=1.6;
+const ILEB=3,ZYC=3,KOPII=2,DLUGIE=['magnes','turbo','sniezynka','rozszerzenie'],TURBO=.55,ZIMNO=1.6,SZEROKA=1.6;
 /* magnes: gdzie bomba lecąca do x1 naprawdę dotknie paletki, której środek jest w p */
 const przyciagnij=(x1,p,szer)=>p+ogr(x1-p,-polowa(szer)*.95,polowa(szer)*.95);
 const ogr=(x,a,b)=>x<a?a:x>b?b:x;
@@ -40,7 +41,7 @@ function silnik(o){ // o: {gracze:[{id,bot}], tryb, bonusy, teraz(), emit(lista)
   const szer=p=>TG(p).szer*(p.ef.rozszerzenie?SZEROKA:1);
   // z biegiem meczu limit prędkości lekko puszcza, żeby dwoje świetnych graczy też kiedyś skończyło
   const limit=p=>TG(p).min*ogr(1-Math.max(0,teraz()-t0-150000)/600000,.68,1);
-  const czasDol=(b,p)=>Math.max(limit(p),TG(p).dol*Math.pow(PRZYSP,b.n)),czasGora=d=>ogr(d*.42,380,1050);
+  const czasDol=(b,p)=>Math.max(limit(p),TG(p).dol*Math.pow(PRZYSP,b.n)),czasGora=d=>ogr(d*.38,300,900),odstep=p=>TG(p).odstep||T.odstep,kopie=()=>[...bomby.values()].filter(q=>q.kopia).length;
   /* najdłużej czekające dzieci mają pierwszeństwo */
   const wgCzekania=l=>l.map(p=>({p,r:los()})).sort((a,b)=>a.p.ost-b.p.ost||a.r-b.r).map(a=>a.p);
   const wybierz=bez=>{const l=L.filter(p=>aktywny(p)&&p!==bez);return wgCzekania(l)[0]||null};
@@ -57,13 +58,13 @@ function silnik(o){ // o: {gracze:[{id,bot}], tryb, bonusy, teraz(), emit(lista)
     b.dol=null;bramki(p);const n=p.bramki.length||1,t=teraz(),we=od?p.bramki.indexOf(od.id):-1;let x0,xr;
     if(we>=0)x0=n===1?ogr(1-(poz==null?.5:poz),.2,.8):(we+.5)/n;else x0=n===3?(los()<.5?1/3:2/3):.5; // nadawca bez swojej bramki wchodzi między bramkami
     xr=x0-(rel||0)*.62+(los()-.5)*(n===1?.62:.46);
-    let d=czasDol(b,p);const turbo=b.turbo,zimno=p.ef.sniezynka?1:0;b.turbo=0;if(turbo)d=Math.max(420,d*TURBO);if(zimno)d*=ZIMNO;
-    let s=Math.max(wej+WEJSCIE,t+p.lag+90);const inne=[...bomby.values()].filter(q=>q!==b&&q.dol&&q.dol.kto===p.id).map(q=>q.dol.t1).concat(p.ochr>t?[p.ochr-T.odstep+150]:[]).sort((a,c)=>a-c);
-    for(const u of inne)if(Math.abs(s+d-u)<T.odstep)s=u+T.odstep-d; // kilka bomb do jednego dziecka: rozłożone w czasie
-    p.ost=t+1e-3*(++kolejka);b.nr=++nrL;b.dol={k:'dol',id:b.id,nr:b.nr,kto:p.id,od:od?od.id:null,we,x0,xr,t0:s,t1:s+d,wej:Math.max(wej,t),kopia:b.kopia,gt:czasGora(czasDol({n:b.n+1},p)),szyb:ogr((TG(p).dol-d)/(TG(p).dol-TG(p).min),0,1),zimno,turbo};
+    let d=czasDol(b,p);const turbo=b.turbo,zimno=p.ef.sniezynka?1:0;b.turbo=0;if(turbo)d=Math.max(360,d*TURBO);if(zimno)d*=ZIMNO;
+    let s=Math.max(wej+WEJSCIE,t+p.lag+90);const inne=[...bomby.values()].filter(q=>q!==b&&q.dol&&q.dol.kto===p.id).map(q=>q.dol.t1).concat(p.ochr>t?[p.ochr-odstep(p)+150]:[]).sort((a,c)=>a-c);
+    for(const u of inne)if(Math.abs(s+d-u)<odstep(p))s=u+odstep(p)-d; // kilka bomb do jednego dziecka: rozłożone w czasie
+    p.ost=t+1e-3*(++kolejka);b.nr=++nrL;b.dol={k:'dol',id:b.id,nr:b.nr,kto:p.id,od:od?od.id:null,we,x0,xr,t0:s,t1:s+d,wej:Math.max(wej,t),kopia:b.kopia,gt:czasGora(czasDol({n:b.n+1},p)),szyb:ogr((TG(p).dol-d)/(TG(p).dol-TG(p).min),0,1),zimno,turbo,zyc:b.zyc};
     wyslij({z:'dol',...b.dol});if(p.bot)bot(b,p);
   }
-  function wpusc(b,bez){const p=wybierz(bez)||wybierz(null);if(!p||L.filter(aktywny).length<2){b.dol=null;b.stoi=true;wyslij({z:'stoi',id:b.id});return}b.stoi=false;doGracza(b,p,null,teraz()+650,0)}
+  function wpusc(b,bez){const p=wybierz(bez)||wybierz(null);if(!p||L.filter(aktywny).length<2){b.dol=null;b.stoi=true;wyslij({z:'stoi',id:b.id});return}b.stoi=false;doGracza(b,p,null,teraz()+450,0)}
   function nowa(bez,n){if(koniec||zwykle()>=ileBomb(zywi().length))return;const b={id:'b'+(++nrB),n:n||0,kopia:false,dol:null,gora:null,turbo:0,trafil:null,nr:0,stoi:false};bomby.set(b.id,b);wpusc(b,bez)}
   /* bot: czasem się spóźni, poza tym celuje w wybraną bramkę */
   function bot(b,p){const x1=zloz(b.dol.xr),h=polowa(szer(p)),blad=ogr(p.blad+.014*b.n+(b.dol.turbo?.28:0)-(b.dol.zimno?.12:0)-(p.ef.rozszerzenie?.08:0),0,.6);let x;
@@ -78,17 +79,17 @@ function silnik(o){ // o: {gracze:[{id,bot}], tryb, bonusy, teraz(), emit(lista)
     if(sam){if(!(p.ochr>t-60)&&aktywny(p)){delete p.ef.tarcza;pomoc='tarcza'}else pomoc='ochrona';r={rel:0,xr:x1}}
     if(!r)return bum(b,p,x1);
     if(!sam){p.odb++;b.n++}b.dol=null;
-    if(b.kopia){bomby.delete(b.id);wyslij({z:'pyk',id:b.id,kto:p.id,x:x1,t,sam,odb:p.odb,ef:{...p.ef}});return}
+    if(b.kopia&&--b.zyc<=0){bomby.delete(b.id);wyslij({z:'pyk',id:b.id,kto:p.id,x:x1,t,sam,odb:p.odb,ef:{...p.ef}});return}
     const n=p.bramki.length||1;if(!sam&&turbo){b.turbo=1;pomoc=pomoc||'turbo'}
-    const poslij=(c,rel,xr)=>{const gt=czasGora(czasDol(c,p))*(c.turbo?TURBO:1),k=zloz(xr),i=bramkaDla(k,n),q=g.get(p.bramki[i]);c.gora={k:'gora',id:c.id,nr:c.nr,kto:p.id,do:q?q.id:null,i,x0:x1,xr,t0:t,t1:t+gt,p:x,odb:p.odb,ef:{...p.ef},pomoc,kopia:c.kopia,turbo:c.turbo};wyslij({z:'gora',...c.gora});
+    const poslij=(c,rel,xr,nowa)=>{const gt=czasGora(czasDol(c,p))*(c.turbo?TURBO:1),k=zloz(xr),i=bramkaDla(k,n),q=g.get(p.bramki[i]);c.gora={k:'gora',id:c.id,nr:c.nr,kto:p.id,do:q?q.id:null,i,x0:x1,xr,t0:t,t1:t+gt,p:x,odb:p.odb,ef:{...p.ef},pomoc,kopia:c.kopia,turbo:c.turbo,nowa};wyslij({z:'gora',...c.gora});
       const cel=q&&aktywny(q)?q:wybierz(p);c.trasa={od:p.id,rel,poz:n===1?k:null};if(!cel||cel===p){c.stoi=true;wyslij({z:'stoi',id:c.id});return}doGracza(c,cel,p,t+gt,rel,c.trasa.poz)};
     if(!b.kopia&&zwykle()>ileBomb(zywi().length)){bomby.delete(b.id);wyslij({z:'pyk',id:b.id,kto:p.id,x:x1,t,sam,odb:p.odb,ef:{...p.ef}});return} // graczy jest już mniej, więc i bomb mniej
-    const kopia=p.ef.podwojna&&!sam&&![...bomby.values()].some(q=>q.kopia);if(kopia)delete p.ef.podwojna;b.trb=b.turbo;poslij(b,r.rel,r.xr);
-    if(kopia){const c={id:'k'+(++nrB),n:b.n,kopia:true,dol:null,gora:null,turbo:b.trb,trafil:null,nr:++nrL,stoi:false};bomby.set(c.id,c);const i=bramkaDla(zloz(r.xr),n),j=n>1?(i+1+Math.floor(los()*(n-1)))%n:0,xr=(j+.5)/n;poslij(c,ogr((xr-x1)/SILA,-1,1),xr)}
+    const zBon=p.ef.podwojna&&kopie()<KOPII,kopia=!sam&&(zBon||o.bonusy&&!b.kopia&&b.n%T.dziel===0&&!kopie());if(kopia&&zBon)delete p.ef.podwojna;b.trb=b.turbo;poslij(b,r.rel,r.xr);
+    if(kopia){const c={id:'k'+(++nrB),n:b.n,kopia:true,dol:null,gora:null,turbo:b.trb,zyc:ZYC,trafil:null,nr:++nrL,stoi:false};bomby.set(c.id,c);const i=bramkaDla(zloz(r.xr),n),j=n>1?(i+1+Math.floor(los()*(n-1)))%n:0,xr=(j+.5)/n;poslij(c,ogr((xr-x1)/SILA,-1,1),xr,1)}
   }
   function bum(b,p,x1){
     p.serca--;const t=b.dol.t1,odpadl=p.serca<=0;bomby.delete(b.id);p.ochr=Math.max(t,teraz())+OCHRONA;if(odpadl){p.odpadl=teraz();p.m=zywi().length+1;p.ef={}}
-    wyslij({z:'bum',id:b.id,kto:p.id,x:x1,t,serca:p.serca,ochr:p.ochr,odpadl,ef:{...p.ef}});if(odpadl)zwolnij(p);if(spr())return;if(!b.kopia)za(900,()=>nowa(p,Math.floor(b.n/2))) // po wybuchu chwila oddechu: następna bomba ma połowę rozpędu poprzedniej
+    wyslij({z:'bum',id:b.id,kto:p.id,x:x1,t,serca:p.serca,ochr:p.ochr,odpadl,ef:{...p.ef}});if(odpadl)zwolnij(p);if(spr())return;if(!b.kopia)za(600,()=>nowa(p,Math.floor(b.n/2))) // po wybuchu chwila oddechu: następna bomba ma połowę rozpędu poprzedniej
   }
   function spr(){const z=zywi();if(koniec||z.length>1)return koniec;koniec=true;if(z[0])z[0].m=1;bomby.clear();bon=[];wyslij({z:'koniec',wyg:z[0]?z[0].id:null,rank:ranking()});return true}
   const ranking=()=>[...L].sort((a,b)=>(a.m||1)-(b.m||1)||b.odb-a.odb).map((p,i)=>({id:p.id,odb:p.odb,serca:Math.max(0,p.serca),m:i+1}));
@@ -100,8 +101,8 @@ function silnik(o){ // o: {gracze:[{id,bot}], tryb, bonusy, teraz(), emit(lista)
   /* bonusy spadają na planszę jednego dziecka; łapie się je paletką */
   function bonus(){
     if(koniec)return;const a=L.filter(p=>aktywny(p)&&!bon.some(q=>q.kto===p.id));if(a.length&&bon.length<2){
-      const p=a[Math.floor(los()*a.length)],dw=[...bomby.values()].some(q=>q.kopia)||L.some(q=>q.ef.podwojna),moz=BONUSY.filter(k=>!(k==='podwojna'&&dw)&&!p.ef[k]),typ=moz[Math.floor(los()*moz.length)]||'tarcza',t=teraz()+200,q={z:'bon',nr:++nrBon,kto:p.id,typ,x:.16+los()*.68,t0:t,t1:t+T.bon,ma:null};bon.push(q);wyslij({...q});if(p.bot)za(T.bon,()=>{if(bon.includes(q))zlap(q,los()<.6?q.x:-9)})}
-    za(ogr(17000/Math.max(2,L.filter(aktywny).length),3200,8000)*(.8+los()*.4),bonus)}
+      const p=a[Math.floor(los()*a.length)],moz=BONUSY.concat('podwojna','podwojna').filter(k=>!p.ef[k]),typ=moz[Math.floor(los()*moz.length)]||'tarcza',t=teraz()+200,q={z:'bon',nr:++nrBon,kto:p.id,typ,x:.16+los()*.68,t0:t,t1:t+T.bon,ma:null};bon.push(q);wyslij({...q});if(p.bot)za(T.bon,()=>{if(bon.includes(q))zlap(q,los()<.6?q.x:-9)})}
+    za(ogr(13000/Math.max(2,L.filter(aktywny).length),2600,6000)*(.8+los()*.4),bonus)}
   function zlap(q,x){bon=bon.filter(b=>b!==q);const p=g.get(q.kto);if(!p||!aktywny(p)||Math.abs(q.x-x)>szer(p)/2+.06){wyslij({z:'bon0',nr:q.nr,kto:q.kto});return}
     p.ef[q.typ]=DLUGIE.includes(q.typ)?ILEB:1;wyslij({z:'bon1',nr:q.nr,kto:p.id,typ:q.typ,ef:{...p.ef}});if(q.typ==='sniezynka')zamroz(p)}
   /* śnieżynka zwalnia też bomby, które już lecą; zostawia tylko te tuż przed paletką, bo telefon mógł je już odbić */

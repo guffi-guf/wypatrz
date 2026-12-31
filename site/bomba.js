@@ -116,7 +116,7 @@ function zdarz(e){
   switch(e.z){
     case 'bramki':if(m){m.bramki=e.b;m.brT=n}break;
     case 'dol':{const l=G.loty[e.id]||(G.loty[e.id]={});l.kopia=e.kopia;l.stoi=false;l.dol=e;l.zgl=false;l.nr=e.nr;if(!e.zm){l.zap=l.wyl=false;l.mg=0}else if(l.gora&&l.gora.pred)l.gora=null;l.seed=l.seed||Math.random()*9;break}
-    case 'gora':{const l=G.loty[e.id]||(G.loty[e.id]={seed:Math.random()*9});l.kopia=e.kopia;const st=l.gora;if(st&&st.pred&&st.nr===e.nr&&tu){const a=mig(st),b=mig(e);l.dx=a.x-b.x;l.dy=a.y-b.y;l.blad=n;l.gora={...e,byl:1}}else{l.gora={...e};if(tu)odbicieTu(e.x0,e,m)}if(tu&&e.kopia)napis('podwojna','Dwie bomby!');if(l.dol&&l.dol.nr===e.nr)l.dol=null;if(e.pomoc==='tarcza'||e.pomoc==='ochrona'){if(tu&&!(st&&st.pred)){dz('tarcza');if(e.pomoc==='tarcza')napis('tarcza','Tarcza uratowała!')}if(m)m.tar=n}break}
+    case 'gora':{const l=G.loty[e.id]||(G.loty[e.id]={seed:Math.random()*9});l.kopia=e.kopia;const st=l.gora;if(st&&st.pred&&st.nr===e.nr&&tu){const a=mig(st),b=mig(e);l.dx=a.x-b.x;l.dy=a.y-b.y;l.blad=n;l.gora={...e,byl:1}}else{l.gora={...e};if(tu)odbicieTu(e.x0,e,m)}if(tu&&e.nowa)napis('podwojna','Dwie bomby!');if(l.dol&&l.dol.nr===e.nr)l.dol=null;if(e.pomoc==='tarcza'||e.pomoc==='ochrona'){if(tu&&!(st&&st.pred)){dz('tarcza');if(e.pomoc==='tarcza')napis('tarcza','Tarcza uratowała!')}if(m)m.tar=n}break}
     case 'bum':{delete G.loty[e.id];if(!m)break;m.serca=e.serca;m.ochr=e.ochr;m.oj=n;if(tu){const x=px(e.x),y=U.py;trz=n;napisy.push({t:n,x:ogr(x,U.x0+U.bw*.28,U.x0+U.bw*.72),y:U.py-U.bw*.30,typ:'bum'});sypnij(x,y-10,70,560*U.sk,'k');sypnij(x,y-10,24,420*U.sk,'i','#ffb52e');dz('bum');if(ja){wibr([90,50,60]);serca()}}else{dz('bumcik');bramkaIskry(e.kto,14,'k')}if(ja){if(e.odpadl)odpadlem();else if(e.serca===1)mow('serce')}else if(e.odpadl&&czyja===e.kto)nastepny();break}
     case 'pyk':{delete G.loty[e.id];if(tu){sypnij(px(e.x),U.py-U.ph,18,300*U.sk,'i','#ff9ad0');dz('pyk');if(m)m.odbT=n}break}
     case 'stoi':{const l=G.loty[e.id]||(G.loty[e.id]={});l.stoi=true;l.dol=null;break}
@@ -146,7 +146,7 @@ const poziomG=p=>S.WGR[p.wiek]||S.TRYBY[G.tryb],ma=(p,k)=>!!(p.ef&&p.ef[k]),szer
 function trafila(l){
   const d=l.dol,p=P_(G.ja),w=szer(p),turbo=ma(p,'turbo')?1:0;l.zgl=true;let x1=S.zloz(d.xr),r=S.odbicie(x1,p.x,w);const tarcza=p.ef.tarcza||p.ochr>d.t1-60;
   if(!r&&ma(p,'magnes')){x1=S.przyciagnij(x1,p.x,w);r=S.odbicie(x1,p.x,w)}const sam=!r&&tarcza;if(sam)r={rel:0,xr:x1};
-  if(r&&!l.kopia){const n=p.bramki.length||1;l.gora={k:'gora',id:l.dol.id,nr:d.nr,kto:p.id,i:S.bramkaDla(S.zloz(r.xr),n),x0:x1,xr:r.xr,t0:d.t1,t1:d.t1+(d.gt||700)*(turbo&&!sam?S.TURBO:1),turbo:sam?0:turbo,pred:1};l.dol=null;if(sam){p.tar=perf();dz('tarcza');if(!(p.ochr>d.t1-60))napis('tarcza','Tarcza uratowała!')}odbicieTu(x1,l.gora,p)}
+  if(r&&!(l.kopia&&!(d.zyc>1))){const n=p.bramki.length||1;l.gora={k:'gora',id:l.dol.id,nr:d.nr,kto:p.id,i:S.bramkaDla(S.zloz(r.xr),n),x0:x1,xr:r.xr,t0:d.t1,t1:d.t1+(d.gt||700)*(turbo&&!sam?S.TURBO:1),turbo:sam?0:turbo,pred:1};l.dol=null;if(sam){p.tar=perf();dz('tarcza');if(!(p.ochr>d.t1-60))napis('tarcza','Tarcza uratowała!')}odbicieTu(x1,l.gora,p)}
   const m={id:d.id,nr:d.nr,x:+p.x.toFixed(4)};if(G.rodzaj==='boty')G.sil.trafienie(p.id,m.id,m.nr,m.x);else wyslij({t:'bom:traf',...m});
 }
 /* ---------- rysowanie ---------- */
@@ -240,10 +240,10 @@ function naglowek(){const p=P_(G.ja)||P_(czyja);Q('#boJa img').src=`${IMG}g_${p.
 function serca(cicho_){const p=P_(G.ja),n=p?p.serca:0;Q('#boS').setAttribute('aria-label','Serca: '+n);[...Q('#boS').children].forEach((e,i)=>{e.classList.toggle('nie',i>=n)})}
 function doPokazu(od){G.stan='pokaz';G.od=od;R.classList.add('pokaz');mow('przyklad')}
 function doOdliczania(od){R.classList.remove('pokaz');milcz();G.loty={};G.dem=null;G.stan='odlicz';G.od=od==null?teraz():od;nLicz=-1;cel=palX==null?.5:cel}
-function graj(){G.stan='gra';G.od=teraz();G.sil=S.silnik({gracze:G.L.map(id=>({id,bot:id!==G.ja})),tryb:G.tryb,bonusy:G.bonusy,teraz:()=>vt,zapas:60,emit:l=>l.forEach(zdarz)});G.sil.start()}
+function graj(){G.stan='gra';G.od=teraz();G.sil=S.silnik({gracze:G.L.map(id=>({id,bot:id!==G.ja,wiek:G.P[id].wiek})),tryb:G.tryb,bonusy:G.bonusy,teraz:()=>vt,zapas:60,emit:l=>l.forEach(zdarz)});G.sil.start()}
 const IMI=['Leon','Maja','Kuba','Zosia','Franek','Hania','Antek','Ola'];
 function zBotami(){lsSet('wypatrz.bomba.boty',ile);lsSet('wypatrz.bomba.tryb',tryb);lsSet('wypatrz.bomba.bonusy',bonusy);closeOnline();closeMemo();closeQz();closeKal();rozlacz();au();dz('klik');const inne=ZWK.filter(z=>z!==zw),ja=mName()||'Ty',im=IMI.filter(n=>n!==ja);
-  nowyMecz({rodzaj:'boty',ja:'ja',gracze:[{id:'ja',name:ja,zw},...Array.from({length:ile},(_,i)=>({id:'b'+i,name:im[i],zw:['mis','panda','zaba','krolik','kot','pingwin','jez','lis'].filter(z=>z!==zw)[i]}))],tryb,bonusy});vt=1000;['przyklad','serce','odpadl','wygrana','koniec'].forEach(n=>nagr(n).catch(()=>{}));if(byloPokaz)doOdliczania();else{byloPokaz=true;doPokazu(teraz())}}
+  nowyMecz({rodzaj:'boty',ja:'ja',gracze:[{id:'ja',name:ja,zw,wiek:tryb==='latwy'&&typeof latGracza!=='undefined'&&grupaWieku(latGracza)==='maly'?'maly':''},...Array.from({length:ile},(_,i)=>({id:'b'+i,name:im[i],zw:['mis','panda','zaba','krolik','kot','pingwin','jez','lis'].filter(z=>z!==zw)[i]}))],tryb,bonusy});vt=1000;['przyklad','serce','odpadl','wygrana','koniec'].forEach(n=>nagr(n).catch(()=>{}));if(byloPokaz)doOdliczania();else{byloPokaz=true;doPokazu(teraz())}}
 /* ---------- kibicowanie ---------- */
 function odpadlem(){mow('odpadl');setTimeout(()=>{if(!G||G.stan!=='gra')return;R.classList.add('kibic');Q('#boKi').classList.toggle('boty',G.rodzaj==='boty');Q('#boKt').textContent=G.rodzaj==='boty'?'Od nowa':'Zmień';nastepny()},1250)}
 function nastepny(){if(!G)return;const z=G.L.filter(id=>zyje(P_(id))&&P_(id).on!==false&&id!==G.ja);if(!z.length)return;const i=G.L.indexOf(czyja),k=[...G.L.slice(i+1),...G.L.slice(0,i+1)].find(id=>z.includes(id));if(P_(G.ja)&&zyje(P_(G.ja)))return;czyja=k;const p=P_(k);p.x=p.xc==null?.5:p.xc;Q('#boKi b').textContent=p.name;for(const l of Object.values(G.loty)){l.wyl=l.zap=true}}
