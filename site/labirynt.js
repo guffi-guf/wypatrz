@@ -15,11 +15,11 @@ const ik={glos:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h
 const kal=n=>`<img src="img/kal/${n}.webp" alt="">`,kul=(...k)=>`<i class="laku">${k.map(c=>`<u style="background:${c}"></u>`).join('')}</i>`;
 const TIK={mix:'<b class="lagl">?!</b>',kolory:kul('#f0323c','#ffd21f','#2b7fff'),ksztalty:'<svg viewBox="0 0 60 34" aria-hidden="true"><circle cx="12" cy="19" r="10" fill="#2b7fff"/><path d="M34 7l11 21H23z" fill="#ff8a1c"/><rect x="42" y="11" width="16" height="16" rx="2" fill="#34b944"/></svg>',liczenie:`<i class="laku">${ik.jab.repeat(3)}</i>`,litery:'<b class="lagl">A B</b>',gloski:'<b class="lagl">M…</b>',dodawanie:'<b class="lagl">2+3</b>',mnozenie:'<b class="lagl">6×7</b>',ortografia:'<b class="lagl">ó/u</b>',angielski:'<b class="lagl">dog</b>'};
 const X_=w=>`<button type="button" class="laz" data-w="${w}" aria-label="Zamknij">×</button>`,wyb=g=>`<div class="lawi" role="group" aria-label="Wiek">${Object.entries(P.WIEK).filter(([,w])=>!w.czyta).map(([k,w])=>`<button type="button" data-wiek="${k}" data-g="${g}">${w.n}</button>`).join('')}</div><div class="late" data-g="${g}" role="group" aria-label="Temat"></div>`;
-D.body.insertAdjacentHTML('beforeend',`<section id="lab" aria-label="Labirynt Jeżyka"><canvas id="laC"></canvas>
- <div id="laH"><div id="laKr"></div><div id="laJ">${ik.jab}<b>0</b></div><button type="button" id="laM" aria-label="Przerwa">${ik.menu}</button></div>
- <button type="button" id="laPy" data-w="powtorz"><i>${ik.glos}</i><b></b></button><div id="laNa" role="status"></div>
- <div class="lab" id="laW"><div class="kar">${X_('zamknij')}<h2>Labirynt Jeżyka</h2><div id="laOb"><img src="${IMG}jez.webp" alt=""><img src="${IMG}domek.webp" alt=""></div><p>Zaprowadź jeżyka do domku! Dobra odpowiedź rozgania chmury.</p>${wyb('ja')}<button type="button" class="lag" data-w="graj">Gramy!</button><div class="la2"><button type="button" class="laj" data-w="online">Przewodnik<small>na 2 telefony</small></button><button type="button" class="laj" data-w="zasady">${ik.glos}Zasady</button></div></div></div>
- <div class="lab" id="laO"><div class="kar">${X_('menu')}<h2>Przewodnik</h2><p>Jedno dziecko prowadzi jeżyka we mgle. Drugie widzi drogę i pytania i mówi, którędy iść. Potem zmiana!</p><button type="button" class="lag" data-w="nowy">Załóż pokój</button><p class="wolub">albo dołącz do znajomych</p><form class="woj"><input id="laKo" maxlength="4" placeholder="KOD" aria-label="Kod pokoju" autocomplete="off" autocapitalize="characters" spellcheck="false"><button disabled>Dołącz</button></form><p class="woe" id="laE" role="alert"></p></div></div>
+D.body.insertAdjacentHTML('beforeend',`<section id="lab" aria-label="Labirynt przygód"><canvas id="laC"></canvas>
+ <div id="laH"><div id="laKr" aria-label="Postęp pytań"></div><div id="laJ">${ik.jab}<b>0</b></div><button type="button" id="laM" aria-label="Przerwa">${ik.menu}</button></div>
+ <button type="button" id="laPy" data-w="powtorz"><i>${ik.glos}</i><b></b></button><div id="laNa" role="status"></div><div id="laOdp" role="group" aria-label="Wybierz odpowiedź" hidden></div>
+ <div class="lab" id="laW"><div class="kar">${X_('zamknij')}<h2>Labirynt przygód</h2><div id="laOb"><img id="laAvatar" src="${IMG}jez.webp" alt="Twój awatar"><img src="${IMG}domek.webp" alt=""></div><p>Poprowadź swojego awatara do domku! Odpowiadaj na pytania, aby otwierać kolejne przejścia.</p>${wyb('ja')}<button type="button" class="lag" data-w="graj">Gramy!</button><div class="la2"><button type="button" class="laj" data-w="online">Przewodnik<small>na 2 telefony</small></button><button type="button" class="laj" data-w="zasady">${ik.glos}Zasady</button></div></div></div>
+ <div class="lab" id="laO"><div class="kar">${X_('menu')}<h2>Przewodnik</h2><p>Jedno dziecko prowadzi swojego awatara we mgle. Drugie widzi drogę i pytania i mówi, którędy iść. Potem zmiana!</p><button type="button" class="lag" data-w="nowy">Załóż pokój</button><p class="wolub">albo dołącz do znajomych</p><form class="woj"><input id="laKo" maxlength="4" placeholder="KOD" aria-label="Kod pokoju" autocomplete="off" autocapitalize="characters" spellcheck="false"><button disabled>Dołącz</button></form><p class="woe" id="laE" role="alert"></p></div></div>
  <div class="lab" id="laP"><div class="kar">${X_('wyjdz')}<div id="laKq"><div><p class="wok">Kod pokoju</p><div id="laKod"></div><button type="button" class="laj" data-w="link" id="laLi">Wyślij link</button></div><div id="laQr"></div></div><div id="laPl"></div><div id="laOp">${wyb('pokoj')}</div><p id="laMs"></p><button type="button" class="lag" data-w="start" id="laSt">Start</button></div></div>
  <div class="lab" id="laRo"><div class="kar"><h2></h2><div id="laRi"></div><p></p></div></div>
  <div class="lab" id="laR"><div class="kar"><h2></h2><div id="laGw"></div><div id="laRk"></div><p id="laPk"></p><p id="laRm"></p><button type="button" class="lag" data-w="dalej" id="laDa">Następny labirynt</button><button type="button" class="laj" data-w="zmien" id="laZm">Zmień pytania</button><button type="button" class="laj" data-w="wyjdz">Wyjdź</button></div></div>
@@ -27,7 +27,14 @@ D.body.insertAdjacentHTML('beforeend',`<section id="lab" aria-label="Labirynt Je
 const R=Q('#lab'),C=Q('#laC'),X=C.getContext('2d'),okno=id=>D.querySelectorAll('#lab .lab').forEach(e=>e.classList.toggle('on','#'+e.id===id));
 /* ---------- grafika ---------- */
 const O={};function obr(n,src){if(!O[n]){O[n]=new Image();O[n].src=src||IMG+n+'.webp'}return O[n]}const jest=i=>i&&i.complete&&i.naturalWidth>0;
-function wczytaj(){for(const k of['przod','tyl','bok'])for(let i=0;i<4;i++)obr(`j_${k}_${i}`);for(const n of['k_1','k_2','k_3','domek','liscie','o_kwiaty','o_grzyby','o_staw','o_pien','o_drzewo'])obr(n);obr('morze','img/mapa/morze.webp');for(const z of ZNAK)obr('g_'+z,`img/bomba/g_${z}_rad.webp`)}
+const poprawnyAv=a=>Number.isInteger(a)&&a>=0&&a<10;
+const profilAv=()=>typeof avSel!=='undefined'&&poprawnyAv(avSel)?avSel:-1;
+// Obrazki są dokładnie tymi samymi awatarami, które wybiera się w profilu.
+const awatarSrc=a=>poprawnyAv(a)?`img/av${a+1}.webp`:IMG+'jez.webp';
+const awatarObr=a=>poprawnyAv(a)?obr('profil_'+a,awatarSrc(a)):null;
+const awatarRundy=()=>N.room&&N.room.players.find(p=>p.id===N.room.kto)?.av;
+function pokazAwatar(){const a=Q('#laAvatar');if(a)a.src=awatarSrc(profilAv());awatarObr(profilAv())}
+function wczytaj(){awatarObr(G?G.av:profilAv());for(const k of['przod','tyl','bok'])for(let i=0;i<4;i++)obr(`j_${k}_${i}`);for(const n of['k_1','k_2','k_3','domek','liscie','o_kwiaty','o_grzyby','o_staw','o_pien','o_drzewo'])obr(n);obr('morze','img/mapa/morze.webp');for(const z of ZNAK)obr('g_'+z,`img/bomba/g_${z}_rad.webp`)}
 /* ---------- stan ---------- */
 const N={ws:null,on:false,room:null,you:null,key:'',code:'',hb:0,tries:0};
 let G=null; // {m, post, rola:'sam'|'idzie'|'mapa', stan:'gra'|'dom'|'wynik', nr, q (numer aktywnego pytania albo -1), kol:[]}
@@ -51,23 +58,33 @@ let blok=null;async function czuwaj(on){try{if(!on){if(blok){blok.release().catc
 const kx=c=>c%G.m.W,ky=c=>Math.floor(c/G.m.W),sx=c=>U.x0+(kx(c)+.5)*U.k,sy=c=>U.y0+(ky(c)+.5)*U.k;
 function uklad(){
   vw=R.clientWidth;vh=R.clientHeight;if(!vw)return;dpr=Math.min(2.5,window.devicePixelRatio||1,Math.max(1,Math.sqrt(3e6/(vw*vh))));C.width=Math.round(vw*dpr);C.height=Math.round(vh*dpr);if(!G)return;
-  const {W,H:Hh}=G.m,hud=Q('#laH').offsetHeight||62,mapa=G.rola==='mapa',gora=hud;let k=Math.min((vw-14)/(W+.24),104);if(vw>vh)k=Math.min(k,Math.max(58,vh/7.2));if(k<54)k=ogr(vw*.165,54,66); // szeroki labirynt nie maleje, tylko wystaje poza ekran, a kamera jedzie za jeżykiem
+  const {W,H:Hh}=G.m,hud=Q('#laH').offsetHeight||62,mapa=G.rola==='mapa',gora=hud;let k=Math.min((vw-14)/(W+.84),112);if(vw>vh)k=Math.min(k,Math.max(58,vh/7.2));if(k<54)k=ogr(vw*.165,54,66); // szeroki labirynt nie maleje, tylko wystaje poza ekran, a kamera jedzie za jeżykiem
  
-  const sw=W*k,wys=(Hh+1.75)*k,sz=Math.max(vw,sw+k*.9);U={k,sz,x0:(sz-sw)/2,y0:1.45*k,wys,hud,gora,kw:k*.70,mapa};swiat=null;pary=null;kamY=null;kamera(1)}
-function kamera(dt){if(!U)return;const min=-U.gora,max=Math.max(min,U.wys+10-vh);let c;if(U.wys<=vh-U.gora)c=-(U.gora+(vh-U.gora-U.wys)/2);else c=ogr((H?H.y:0)-vh*.60,min,max);const d=ogr((H?H.x:0)-vw/2,0,U.sz-vw),t=1-Math.exp(-dt/.22),raz=kamY==null||dt===1;kamY=raz?c:kamY+(c-kamY)*t;kamX=raz?d:kamX+(d-kamX)*t}
+  const sw=W*k,wys=(Hh+2.35)*k,sz=Math.max(vw,sw+k*.96);U={k,sz,x0:(sz-sw)/2,y0:1.45*k,wys,hud,gora,kw:k*.73,mapa};swiat=null;pary=null;kamY=null;kamera(1)}
+function kamera(dt){if(!U)return;const min=-U.gora,max=Math.max(min,U.wys+10-vh);let c;if(U.wys<=vh-U.gora)c=-(U.gora+(vh-U.gora-U.wys)/2);else c=ogr((H?H.y:0)-vh*(G.q>=0&&G.rola==='sam'?.47:.60),min,max);const d=ogr((H?H.x:0)-vw/2,0,U.sz-vw),t=1-Math.exp(-dt/.22),raz=kamY==null||dt===1;kamY=raz?c:kamY+(c-kamY)*t;kamX=raz?d:kamX+(d-kamX)*t}
 /* świat rysujemy raz: wyspa, żywopłot i wycięte w nim ścieżki; żywopłot ma wysokość, więc od góry widać jego ścianę */
 function rysSwiat(){
   const m=G.m,k=U.k,c=D.createElement('canvas'),z=Math.min(dpr,2);c.width=Math.ceil(U.sz*z);c.height=Math.ceil((U.wys+k*.4)*z);const x=c.getContext('2d');x.scale(z,z);const los=S.losy(m.ziarno+5),x0=U.x0-k*.10,y0=U.y0-k*.10,w=m.W*k+k*.20,h=m.H*k+k*.20,r=k*.34,L=O.liscie;
   const lisc=(cx,ciem)=>{const p=jest(L)?cx.createPattern(L,'repeat'):null;if(p){const s=k*2.6/L.naturalWidth;p.setTransform(new DOMMatrix().scale(s*(ciem?.8:1)));cx.fillStyle=p}else cx.fillStyle=ciem?'#2c7a35':'#4bb049'};
-  x.save();x.shadowColor='rgba(0,50,90,.4)';x.shadowBlur=18*z;x.shadowOffsetY=6*z;x.fillStyle='#ffe7ad';x.beginPath();x.roundRect(x0-k*.16,y0-k*.16,w+k*.32,h+k*.46,r+k*.16);x.fill();x.restore();
-  lisc(x,1);x.beginPath();x.roundRect(x0,y0+k*.14,w,h,r);x.fill();x.fillStyle='rgba(8,50,24,.42)';x.fill();lisc(x);x.beginPath();x.roundRect(x0,y0,w,h,r);x.fill();x.fillStyle='rgba(134,226,96,.26)';x.fill();
-  // ścieżki
-  const sc=(g,dy)=>{g.lineWidth=U.kw;g.lineCap=g.lineJoin='round';g.beginPath();for(const a of m.zyje)for(const b of m.pol[a])if(b>a){g.moveTo(sx(a),sy(a)+dy);g.lineTo(sx(b),sy(b)+dy)}g.stroke()},war=()=>{const q=D.createElement('canvas');q.width=c.width;q.height=c.height;const g=q.getContext('2d');g.scale(z,z);return[q,g]};
-  const[A1,a]=war();a.strokeStyle='#000';sc(a,0);a.globalCompositeOperation='source-in';lisc(a,1);a.fillRect(0,0,U.sz,U.wys+k);a.globalCompositeOperation='source-atop';a.fillStyle='rgba(6,46,22,.50)';a.fillRect(0,0,U.sz,U.wys+k);
-  const[B1,b]=war();b.strokeStyle='#000';sc(b,k*.17);b.globalCompositeOperation='source-in';b.fillStyle='#f7dfa6';b.fillRect(0,0,U.sz,U.wys+k);b.globalCompositeOperation='source-atop';for(let i=0;i<m.W*m.H*26;i++){b.fillStyle=['#e9c987','#fff0c9','#dcb673','#f3d597'][i%4];const q=k*(.012+los()*.028);b.beginPath();b.ellipse(U.x0+los()*m.W*k,U.y0+los()*m.H*k,q*1.3,q,0,0,7);b.fill()}
+  // Skała wyspy, jasna linia piany i przestrzenny taras. Korytarze nadal mają tę samą siatkę kolizji.
+  const obrys=(dy,pad=0)=>{x.beginPath();x.roundRect(x0-pad,y0+dy-pad,w+2*pad,h+2*pad,r+pad)};
+  x.save();x.shadowColor='#07537770';x.shadowBlur=18;x.shadowOffsetY=9;obrys(k*.43,k*.30);x.fillStyle='#22cfc9';x.fill();x.restore();
+  obrys(k*.46,k*.25);x.strokeStyle='#c8ffffcf';x.lineWidth=k*.09;x.stroke();
+  const skala=x.createLinearGradient(0,y0,0,y0+h+k*.52);skala.addColorStop(0,'#e1a15b');skala.addColorStop(.7,'#cd8040');skala.addColorStop(1,'#804321');
+  obrys(k*.43,k*.14);x.fillStyle=skala;x.fill();
+  // Okrągłe, cieniowane fragmenty skały na brzegu wyspy.
+  for(let j=0;j<m.W*5;j++){const px=x0+(j+.5)/(m.W*5)*w,py=y0+h+k*(.20+los()*.12),rr=k*(.13+los()*.07),g=x.createRadialGradient(px-rr*.3,py-rr*.5,0,px,py,rr);g.addColorStop(0,'#f8be76');g.addColorStop(.55,'#c87a3d');g.addColorStop(1,'#814721');x.fillStyle=g;x.beginPath();x.ellipse(px,py,rr,rr*1.14,0,0,TAU);x.fill()}
+  obrys(k*.13,k*.14);x.fillStyle='#e7ae65';x.fill();
+  obrys(k*.02,k*.12);x.fillStyle='#ffe2a1';x.fill();
+  lisc(x,1);obrys(k*.19);x.fill();x.fillStyle='rgba(8,50,24,.35)';x.fill();
+  lisc(x);obrys(0);x.fill();x.fillStyle='rgba(156,235,65,.19)';x.fill();
+  // Górny brzeg krzewów, światło od lewej i piaskowy korytarz w zagłębieniu.
+  const sc=(g,dy,kw=U.kw)=>{g.lineWidth=kw;g.lineCap=g.lineJoin='round';g.beginPath();for(const a of m.zyje)for(const b of m.pol[a])if(b>a){g.moveTo(sx(a),sy(a)+dy);g.lineTo(sx(b),sy(b)+dy)}g.stroke()},war=()=>{const q=D.createElement('canvas');q.width=c.width;q.height=c.height;const g=q.getContext('2d');g.scale(z,z);return[q,g]};
+  x.strokeStyle='#c1e45780';sc(x,-k*.05,U.kw+k*.065);
+  const[A1,a]=war();a.strokeStyle='#000';sc(a,0);a.globalCompositeOperation='source-in';lisc(a,1);a.fillRect(0,0,U.sz,U.wys+k);a.globalCompositeOperation='source-atop';a.fillStyle='rgba(44,43,9,.56)';a.fillRect(0,0,U.sz,U.wys+k);
+  const[B1,b]=war();b.strokeStyle='#000';sc(b,k*.19);b.globalCompositeOperation='source-in';const piasek=b.createLinearGradient(0,y0,0,y0+h);piasek.addColorStop(0,'#ffd891');piasek.addColorStop(.55,'#ffe9b5');piasek.addColorStop(1,'#fbc97e');b.fillStyle=piasek;b.fillRect(0,0,U.sz,U.wys+k);b.globalCompositeOperation='source-atop';for(let i=0;i<m.W*m.H*35;i++){b.fillStyle=['#a86b3833','#fff7dbb0','#d4945160','#f3d597'][i%4];const q=k*(.008+los()*.019);b.beginPath();b.ellipse(U.x0+los()*m.W*k,U.y0+los()*m.H*k,q*1.3,q,0,0,7);b.fill()}
   b.globalCompositeOperation='destination-in';b.setTransform(1,0,0,1,0,0);b.drawImage(A1,0,0);
   x.save();x.setTransform(1,0,0,1,0,0);x.drawImage(A1,0,0);x.drawImage(B1,0,0);x.restore();
-  // jasny brzeg żywopłotu i cień pod ścianą
   // ozdoby tam, gdzie nie ma ścieżek, i kwiatki na żywopłocie
   const kwi=(X0,Y0,s,kk)=>{x.fillStyle='rgba(6,46,22,.35)';x.beginPath();x.arc(X0,Y0+s*.4,s*1.1,0,7);x.fill();x.fillStyle=kk;for(let i=0;i<5;i++){const t=i*1.2566;x.beginPath();x.arc(X0+Math.cos(t)*s*.75,Y0+Math.sin(t)*s*.75,s*.55,0,7);x.fill()}x.fillStyle='#ffb52e';x.beginPath();x.arc(X0,Y0,s*.42,0,7);x.fill()};
   const oz=['o_kwiaty','o_grzyby','o_drzewo','o_staw','o_pien','o_kwiaty'];let i=Math.floor(los()*6);for(let q=0;q<m.W*m.H;q++)if(!m.zyje.has(q)){const o=O[oz[i++%6]],s=k*(1.04+los()*.10);if(jest(o))x.drawImage(o,sx(q)-s/2,sy(q)-s*.54,s,s)}
@@ -115,13 +132,48 @@ function odpowiedz(o,s){
   else if(o.r==='img'){const i=obr(o.v,o.v);if(jest(i)){const q=s*.86;X.drawImage(i,-q/2,-q/2,q,q)}}
   else tekst(o.v,0,s*.03,s*(o.v.length>2?.42:.58),'#0b1a4a',s*.84)}
 /* tabliczki na drogach */
+// W trybie solo można również dotknąć dużej odpowiedzi u dołu ekranu.
+// Wybór uruchamia dokładnie ten sam ruch po korytarzu i tę samą walidację co przesuwanie palcem.
+const kolNaz={'#f0323c':'czerwony','#2b7fff':'niebieski','#ffd21f':'żółty','#34b944':'zielony','#ff8a1c':'pomarańczowy','#8f4df0':'fioletowy','#ff6fb5':'różowy','#9a5b2c':'brązowy'};
+const ksNaz={kolo:['●','koło'],kwadrat:['■','kwadrat'],trojkat:['▲','trójkąt'],serce:['♥','serce'],gwiazda:['★','gwiazda'],prostokat:['▬','prostokąt'],ksiezyc:['☾','księżyc'],kwiatek:['✿','kwiatek']};
+function trescOdp(o){
+  if(o.r==='kol')return [kolNaz[o.v]||'kolor',`<i class="laKol" style="--farba:${o.v}"></i>`];
+  if(o.r==='ks'){const a=ksNaz[o.v];return [a[1],`<b class="laSymbol" style="color:${KSK[o.v]}">${a[0]}</b>`]}
+  if(o.r==='jab')return [o.v+' jabłek',`<span class="laJablka">${ik.jab.repeat(o.v)}</span>`];
+  if(o.r==='img')return [o.n||'obrazek',`<img src="${esc(o.v)}" alt="">`];
+  return [o.v,`<b class="laSymbol">${esc(o.v)}</b>`]
+}
+let kluczOdp='';
+function gotowyOdp(q){
+  if(!G||!H||G.rola!=='sam'||G.stan!=='gra'||kret||!q)return false;
+  const c=H.b==null?H.a:H.b;
+  return c===q.v||c===q.przed
+}
+function wybierzOdp(nr){
+  const q=G?.m.pyt[G.q],d=q?.drogi.find(v=>v.nr===nr);
+  if(!gotowyOdp(q)||!d||G.post.Q[G.q].zamk.has(nr))return false;
+  if(R.querySelector('.lab.on'))return false;
+  palec=null;bez=teraz();return idz(d.c)
+}
+function pasekOdp(){
+  const p=Q('#laOdp'),q=G?.m.pyt[G.q],on=!!(q&&G.rola==='sam'&&G.stan==='gra');
+  p.hidden=!on;if(!on){kluczOdp='';return}
+  const zam=G.post.Q[G.q].zamk,klucz=G.m.ziarno+':'+G.q+':'+[...zam].join(',');
+  if(klucz!==kluczOdp){kluczOdp=klucz;p.innerHTML=q.drogi.map(d=>{const [n,t]=trescOdp(d.odp);return `<button type="button" class="laBrama" data-odp="${d.nr}" aria-label="${esc(n)}"${zam.has(d.nr)?' disabled':''}>${t}</button>`}).join('')}
+  const got=gotowyOdp(q);for(const b of p.querySelectorAll('button'))b.disabled=!got||zam.has(+b.dataset.odp)
+}
 function tabliczki(n){
   const m=G.m,k=U.k;m.pyt.forEach((q,i)=>{const s=G.post.Q[i];if(s.zrobione&&!G.znik[i]||!G.odk.has(q.v))return;const zn=G.znik[i]?(n-G.znik[i])/450:0;if(zn>1)return;
     for(const d of q.drogi){const x=sx(d.c),y=sy(d.c),zam=s.zamk.has(d.nr),akt=s.zadane,t=ogr((n-(G.pok[i]||n))/320,0,1),e=akt?1+.35*Math.sin(t*Math.PI)*(1-t):1,b=k*(akt?.86:.50)*e*(zam?.62:1)*(d.dobra&&zn?1+zn*.4:1);if(zn&&!d.dobra)continue;
       X.save();X.translate(x,y-(d.dobra&&zn?zn*k*.9:0)-k*.03+(akt&&!zam?Math.sin(n*.004+d.nr*2)*k*.018:0));if(zn)X.globalAlpha=1-zn;if(zam){X.rotate(.22);X.globalAlpha*=.62}
-      X.fillStyle='rgba(60,35,0,.28)';X.beginPath();X.roundRect(-b/2,-b/2+b*.09,b,b,b*.24);X.fill();X.fillStyle=G.rola==='sam'?'#0b1a4a':ZNK[d.kol];X.beginPath();X.roundRect(-b/2,-b/2,b,b,b*.24);X.fill();X.fillStyle='#fff';X.beginPath();X.roundRect(-b/2+b*.06,-b/2+b*.06,b*.88,b*.88,b*.19);X.fill();
+      // Każda bramka ma identyczną ramę w trybie solo; wygląd nie zdradza odpowiedzi.
+       X.fillStyle='rgba(54,37,11,.32)';X.beginPath();X.ellipse(0,b*.43,b*.57,b*.24,0,0,TAU);X.fill();
+       X.fillStyle='#8c471b';X.beginPath();X.roundRect(-b*.49,-b*.43+b*.13,b*.98,b*.91,b*.17);X.fill();
+       const rama=X.createLinearGradient(0,-b*.5,0,b*.52);rama.addColorStop(0,G.rola==='sam'?'#ffd66f':ZNK[d.kol]);rama.addColorStop(1,G.rola==='sam'?'#c8802e':ZNK[d.kol]);X.fillStyle=rama;X.beginPath();X.roundRect(-b/2,-b/2,b,b,b*.20);X.fill();
+       X.strokeStyle='#fff2bda0';X.lineWidth=b*.045;X.stroke();
+       X.fillStyle='#fffdf2';X.beginPath();X.roundRect(-b*.41,-b*.41,b*.82,b*.82,b*.14);X.fill();
       if(G.rola==='idzie'){const g=O['g_'+ZNAK[d.kol]],q_=b*.86;if(jest(g))X.drawImage(g,-q_/2,-q_/2,q_,q_)}
-      else if(akt){X.save();X.beginPath();X.roundRect(-b/2+b*.06,-b/2+b*.06,b*.88,b*.88,b*.19);X.clip();odpowiedz(d.odp,b*(U.mapa?.90:1));X.restore();if(U.mapa){const g=O['g_'+ZNAK[d.kol]],q_=b*.62;kolo(b*.40,b*.40,q_*.56,'#fff');if(jest(g))X.drawImage(g,b*.40-q_/2,b*.40-q_/2,q_,q_)}}
+      else if(akt){X.save();X.beginPath();X.roundRect(-b/2+b*.06,-b/2+b*.06,b*.88,b*.88,b*.19);X.clip();odpowiedz(d.odp,b*(U.mapa?.80:.91));X.restore();if(U.mapa){const g=O['g_'+ZNAK[d.kol]],q_=b*.62;kolo(b*.40,b*.40,q_*.56,'#fff');if(jest(g))X.drawImage(g,b*.40-q_/2,b*.40-q_/2,q_,q_)}}
       else tekst('?',0,b*.03,b*.66,'#1769d6');
       if(zam){X.strokeStyle='#e0333f';X.lineWidth=b*.12;X.lineCap='round';X.beginPath();X.moveTo(-b*.28,-b*.28);X.lineTo(b*.28,b*.28);X.moveTo(b*.28,-b*.28);X.lineTo(-b*.28,b*.28);X.stroke()}X.restore()}})}
 /* ---------- cząstki ---------- */
@@ -162,7 +214,14 @@ function licznik(){Q('#laJ b').textContent=G.post.jab;const e=Q('#laJ');e.classL
 function rysJez(n){
   const k=U.k,idzie=H.b!=null;if(idzie||kret)H.st=n;if(!idzie&&n-(H.st||0)>380&&G.stan==='gra')H.kier=2;if(H.kier===1)H.lew=false;else if(H.kier===3)H.lew=true;const ka=['tyl','bok','przod','bok'][H.kier],f=idzie?Math.floor(H.fr)%4:0,i=O[`j_${ka}_${f}`],s=k*1.30;let x=H.x,y=H.y,z=1,al=1;
   if(G.stan==='dom'){const q=ogr((n-G.domT)/900,0,1);y-=q*k*.62;z=1-q*.62;al=q>.8?1-(q-.8)*5:1}if(H.skok&&n-H.skok<420){const q=(n-H.skok)/420;y-=Math.sin(q*Math.PI)*k*.34}
-  X.save();X.globalAlpha=.26*al;X.fillStyle='#5a3a00';X.beginPath();X.ellipse(H.x,H.y+k*.27,k*.34*z,k*.10*z,0,0,7);X.fill();X.globalAlpha=al;X.translate(x,y-k*.05+(idzie?0:Math.sin(n*.004)*k*.010));X.scale((H.kier===3||H.kier===0&&H.lew?-1:1)*z,z);if(jest(i))X.drawImage(i,-s/2,-s*.54,s,s);X.restore()}
+  X.save();X.globalAlpha=.26*al;X.fillStyle='#5a3a00';X.beginPath();X.ellipse(H.x,H.y+k*.27,k*.34*z,k*.10*z,0,0,7);X.fill();X.globalAlpha=al;X.translate(x,y-k*.05+(idzie?0:Math.sin(n*.004)*k*.010));const av=awatarObr(G.av);
+   if(jest(av)){
+     // Pełna sylwetka lub oryginalny okrągły awatar profilu, animowany po tej samej trasie.
+     const hop=idzie?Math.abs(Math.sin(H.fr*Math.PI/2))*k*.10:0,sz=k*(G.av<6?.86:.98),ratio=av.naturalWidth/av.naturalHeight,aw=ratio>=1?sz:sz*ratio,ah=ratio>=1?sz/ratio:sz;
+     X.scale(z,z);X.translate(0,-hop);if(idzie)X.rotate(Math.sin(H.fr*1.5)*.064);
+     if(G.av<6){X.fillStyle='#a96828';X.beginPath();X.ellipse(0,k*.24,sz*.48,sz*.20,0,0,TAU);X.fill();X.fillStyle='#ffd978';X.beginPath();X.ellipse(0,k*.18,sz*.47,sz*.17,0,0,TAU);X.fill()}
+     X.drawImage(av,-aw/2,k*.22-ah,aw,ah)
+   }else if(!poprawnyAv(G.av)){X.scale((H.kier===3||H.kier===0&&H.lew?-1:1)*z,z);if(jest(i))X.drawImage(i,-s/2,-s*.54,s,s)}else{X.fillStyle='#ffde75';X.beginPath();X.arc(0,-k*.22,k*.30,0,TAU);X.fill();tekst('…',0,-k*.22,k*.28,'#704619')}X.restore()}
 function rysuj(dt){
   const n=teraz(),m=G.m,k=U.k;X.setTransform(dpr,0,0,dpr,0,0);const M=O.morze;X.fillStyle='#19b6df';X.fillRect(0,0,vw,vh);if(jest(M)){const z=Math.max(vw/M.naturalWidth,vh/M.naturalHeight);X.drawImage(M,(vw-M.naturalWidth*z)/2,(vh-M.naturalHeight*z)/2,M.naturalWidth*z,M.naturalHeight*z)}
   if(!swiat||!swiat.ok&&n-scT>300){scT=n;rysSwiat();if(pary)pary.rys=false}X.translate(-kamX,-kamY);const przed=G.stan!=='dom';rysChmury(n);
@@ -180,19 +239,19 @@ function rysuj(dt){
 /* mgła: widać tylko kółko wokół jeżyka */
 let mg=null;function mgla(n){const z=.5,w=Math.ceil(vw*z),h=Math.ceil(vh*z);if(!mg||mg.width!==w||mg.height!==h){mg=D.createElement('canvas');mg.width=w;mg.height=h}const x=mg.getContext('2d');x.globalCompositeOperation='source-over';x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h);x.fillStyle='#cfe3f2';x.fillRect(0,0,w,h);for(let i=0;i<16;i++){const a=(i*137.5)%1000/1000,b=(i*61.7)%1000/1000,r=w*(.16+.12*((i*31)%10)/10),X0=((a*w*1.5+n*.006*(i%2?1:-1)*(1+i%3))%(w*1.5)+w*1.5)%(w*1.5)-w*.25,Y0=b*h+Math.sin(n*.0005+i)*12,g=x.createRadialGradient(X0,Y0,0,X0,Y0,r);g.addColorStop(0,i%3?'rgba(255,255,255,.75)':'rgba(178,206,226,.65)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(X0-r,Y0-r,2*r,2*r)}
   x.globalCompositeOperation='destination-out';const hx=(H.x-kamX)*z,hy=(H.y-kamY)*z,r1=U.k*1.95*z*(1+.02*Math.sin(n*.002)),g=x.createRadialGradient(hx,hy,r1*.62,hx,hy,r1);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.6,'rgba(0,0,0,.8)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(hx,hy,r1,0,7);x.fill();X.setTransform(dpr,0,0,dpr,0,0);X.drawImage(mg,0,0,vw,vh);X.translate(-kamX,-kamY)}
-function petla(t0){raf=requestAnimationFrame(petla);const dt=Math.min(.05,(t0-ost)/1000||0);ost=t0;if(!G||!U||!G.m)return;const n=teraz();ruch(dt);kamera(dt);rysuj(dt);
+function petla(t0){raf=requestAnimationFrame(petla);const dt=Math.min(.05,(t0-ost)/1000||0);ost=t0;if(!G||!U||!G.m)return;const n=teraz();ruch(dt);kamera(dt);rysuj(dt);pasekOdp();
   if(G.stan==='gra'&&!kret&&palec&&n-palec.t>140){palec.t=n;const c=doKratki(palec.e);if(c>=0&&c!==H.a)idz(c)} // palec stoi, a kamera jedzie
   if(G.stan==='gra'&&G.rola!=='idzie'&&G.q>=0&&!kret&&ileP<2&&n-bez>9000&&!mowa){bez=n;ileP++;mow(G.m.pyt[G.q].mow)}}
 /* ---------- początek i koniec labiryntu ---------- */
 function nowy(o){ // o: {ziarno, wiek, temat, byly, rola, kroki}
-  milcz();const m=S.uloz(o);G={m,post:S.postep(m),rola:o.rola||'sam',stan:'gra',q:-1,pok:{},znik:{},domT:0,odk:new Map(),odkT:0};if(o.kroki&&o.kroki.length){G.post.odtworz(o.kroki);G.q=m.pyt.findIndex((q,i)=>G.post.Q[i].zadane&&!G.post.Q[i].zrobione);if(G.q>=0)G.pok[G.q]=teraz()-1000}for(const c of new Set([m.start,...(o.kroki||[])]))G.odk.set(c,1);odkryj(1);
+  milcz();const m=S.uloz(o);kluczOdp='';Q('#laOdp').hidden=true;G={m,post:S.postep(m),rola:o.rola||'sam',av:o.rola&&o.rola!=='sam'?(awatarRundy()??-1):profilAv(),stan:'gra',q:-1,pok:{},znik:{},domT:0,odk:new Map(),odkT:0};if(o.kroki&&o.kroki.length){G.post.odtworz(o.kroki);G.q=m.pyt.findIndex((q,i)=>G.post.Q[i].zadane&&!G.post.Q[i].zrobione);if(G.q>=0)G.pok[G.q]=teraz()-1000}for(const c of new Set([m.start,...(o.kroki||[])]))G.odk.set(c,1);odkryj(1);
   H={a:G.post.c,b:null,q:0,x:0,y:0,kier:0,tr:[],fr:0,auto:null};kret=null;cz=[];naz=[];palec=null;bez=teraz();wczytaj();for(const q of m.pyt){for(const d of q.drogi)if(d.odp.r==='img')obr(d.odp.v,d.odp.v);if(A)[...q.mow,...q.po].forEach(n=>nagr(n).catch(()=>{}))}
   okno('');R.classList.add('gra');R.classList.toggle('mapa',G.rola==='mapa');R.classList.toggle('idzie',G.rola==='idzie');Q('#laPy').classList.remove('on');Q('#laNa').textContent='';uklad();ruch(0);kamera(1);licznik();if(G.q>=0&&G.rola!=='idzie'){const q=m.pyt[G.q];Q('#laPy b').textContent=q.znak&&q.temat!=='gloski'?q.znak:q.tekst;Q('#laPy').classList.toggle('dl',!q.znak||q.temat==='gloski');Q('#laPy').classList.add('on')}czuwaj(true);if(!raf)raf=requestAnimationFrame(petla)}
 function graj(){lsSet('wypatrz.lab.wiek',wiek);lsSet('wypatrz.lab.temat',temat);closeOnline();closeMemo();closeQz();closeKal();rozlacz();au();dz('klik');nowy({ziarno:1+Math.floor(Math.random()*2**31),wiek,temat,byly:byly.slice(-14)});byly.push(...G.m.pyt.map(q=>q.id));if(!nrLab++)mow(['start']);['kret1','kret2','kret3','kret4','kret5','dobrze1','dobrze2','dobrze3','dobrze4','dom','super'].forEach(n=>nagr(n).catch(()=>{}))}
 const odmJ=n=>n===1?'jabłko':n%10>1&&n%10<5&&(n%100<12||n%100>14)?'jabłka':'jabłek';
 function punkty(j){const p=Math.floor(j/2);if(p&&typeof STATS!=='undefined'&&'labPts' in STATS){STATS.labPts+=p;commit();return `<span>Do rankingu: +${p} pkt</span>`}return ''}
 function wynik(){
-  G.stan='wynik';const b=G.post.bledy,g=S.gwiazdki(b),j=G.post.jab;R.classList.remove('gra');Q('#laR h2').textContent=g===3?'Bez pomyłki!':'Jeżyk w domu!';Q('#laGw').innerHTML=[0,1,2].map(i=>`<i class="${i<g?'on':''}" style="--d:${.15+i*.22}s">${ik.gw}</i>`).join('');Q('#laRk').innerHTML=`<div class="lajb"><img src="${IMG}jez.webp" alt=""><b>${j}</b><span>${odmJ(j)}</span></div>`;
+  G.stan='wynik';const b=G.post.bledy,g=S.gwiazdki(b),j=G.post.jab;R.classList.remove('gra');Q('#laR h2').textContent=g===3?'Bez pomyłki!':'Cel osiągnięty!';Q('#laGw').innerHTML=[0,1,2].map(i=>`<i class="${i<g?'on':''}" style="--d:${.15+i*.22}s">${ik.gw}</i>`).join('');Q('#laRk').innerHTML=`<div class="lajb"><img src="${awatarSrc(G.av)}" alt=""><b>${j}</b><span>${odmJ(j)}</span></div>`;
   Q('#laPk').innerHTML=punkty(j);Q('#laRm').textContent='';Q('#laDa').style.display=Q('#laZm').style.display='';Q('#laDa').textContent='Następny labirynt';Q('#laZm').textContent='Zmień pytania';okno('#laR')}
 /* ---------- Przewodnik: połączenie ---------- */
 function wejdz(kod){if(!R.classList.contains('on'))otworz();if(kod){const d=()=>pokojOkno(kod);if(mName())d();else openProf(d)}}
@@ -210,7 +269,7 @@ let ziar=0;function wiad(m){
     case 'lab:krok':if(G&&G.rola==='mapa'&&H){const e=G.post.krok(m.c);H.tr.push(m.c);if(e)for(const z of e){if(z.z==='zle'||z.z==='dom'||z.z==='dobrze'||z.z==='jab')setTimeout(()=>{if(G){if(z.z==='zle'){const tr=H.tr;zdarz(z);H.tr=tr}else zdarz(z)}},240);else zdarz(z)}}break;
     case 'lab:room':{const st=N.room&&N.room.state,wr=N.tries>0;N.room=m;N.you=m.you;N.code=m.code;N.tries=0;const ja=m.kto===m.you,r=ja?'idzie':'mapa';if(m.state==='lobby'){G=null;R.classList.remove('gra');if(st!=='lobby')okno('#laP');pokoj();break}
       if(m.state==='rola'||m.state==='gra'){const nw=m.ziarno!==ziar||!G||G.rola!==r;if(nw||wr||(m.state==='gra'&&G.rola==='idzie'&&m.kroki.length&&m.kroki[m.kroki.length-1]!==G.post.c&&!H.auto&&!H.b)){ziar=m.ziarno;nowy({ziarno:m.ziarno,wiek:m.wiek,temat:m.temat,byly:m.byly,rola:r,kroki:m.kroki})}
-        if(m.state==='rola'){if(nw){const k=m.players.find(p=>p.id===m.kto);Q('#laRo h2').textContent=ja?'Prowadzisz jeżyka!':'Jesteś przewodnikiem!';Q('#laRi').className=ja?'mg':'';Q('#laRi').innerHTML=ja?`<img src="${IMG}jez.webp" alt="">`:`<img src="${IMG}domek.webp" alt=""><img src="${IMG}jez.webp" alt="">`;Q('#laRo p').textContent=ja?'Jesteś we mgle. Pytaj i słuchaj, którędy iść.':`Ty widzisz pytania. Mów, którędy ma iść ${k?k.name:'kolega'}.`;okno('#laRo');mow([...(m.runda?['zamiana']:[]),ja?'mgla':'przewodnik'])}}else{okno('');bez=teraz()}
+        if(m.state==='rola'){if(nw){const k=m.players.find(p=>p.id===m.kto);Q('#laRo h2').textContent=ja?'Prowadzisz awatara!':'Jesteś przewodnikiem!';Q('#laRi').className=ja?'mg':'';Q('#laRi').innerHTML=ja?`<img src="${awatarSrc(G.av)}" alt="">`:`<img src="${IMG}domek.webp" alt=""><img src="${awatarSrc(G.av)}" alt="">`;Q('#laRo p').textContent=ja?'Jesteś we mgle. Pytaj i słuchaj, którędy iść.':`Ty widzisz pytania. Mów, którędy ma iść ${k?k.name:'kolega'}.`;okno('#laRo');mow([...(m.runda?['zamiana']:[]),ja?'mgla':'przewodnik'])}}else{okno('');bez=teraz()}
         const pr=m.players.find(p=>p.id===m.kto);Q('#laNa').textContent=pr&&!pr.on?'Czekamy na: '+pr.name:G.rola==='idzie'&&G.q>=0?'Zapytaj, w którą stronę!':'';break}
       if(m.state==='dom'){if(!G||G.stan==='gra'&&G.rola==='idzie'&&!G.post.dom)nowy({ziarno:m.ziarno,wiek:m.wiek,temat:m.temat,byly:m.byly,rola:r,kroki:m.kroki});break}
       if(m.state==='wynik'){if(st!=='wynik')wynikO(m);else gospUi(m)}break}
@@ -221,7 +280,7 @@ function wynikO(m){G=null;R.classList.remove('gra');czuwaj(false);const ile=m.wy
 function gospUi(m){const g=m.host===m.you;Q('#laDa').style.display=Q('#laZm').style.display=g?'':'none';Q('#laRm').textContent=m.players.length<2?'Nie ma już drugiego gracza w pokoju.':g?'':'Gospodarz może zacząć jeszcze raz.'}
 const adres=()=>location.origin+location.pathname+'?room='+N.room.code+'&g=lab';
 function link(){const u=adres(),ok=()=>{Q('#laLi').textContent='Link skopiowany ✓';setTimeout(()=>{Q('#laLi').textContent='Wyślij link'},1800)},recznie=()=>modal('Link do pokoju',`<p>Skopiuj i wyślij znajomym:</p><textarea rows="2" readonly onfocus="this.select()">${u}</textarea>`);
-  if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title:'Labirynt Jeżyka',text:'Pomóż mi zaprowadzić jeżyka do domu! Kod pokoju: '+N.room.code,url:u}).catch(e=>{if(e.name!=='AbortError')recznie()});return}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,recznie);else recznie()}
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title:'Labirynt przygód',text:'Pomóż mi znaleźć drogę do domku! Kod pokoju: '+N.room.code,url:u}).catch(e=>{if(e.name!=='AbortError')recznie()});return}if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(u).then(ok,recznie);else recznie()}
 /* ---------- sterowanie ---------- */
 C.addEventListener('pointerdown',e=>{e.preventDefault();if(!G||!U||G.stan!=='gra')return;try{C.setPointerCapture(e.pointerId)}catch(_){}palec={id:e.pointerId,e,t:teraz()};bez=teraz();const c=doKratki(e);if(c>=0)idz(c)});
 C.addEventListener('pointermove',e=>{if(!palec||palec.id!==e.pointerId||!G||G.stan!=='gra')return;palec.e=e;palec.t=teraz();const c=doKratki(e);if(c>=0&&c!==(H.b!=null?H.b:H.a))idz(c);else if(c>=0&&H.b===c)H.tr=[]});
@@ -231,19 +290,20 @@ D.addEventListener('keydown',e=>{if(!R.classList.contains('gra')||!G||!H)return;
 /* ---------- okna i przyciski ---------- */
 function tematy(g,w,t,blok_){R.querySelectorAll(`[data-wiek][data-g=${g}]`).forEach(b=>{b.classList.toggle('on',b.dataset.wiek===w);b.disabled=!!blok_});Q(`.late[data-g=${g}]`).innerHTML=['mix',...P.WIEK[w].t].map(k=>`<button type="button" data-temat="${k}" class="${k===t?'on':''}"${blok_?' disabled':''}>${TIK[k]}<span>${k==='mix'?'Wszystko':P.TEMAT[k]}</span></button>`).join('')}
 R.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.odp!=null){wybierzOdp(+d.odp);return}
   if(d.wiek||d.temat){const g=b.closest('#laOp');dz('klik');if(g){const r=N.room;if(!r)return;wyslij({t:'lab:opcje',wiek:d.wiek||r.wiek,temat:d.temat||'mix'})}else{if(d.wiek){if(d.wiek!==wiek){wiek=d.wiek;temat='mix'}}else temat=d.temat;tematy('ja',wiek,temat)}return}
   switch(d.w){
     case 'zamknij':zamknij();break;case 'menu':milcz();okno('#laW');break;case 'graj':graj();break;case 'zasady':mow(['zasady'],true);break;case 'powtorz':if(G&&G.q>=0){bez=teraz();mow(G.m.pyt[G.q].mow,true)}break;
     case 'online':if(mName())pokojOkno('');else openProf(()=>pokojOkno(''));break;case 'nowy':wPokoju('');break;case 'link':link();break;case 'start':wyslij({t:'lab:start'});break;
     case 'dalej':if(N.on)wyslij({t:'lab:start'});else graj();break;case 'zmien':if(N.on)wyslij({t:'lab:lobby'});else{G=null;okno('#laW')}break;case 'wroc':okno('');bez=teraz();break;
-    case 'wyjdz':{const on=N.on;rozlacz();G=null;R.classList.remove('gra');czuwaj(false);okno(on?'#laO':'#laW');Q('#laE').textContent='';break}}});
+    case 'wyjdz':{Q('#laOdp').hidden=true;const on=N.on;rozlacz();G=null;R.classList.remove('gra');czuwaj(false);okno(on?'#laO':'#laW');Q('#laE').textContent='';break}}});
 Q('#laM').onclick=()=>{Q('#laDz').checked=!cicho();okno('#laQ')};Q('#laDz').onchange=e=>{try{if(muted===e.target.checked)$('#mSnd').click()}catch(_){}if(!e.target.checked)milcz()};
 Q('#laO .woj').addEventListener('submit',e=>{e.preventDefault();const k=Q('#laKo').value.trim().toUpperCase();if(k.length===4)wPokoju(k)});
 Q('#laKo').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');Q('#laO .woj button').disabled=e.target.value.length!==4});
 let ot=0;addEventListener('resize',()=>{clearTimeout(ot);ot=setTimeout(()=>{if(R.classList.contains('on'))uklad()},80)});
-function zamknij(){rozlacz();G=null;cancelAnimationFrame(raf);raf=0;czuwaj(false);R.classList.remove('on','gra');okno('')}
+function zamknij(){Q('#laOdp').hidden=true;rozlacz();G=null;cancelAnimationFrame(raf);raf=0;czuwaj(false);R.classList.remove('on','gra');okno('')}
 document.addEventListener('wiek',e=>{const d=e.detail,k=d.t==='lat'&&grupaWieku(d.lat);if(k){wiek=k==='dorosly'?'duzy':k;temat='mix';tematy('ja',wiek,temat)}});
-function otworz(){R.classList.add('on');tematy('ja',wiek,temat);okno('#laW');wczytaj()}
-return{otworz,wejdz,zamknij,idz,get N(){return N},get G(){return G},get U(){return U},get H(){return H},get kret(){return kret},get kamera(){return kamY},get kameraX(){return kamX},sx:c=>sx(c),sy:c=>sy(c),nowy,odkryj,maluj:()=>{rysSwiat();rysChmury(1e12,1)},get pary(){return pary}};
+function otworz(){R.classList.add('on');pokazAwatar();tematy('ja',wiek,temat);okno('#laW');wczytaj()}
+return{otworz,wejdz,zamknij,idz,wybierzOdp,get N(){return N},get G(){return G},get U(){return U},get H(){return H},get kret(){return kret},get kamera(){return kamY},get kameraX(){return kamX},sx:c=>sx(c),sy:c=>sy(c),nowy,odkryj,maluj:()=>{rysSwiat();rysChmury(1e12,1)},get pary(){return pary}};
 })();
 if(window.__lab!=null){mapa(true);Labirynt.wejdz(window.__lab)} // link z zaproszeniem
