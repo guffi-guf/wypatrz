@@ -25,7 +25,7 @@ function woGraj(kod){
 }
 function woLacz(){
   let w;try{w=new WebSocket(wsUrl())}catch(e){woZgubiony();return}WO.ws=w;
-  w.onopen=()=>{clearInterval(WO.hb);WO.hb=setInterval(()=>wsend({t:'ping'}),25000);const ja={name:mName(),av:avSel,key:WO.key};wsend(WO.code?{t:'wie:join',code:WO.code,...ja}:{t:'wie:create',secs:WO.secs,...ja})};
+  w.onopen=()=>{clearInterval(WO.hb);WO.hb=setInterval(()=>wsend({t:'ping'}),25000);const ja={name:mName(),av:avSel,lat:mLat(),key:WO.key};wsend(WO.code?{t:'wie:join',code:WO.code,...ja}:{t:'wie:create',secs:WO.secs,...ja})};
   w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(WO.ws===w)woMsg(m)};w.onerror=()=>{};w.onclose=()=>{if(WO.ws===w)woZgubiony()};
 }
 function woZgubiony(){ // telefon zgubił sieć: wracamy na swoje miejsce, a wieża cały czas stoi
@@ -38,14 +38,15 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* ---------- poczekalnia ---------- */
 function woPokoj(){
   const r=WO.room,gosp=r.host===WO.you,n=r.players.length;wo('#woKod').textContent=r.code;
-  wo('#woPl').innerHTML=r.players.map(p=>`<div class="wop${p.on?'':' off'}">${avImg(p.av)}<span>${esc(p.name)}${p.id===WO.you?' (Ty)':''}</span>${p.id===r.host?'<i>gospodarz</i>':''}</div>`).join('');
+  wo('#woPl').innerHTML=r.players.map(p=>`<div class="wop${p.on?'':' off'}">${avImg(p.av)}<span>${esc(p.name)}${p.id===WO.you?' (Ty)':''}</span>${wiekEt(p,p.id===WO.you)}${p.id===r.host?'<i>gospodarz</i>':''}</div>`).join('')+wiekPrz(r,gosp,'Młodszym cegły bujają się wolniej i trafiają łatwiej');
   wo('#woCz').innerHTML=[60,120,180].map(s=>`<button type="button" data-s="${s}" class="${s===r.secs?'on':''}" ${gosp?'':'disabled'}>${s/60} min</button>`).join('');
   wo('#woS').style.display=gosp?'':'none';wo('#woS').disabled=n<2;wo('#woM').textContent=gosp?(n<2?'Czekasz na znajomych. Może grać 2–6 osób.':'Wszyscy są? Naciśnij Start.'):'Czekamy, aż gospodarz rozpocznie grę.';
 }
 /* ---------- lista graczy w trakcie gry ---------- */
+const ww=p=>Math.round(p.b*(p.mn||1)); // piętra po wyrównaniu
 function woLista(){
-  const r=WO.room;if(!r)return;const l=r.players.slice().sort((a,b)=>b.b-a.b||b.h-a.h);
-  wo('#woG').innerHTML=l.map(p=>`<div class="${p.id===WO.you?'ja':''}${p.on?'':' off'}">${avImg(p.av)}<b>${p.b}</b></div>`).join('');
+  const r=WO.room;if(!r)return;const l=r.players.slice().sort((a,b)=>ww(b)-ww(a)||b.h-a.h);Wieza.poziom((l.find(p=>p.id===WO.you)||{}).poz);
+  wo('#woG').innerHTML=l.map(p=>`<div class="${p.id===WO.you?'ja':''}${p.on?'':' off'}">${avImg(p.av)}<b>${ww(p)}</b></div>`).join('');
   Wieza.rywale=r.players.filter(p=>p.id!==WO.you).map(p=>({name:p.name,h:p.h,on:p.on,av:p.av>=0&&p.av<AV.length?AV[p.av]:''}));
 }
 function woZegar(){
@@ -65,8 +66,8 @@ function woMsg(m){
       else{WO.ph='play';WO.end=performance.now()+m.left;if(przed!=='play'){wokna('');wo('#woC').textContent='Budujemy!';wo('#woC').className='on napis';setTimeout(()=>{wo('#woC').className=''},900);if(Wieza.S&&Wieza.S.net)Wieza.rusz();else Wieza.sieciowa().then(Wieza.rusz);Wieza.dz('ideal',1)}
         else{const S=Wieza.S,ja=m.players.find(p=>p.id===m.you);if(S&&S.net&&ja&&S.best>ja.b){wsend({t:'wie:h',h:S.best});wsend({t:'wie:h',h:S.b.length-1})}}} // po powrocie do sieci
       woZegar();woLista();break}
-    case 'wie:h':{const r=WO.room;if(!r)break;const p=r.players.find(p=>p.id===m.id),ja=r.players.find(p=>p.id===WO.you);if(!p)break;const lider=Math.max(...r.players.map(q=>q.b));
-      if(p!==ja&&ja&&p.b<=ja.b&&m.b>ja.b&&ja.b>0)Wieza.napis(p.name+' Cię wyprzedza!','#ffb3bf');if(p===ja&&m.b>lider&&p.b<=lider&&lider>0&&r.players.some(q=>q!==ja&&q.b===lider))Wieza.napis('Prowadzisz!','#ffd21f');p.h=m.h;p.b=m.b;woLista();break}
+    case 'wie:h':{const r=WO.room;if(!r)break;const p=r.players.find(p=>p.id===m.id),ja=r.players.find(p=>p.id===WO.you);if(!p)break;const lider=Math.max(...r.players.map(ww)),nowe=ww({...p,b:m.b});
+      if(p!==ja&&ja&&ww(p)<=ww(ja)&&nowe>ww(ja)&&ja.b>0)Wieza.napis(p.name+' Cię wyprzedza!','#ffb3bf');if(p===ja&&nowe>lider&&ww(p)<=lider&&lider>0&&r.players.some(q=>q!==ja&&ww(q)===lider))Wieza.napis('Prowadzisz!','#ffd21f');p.h=m.h;p.b=m.b;woLista();break}
     case 'wie:wiatr':{const p=WO.room&&WO.room.players.find(p=>p.id===m.id);Wieza.wieje(5);Wieza.napis((p?p.name+' ':'')+'dmucha!','#9ff0ff');break}
     case 'wie:stop':clearInterval(WO.iv);wo('#woT').textContent='0:00';wo('#woC').textContent='Koniec czasu!';wo('#woC').className='on napis';Wieza.stoj();break;
     case 'wie:end':woWynik(m);break;
@@ -75,7 +76,7 @@ function woMsg(m){
 function woWynik(m){
   clearInterval(WO.iv);WO.ph='wynik';Wieza.stoj();wo('#woC').className='';wo('#woT').textContent='';wo('#woG').innerHTML='';const S=Wieza.S,ja=m.rank.find(p=>p.id===WO.you)||{b:0,m:9},sam=m.rank.length<2,wyg=!m.aborted&&ja.m===1&&ja.b>0;
   wo('#woR h2').textContent=m.aborted?'Zostało za mało graczy':wyg?(m.rank.filter(p=>p.m===1).length>1?'Remis!':'Wygrywasz!'):ja.m===2?'Drugie miejsce!':ja.m===3?'Trzecie miejsce!':'Koniec gry';
-  wo('#woRk').innerHTML=m.rank.map(p=>`<div class="wor m${p.m}${p.id===WO.you?' ja':''}"><i>${p.m}</i>${avImg(p.av)}<span>${esc(p.name)}</span><b>${wpi(p.b)}</b></div>`).join('');
+  wo('#woRk').innerHTML=m.rank.map(p=>`<div class="wor m${p.m}${p.id===WO.you?' ja':''}"><i>${p.m}</i>${avImg(p.av)}<span>${esc(p.name)}</span><b>${p.mn>1?`${p.b} × ${String(p.mn).replace('.',',')} = ${p.w}`:wpi(p.b)}</b></div>`).join('');
   const pkt=ja.b||(S&&S.idl)?Math.floor(ja.b/2)+(S?S.idl:0)+(wyg?5:0):0;if(pkt){STATS.wiePts+=pkt;commit()}wo('#woPk').innerHTML=pkt?`<span>+${pkt} pkt</span>`:'';
   if(ja.b>lsGet('wypatrz.wieza.rekord',0))lsSet('wypatrz.wieza.rekord',ja.b);wokna('#woR');if(wyg){Wieza.dz('rekord');Wieza.konfetti(80)}else Wieza.dz('ideal',1);
 }
@@ -97,4 +98,5 @@ wo('.woj').addEventListener('submit',e=>{e.preventDefault();const k=wo('#woK').v
 wo('#woK').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');wo('.woj button').disabled=e.target.value.length!==4});
 wo('#wiOnl').onclick=()=>woOtworz('');
 Wieza.naWysokosc=h=>wsend({t:'wie:h',h});Wieza.naWiatr=()=>wsend({t:'wie:wiatr'});Wieza.wyjscieNet=()=>wokna('#woQ');
+document.addEventListener('wiek',e=>wsend(e.detail));
 if(window.__wie){mapa(true);woOtworz(window.__wie)} // link z zaproszeniem

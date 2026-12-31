@@ -29,7 +29,7 @@ function kalConnect(){
   let w;try{w=new WebSocket(wsUrl())}catch(e){kalLost();return}
   KS.ws=w;
   w.onopen=()=>{clearInterval(KS.hb);KS.hb=setInterval(()=>ksend({t:'ping'}),25000);
-    const me={name:$('#n1').value.trim(),av:avSel,key:KS.key};
+    const me={lat:mLat(),name:$('#n1').value.trim(),av:avSel,key:KS.key};
     ksend(KS.code?{t:'kal:join',code:KS.code,...me}:{t:'kal:create',guess:KO.g,laps:KO.n,...me})};
   w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(KS.ws===w)kalMsg(m)};
   w.onerror=()=>{};
@@ -70,7 +70,7 @@ function renderKalLobby(){
   const r=KS.room;if(!r)return;const host=r.host===KS.you;
   $('#lMaps').style.display='none';$('#lCode').textContent=r.code;
   $('#lSub').textContent=`Kalambury · zgadywanie ${r.guess==='obrazki'?'obrazkami':'pisaniem'} · każdy rysuje ${r.laps===1?'raz':r.laps+' razy'} · podaj znajomym kod albo link`;
-  $('#lPl').innerHTML=r.players.map(p=>`<div class="lp">${avImg(p.av)}<span>${esc(p.name)}${p.id===KS.you?' (Ty)':''}</span>${p.id===r.host?'<i>gospodarz</i>':''}</div>`).join('');
+  $('#lPl').innerHTML=r.players.map(p=>`<div class="lp">${avImg(p.av)}<span>${esc(p.name)}${p.id===KS.you?' (Ty)':''}</span>${wiekEt(p,p.id===KS.you)}${p.id===r.host?'<i>gospodarz</i>':''}</div>`).join('')+wiekPrz(r,r.host===KS.you,'Maluchy wybierają z 4 obrazków, dorośli z 12');
   $('#lStart').style.display=host?'':'none';$('#lStart').disabled=r.players.length<2;
   $('#lMsg').textContent=host?(r.players.length<2?'Czekasz na znajomych… (2–6 graczy)':'Wszyscy gotowi? Kliknij Start.'):'Czekamy, aż gospodarz rozpocznie grę…';
 }
@@ -145,7 +145,7 @@ function kMask(mask){$('#kMask').innerHTML=(mask||[]).map(w=>`<div>${[...w].map(
 function kGuessUi(){
   const ph=KS.ph,d=$('#kDock');
   if(ph.word)d.innerHTML=`<div class="kwin">${kPic(ph.word)}<span>Brawo! To ${esc(ph.word.w)}</span></div>`;
-  else if(ph.opts)d.innerHTML=`<p class="kask">${KASK}</p><div class="kopt">${ph.opts.map((o,k)=>`<button type="button" data-k="${k}" aria-label="${esc(o.w)}">${kPic(o)}</button>`).join('')}</div>`;
+  else if(ph.opts)d.innerHTML=`<p class="kask">${KASK}</p><div class="kopt n${ph.opts.length}">${ph.opts.map((o,k)=>`<button type="button" data-k="${k}" aria-label="${esc(o.w)}">${kPic(o)}</button>`).join('')}</div>`;
   else d.innerHTML='<form class="kform"><input id="kIn" maxlength="40" placeholder="Co to jest?" aria-label="Twoja odpowiedź" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="send"><button class="kgo">Zgaduję</button></form>';
 }
 
@@ -274,3 +274,5 @@ $('#kwCode').oninput=e=>{e.target.value=e.target.value.toUpperCase().replace(/[^
 $('#kwNew').onclick=()=>{kwClose();kalStart('')};
 $('#kwJoin').onclick=()=>{const c=$('#kwCode').value;if(c.length===4){kwClose();kalStart(c)}};
 if(window.__kal)openKw(window.__kal);
+
+document.addEventListener('wiek',e=>ksend(e.detail));

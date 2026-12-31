@@ -25,7 +25,7 @@ function toGraj(kod){
 }
 function toLacz(){
   let w;try{w=new WebSocket(wsUrl())}catch(e){toZgubiony();return}TO.ws=w;
-  w.onopen=()=>{clearInterval(TO.hb);TO.hb=setInterval(()=>tsend({t:'ping'}),25000);const ja={name:mName(),av:avSel,key:TO.key};tsend(TO.code?{t:'tra:join',code:TO.code,...ja}:{t:'tra:create',poz:TO.poz,...ja})};
+  w.onopen=()=>{clearInterval(TO.hb);TO.hb=setInterval(()=>tsend({t:'ping'}),25000);const ja={name:mName(),av:avSel,lat:mLat(),key:TO.key};tsend(TO.code?{t:'tra:join',code:TO.code,...ja}:{t:'tra:create',poz:TO.poz,...ja})};
   w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(TO.ws===w)toMsg(m)};w.onerror=()=>{};w.onclose=()=>{if(TO.ws===w)toZgubiony()};
 }
 function toZgubiony(){ // telefon zgubił sieć: wracamy na swoje miejsce, a klocki leżą tam, gdzie leżały
@@ -38,8 +38,9 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* ---------- poczekalnia ---------- */
 function toPokoj(){
   const r=TO.room,gosp=r.host===TO.you,n=r.players.length;to('#toKod').textContent=r.code;
-  to('#toPl').innerHTML=r.players.map(p=>`<div class="wop${p.on?'':' off'}">${avImg(p.av)}<span>${esc(p.name)}${p.id===TO.you?' (Ty)':''}</span>${p.id===r.host?'<i>gospodarz</i>':''}</div>`).join('');
+  to('#toPl').innerHTML=r.players.map(p=>`<div class="wop${p.on?'':' off'}">${avImg(p.av)}<span>${esc(p.name)}${p.id===TO.you?' (Ty)':''}</span>${wiekEt(p,p.id===TO.you)}${p.id===r.host?'<i>gospodarz</i>':''}</div>`).join('')+wiekPrz(r,gosp,'Młodsi mają mniej klocków, dorośli najwięcej');
   to('#toCz').innerHTML=Object.entries(TPOZ).map(([k,v])=>`<button type="button" data-t="${k}" class="${k===r.poz?'on':''}" ${gosp?'':'disabled'}>${v}</button>`).join('');
+  to('#toCz').style.display=r.rowno&&r.players.every(p=>p.gr)?'none':'';
   to('#toS').style.display=gosp?'':'none';to('#toS').disabled=n<2;to('#toM').textContent=gosp?(n<2?'Czekasz na znajomych. Może grać 2–6 osób.':'Wszyscy są? Naciśnij Start.'):'Czekamy, aż gospodarz rozpocznie grę.';
 }
 /* ---------- gra ---------- */
@@ -50,10 +51,11 @@ function toLista(){ // punkty każdego, a przy tych, którzy już załatali trat
 function toLicz(){ // 3, 2, 1
   clearInterval(TO.iv);let b=-1;const tik=()=>{const s=Math.max(0,Math.ceil((TO.end-performance.now())/1000));if(s===b)return;b=s;const e=to('#toC');e.textContent=s>0?s:'';e.className='';void e.offsetWidth;e.className=s>0?'on':'';if(s>0&&s<=3)Tratwa.dz('hop')};tik();TO.iv=setInterval(tik,100);
 }
+const tPoz=r=>(r.players.find(p=>p.id===TO.you)||r).poz; // mój poziom
 const toMs=()=>TO.end-performance.now();
 function toRuszaj(){ // dopasowuje ekran do tego, co mówi serwer, także po powrocie do sieci
   const r=TO.room;if(!r||TO.ph!=='play')return;const S=Tratwa.S;
-  if(!S||!S.net||S.ziarna[0]!==r.ziarna[0]){Tratwa.sieciowa(r.poz,r.ziarna,r.nr).then(()=>{const Q=Tratwa.S;if(Q&&Q.net&&TO.room&&Q.ziarna[0]===TO.room.ziarna[0])toRuszaj()},()=>{});return}
+  if(!S||!S.net||S.ziarna[0]!==r.ziarna[0]){Tratwa.sieciowa(tPoz(r),r.ziarna,r.nr).then(()=>{const Q=Tratwa.S;if(Q&&Q.net&&TO.room&&Q.ziarna[0]===TO.room.ziarna[0])toRuszaj()},()=>{});return}
   if(S.stan==='czeka')Tratwa.rusz();else if(S.nr!==r.nr&&S.nast!==r.nr)Tratwa.nastepna(r.nr,toMs());
   if(r.state==='przerwa'){if(S.nr===r.nr)Tratwa.koniecRundy();return}
   Tratwa.zegar(toMs());const ja=r.players.find(p=>p.id===TO.you);if(S.nr===r.nr&&S.stan==='gotowe'&&S.nast==null&&ja&&!ja.m)tsend({t:'tra:gotowe',nr:S.nr});
@@ -65,7 +67,7 @@ function toMsg(m){
     case 'tra:room':{
       const przed=TO.ph;TO.room=m;TO.you=m.you;TO.code=m.code;TO.tries=0;
       if(m.state==='lobby'){if(przed!=='wynik'){TO.ph='lobby';tokna('#toP')}toPokoj();break}
-      if(m.state==='count'){TO.ph='count';TO.end=performance.now()+m.wait;if(przed!=='count'){tokna('');Tratwa.sieciowa(m.poz,m.ziarna,0).then(toRuszaj,()=>{})}toLicz()}
+      if(m.state==='count'){TO.ph='count';TO.end=performance.now()+m.wait;if(przed!=='count'){tokna('');Tratwa.sieciowa(tPoz(m),m.ziarna,0).then(toRuszaj,()=>{})}toLicz()}
       else{clearInterval(TO.iv);TO.ph='play';TO.end=performance.now()+m.left;to('#toC').className='';if(przed!=='play')tokna('');toRuszaj()}
       toLista();break}
     case 'tra:gotowe':{
@@ -100,4 +102,5 @@ to('#toW .woj').addEventListener('submit',e=>{e.preventDefault();const k=to('#to
 to('#toK').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');to('#toW .woj button').disabled=e.target.value.length!==4});
 to('#trOnl').onclick=()=>toOtworz('');
 Tratwa.naTratwe=(nr,g)=>{if(Tratwa.S&&Tratwa.S.net&&Tratwa.S.stan==='gotowe')tsend({t:'tra:gotowe',nr})};Tratwa.wyjscieNet=()=>tokna('#toQ');
+document.addEventListener('wiek',e=>tsend(e.detail));
 if(window.__tra){mapa(true);toOtworz(window.__tra)} // link z zaproszeniem

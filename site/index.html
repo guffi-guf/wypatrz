@@ -552,6 +552,8 @@ const gdy=()=>requestAnimationFrame(()=>requestAnimationFrame(licz));l.complete?
  <h2 id="prT">Twój profil</h2><div class="kl">Twoje imię</div>
  <div class="search" id="srch"><button type="button" class="avb" id="avBtn" aria-label="Wybierz awatar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.500-3.500"/></svg></button><input id="n1" maxlength="14" placeholder="Twoje imię" autocomplete="off"><div class="avpop" id="avPop"></div></div>
  <div class="kl" id="prA">Twój stworek</div>
+ <label class="kl" for="prLat">Wiek</label>
+ <div class="prl"><div class="prs"><button type="button" data-l="-1" aria-label="Rok mniej">−</button><input id="prLat" inputmode="numeric" maxlength="2" placeholder="?" autocomplete="off"><button type="button" data-l="1" aria-label="Rok więcej">+</button></div><p id="prLo"></p></div>
  <button type="button" class="kgo" id="prOk">Gotowe</button>
  <button type="button" class="prk" id="prK"></button>
 </div></div>
@@ -1041,7 +1043,7 @@ function onlineStart(){
   let w;try{w=new WebSocket(wsUrl())}catch(e){modal('Online','<p>Nie udało się połączyć z serwerem gry.</p>');return}
   ON.ws=w;
   w.onopen=()=>{ON.hb=setInterval(()=>osend({t:'ping'}),25000);
-    osend(code?{t:'join',code,name,av:avSel}:{t:'create',name,av:avSel,board:ST.board.id,rounds:OPT.online.n})};
+    osend(code?{t:'join',code,name,av:avSel,lat:mLat()}:{t:'create',name,av:avSel,lat:mLat(),board:ST.board.id,rounds:OPT.online.n})};
   w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}onlineMsg(m)};
   w.onerror=()=>{};
   w.onclose=()=>{if(ON.ws!==w)return;const was=ON.room;clearInterval(ON.hb);ON.ws=null;ON.room=null;ON.inGame=false;
@@ -1057,7 +1059,7 @@ function renderLobby(){
   $('#lCode').textContent=r.code;
   const b=BOARDS.find(x=>x.id===r.board);
   $('#lSub').textContent=`${b?b.title:''} · ${r.rounds} rund · podaj znajomym kod albo link`;
-  $('#lPl').innerHTML=r.players.map(p=>`<div class="lp">${avImg(p.av)}<span>${esc(p.name)}${p.id===ON.you?' (Ty)':''}</span>${p.id===r.host?'<i>gospodarz</i>':''}</div>`).join('');
+  $('#lPl').innerHTML=r.players.map(p=>`<div class="lp">${avImg(p.av)}<span>${esc(p.name)}${p.id===ON.you?' (Ty)':''}</span>${wiekEt(p,p.id===ON.you)}${p.id===r.host?'<i>gospodarz</i>':''}</div>`).join('')+wiekPrz(r,host,'Młodsi szukają pierwsi, starsi chwilę czekają');
   const lm=$('#lMaps');lm.className='lmaps'+(host?'':' ro');
   if(lm.dataset.sel!==r.board||!lm.children.length){lm.dataset.sel=r.board;lm.innerHTML=BOARDS.map(x=>`<button data-id="${x.id}" class="${x.id===r.board?'sel':''}" title="${x.title}"><img src="${x.img}" alt="${x.title}" loading="lazy"></button>`).join('');
     lm.onclick=e=>{const bt=e.target.closest('button');if(bt&&ON.room&&ON.room.host===ON.you)osend({t:'board',id:bt.dataset.id})};
@@ -1070,6 +1072,7 @@ function onlinePanel(i,n,item,secs){
   $('#panel').innerHTML=`<div class="box"><img class="big" src="${item.img}" alt=""><div class="msg">${esc(item.name)}</div><div class="bar"><i id="bar" style="transform:scaleX(0)"></i></div><div class="pl">${pl.map(p=>`<span class="pc${p.id===ON.you?' me':''}">${avImg(p.av)}<span>${esc(p.name)}</span><b>${p.score}</b></span>`).join('')}</div></div>`;
   if(secs){const bar=$('#bar');bar.style.transition='none';bar.style.transform='scaleX(1)';void bar.offsetWidth;bar.style.transition=`transform ${secs}s linear`;bar.style.transform='scaleX(0)'}
 }
+function onlineCzekaj(s){if(!$('#oCz')){$('#panel').innerHTML='<div class="box"><div class="msg">Młodsi szukają pierwsi</div><div class="ocz" id="oCz"></div><div class="pl"></div></div>'}$('#oCz').textContent=s}
 function setScores(sc){if(!ON.room)return;ON.room.players.forEach(p=>{if(sc&&sc[p.id]!=null)p.score=sc[p.id]});const me=ON.room.players.find(p=>p.id===ON.you);if(me)setScore('Ty: '+me.score)}
 const onItem=id=>G&&G.board.items.find(x=>x.id===id);
 function onlineTap(wx,wy){
@@ -1102,14 +1105,18 @@ function onlineMsg(m){
       if(!G||G.mode!=='online')break;
       setScores(m.scores);world.querySelectorAll('.mk').forEach(e=>e.remove());
       G.rid=m.i;G.cur=onItem(m.item);G.live=true;G.over=false;ON.lock=0;
-      setTime(`${m.i+1}/${m.n}`);onlinePanel(m.i,m.n,G.cur,m.secs);snd([440,660],.08);break}
+      setTime(`${m.i+1}/${m.n}`);clearTimeout(ON.fT);
+      const pokaz=ile=>{G.live=true;onlinePanel(m.i,m.n,G.cur,ile);snd([440,660],.08)};
+      if(m.fory){ // młodsi już szukają, starszy najpierw odlicza
+        G.live=false;const kon=performance.now()+m.fory,g=G;const tik=()=>{if(G!==g||G.rid!==m.i||G.over)return;const s=Math.ceil((kon-performance.now())/1000);if(s<=0){pokaz(m.secs-m.fory/1000);return}onlineCzekaj(s);ON.fT=setTimeout(tik,200)};tik()}
+      else pokaz(m.secs);break}
     case 'won':{
-      if(!G||G.mode!=='online')break;G.live=false;setScores(m.scores);
+      if(!G||G.mode!=='online')break;clearTimeout(ON.fT);G.live=false;setScores(m.scores);
       const it=onItem(m.item),p=ON.room.players.find(x=>x.id===m.by);if(m.by===ON.you){STATS.onlineRounds++;commit()}
       world.querySelectorAll('.mk').forEach(e=>e.remove());mkItem('ok',it);onlinePanel(m.i,0,it,0);
       if(m.by===ON.you){sDing();bigMsg('Punkt dla Ciebie!',1500)}else{sBonk();bigMsg(`${p?p.name:'Ktoś'} był szybszy`,1500)}break}
     case 'timeout':{
-      if(!G||G.mode!=='online')break;G.live=false;setScores(m.scores);
+      if(!G||G.mode!=='online')break;clearTimeout(ON.fT);G.live=false;setScores(m.scores);
       const it=onItem(m.item);world.querySelectorAll('.mk').forEach(e=>e.remove());mkItem('miss',it,true);onlinePanel(m.i,0,it,0);sBonk();bigMsg('Czas minął!',1400);break}
     case 'end':{
       if(!G||G.mode!=='online')break;G.over=true;G.live=false;G.tap=null;
@@ -1123,6 +1130,7 @@ function onlineMsg(m){
       setTimeout(()=>{$('#result').classList.remove('mini');$('#result').classList.add('on');$('#rAgain').textContent='Do pokoju';if(mine&&!m.aborted){sWin();confetti(30)}},700);break}
   }
 }
+document.addEventListener('wiek',e=>{const o=e.detail;osend(o);if(!MS.solo)msend(o);qsend(o)}); // zmiana wieku albo wyrównania w otwartej poczekalni
 $('#lStart').onclick=()=>KS.on?ksend({t:'kal:start'}):QS.on?qsend({t:'quiz:start'}):MS.on?msend({t:'memo:start'}):osend({t:'start'});
 $('#lLeave').onclick=()=>{if(KS.on)closeKal();else if(QS.on){closeQz();$('#quiz').classList.remove('on');$('#menu').classList.add('on')}else if(MS.on)closeMemo();else closeOnline()};
 $('#lCopy').onclick=()=>{
@@ -1148,7 +1156,7 @@ function memoStart(code){
   closeOnline();closeMemo();closeQz();$('#mEa').textContent='Do pokoju';$('#mTitle').textContent='Pary online';
   let w;try{w=new WebSocket(wsUrl())}catch(e){modal('Pary','<p>Nie udało się połączyć z serwerem gry.</p>');return}
   MS.ws=w;MS.on=true;
-  w.onopen=()=>{MS.hb=setInterval(()=>msend({t:'ping'}),25000);msend(code?{t:'memo:join',code,name,av:avSel}:{t:'memo:create',name,av:avSel,set:memoSetN()})};
+  w.onopen=()=>{MS.hb=setInterval(()=>msend({t:'ping'}),25000);msend(code?{t:'memo:join',code,name,av:avSel,lat:mLat()}:{t:'memo:create',name,av:avSel,lat:mLat(),set:memoSetN()})};
   w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}memoMsg(m)};
   w.onerror=()=>{};
   w.onclose=()=>{if(MS.ws!==w)return;const was=MS.room;clearInterval(MS.hb);MS.ws=null;MS.on=false;MS.room=null;MS.in=false;
@@ -1159,7 +1167,7 @@ function renderMemoLobby(){
   const r=MS.room;if(!r)return;const host=r.host===MS.you;
   $('#lMaps').style.display='none';$('#lCode').textContent=r.code;
   $('#lSub').textContent='Pary · 30 kart · podaj znajomym kod albo link';
-  $('#lPl').innerHTML=r.players.map(p=>`<div class="lp">${avImg(p.av)}<span>${esc(p.name)}${p.id===MS.you?' (Ty)':''}</span>${p.id===r.host?'<i>gospodarz</i>':''}</div>`).join('');
+  $('#lPl').innerHTML=r.players.map(p=>`<div class="lp">${avImg(p.av)}<span>${esc(p.name)}${p.id===MS.you?' (Ty)':''}</span>${wiekEt(p,p.id===MS.you)}${p.id===r.host?'<i>gospodarz</i>':''}</div>`).join('')+wiekPrz(r,host,'Młodsi mają więcej prób w swojej kolejce');
   $('#lStart').style.display=host?'':'none';$('#lStart').disabled=r.players.length<2;
   $('#lMsg').textContent=host?(r.players.length<2?'Czekasz na znajomych… (2–4 graczy)':'Wszyscy gotowi? Kliknij Start.'):'Czekamy, aż gospodarz rozpocznie grę…';
 }
@@ -1245,8 +1253,8 @@ function memoMsg(m){
     case 'memo:turn':{
       MS.turn=m.turn;MS.upN=0;memoScores(m.scores);memoPl();
       const bar=$('#mTimer');bar.style.transition='none';bar.style.transform='scaleX(1)';void bar.offsetWidth;bar.style.transition=`transform ${m.secs}s linear`;bar.style.transform='scaleX(0)';
-      if(m.turn===MS.you){memoNote('Twój ruch!');snd([523,784],.08)}
-      else{const p=MS.room&&MS.room.players.find(x=>x.id===m.turn);if(p)memoNote('Ruch: '+p.name)}
+      if(m.turn===MS.you){const n=m.proby||1,j=MS.moja&&n<MS.proby;memoNote(j?'Spróbuj jeszcze raz!':n>1?`Twój ruch! Masz ${n} próby`:'Twój ruch!',n>1?1800:0);MS.proby=n;MS.moja=true;snd([523,784],.08)}
+      else{MS.moja=false;const p=MS.room&&MS.room.players.find(x=>x.id===m.turn);if(p)memoNote('Ruch: '+p.name)}
       break}
     case 'memo:flip':{
       const c=MS.cards[m.i];if(!c)break;
@@ -1379,16 +1387,17 @@ function adopt(d){
   Object.keys(d.ach||{}).forEach(k=>{ACH[k]=ACH[k]?Math.min(ACH[k],d.ach[k]):d.ach[k]});
   Object.entries(d.best||{}).forEach(([k,v])=>{const o=BEST[k],free=k.split('|')[1]==='free';if(o==null||(free?v<o:v>o))BEST[k]=v});
   if(Number.isInteger(d.av)&&d.av>=0&&d.av<AV.length&&d.av!==avSel){avSel=d.av;lsSet('wypatrz.av',avSel);paintAv()}
+  if(Number.isInteger(d.lat)&&d.lat!==mLat())ustawWiek(d.lat,true); // wiek zapisany na koncie
   lsSet('wypatrz.stats',STATS);lsSet('wypatrz.ach',ACH);lsSet('wypatrz.best',BEST);showBest()}
 let syncT=0;
 function scheduleSync(){if(!ACC)return;clearTimeout(syncT);syncT=setTimeout(doSync,800)}
 function dropSession(){ACC=null;lsSet('wypatrz.acc',null);lockName()}
-async function doSync(){if(!ACC)return;try{const j=await apiCall('sync',{stats:STATS,ach:ACH,best:BEST,av:avSel},ACC.token);adopt(j.data)}catch(e){if(e.status===401)dropSession()}}
+async function doSync(){if(!ACC)return;try{const j=await apiCall('sync',{stats:STATS,ach:ACH,best:BEST,av:avSel,lat:mLat()},ACC.token);adopt(j.data)}catch(e){if(e.status===401)dropSession()}}
 function lockName(){const n=$('#n1');if(ACC){n.value=ACC.name;n.readOnly=true;n.title='Zalogowano jako '+ACC.name;lsSet('wypatrz.name',ACC.name)}else{n.readOnly=false;n.title=''}syncAva();$('#ava').title=ACC?'Konto: '+ACC.name:'Konto i osiągnięcia'}
 async function logout(){
   const t=ACC&&ACC.token;ACC=null;lsSet('wypatrz.acc',null);STATS=STAT0();ACH={};lsSet('wypatrz.stats',STATS);lsSet('wypatrz.ach',ACH);
   try{if(t)await apiCall('logout',{},t)}catch(e){}
-  $('#n1').value='';lsSet('wypatrz.name','');lockName();openAcc()}
+  $('#n1').value='';lsSet('wypatrz.name','');ustawWiek(0,true);lockName();openAcc()}
 // ekran logowania i konta (openAcc) jest w konto.js
 $('#ava').onclick=()=>openAcc();
 if(ACC){lockName();apiCall('me',undefined,ACC.token).then(j=>{adopt(j.data);checkAch();scheduleSync()}).catch(e=>{if(e.status===401)dropSession()})}else lockName();
@@ -1538,7 +1547,7 @@ function qzStart(code){
   if(code&&code.length!==4){modal('Quiz','<p>Kod pokoju ma 4 litery.</p>');return}
   closeQz();let w;try{w=new WebSocket(wsUrl())}catch(e){modal('Quiz','<p>Nie udało się połączyć z serwerem gry.</p>');return}
   QS.ws=w;QS.on=true;
-  w.onopen=()=>{QS.hb=setInterval(()=>qsend({t:'ping'}),25000);qsend(code?{t:'quiz:join',code,name,av:avSel}:{t:'quiz:create',name,av:avSel,n:+$('#qNo2').value})};
+  w.onopen=()=>{QS.hb=setInterval(()=>qsend({t:'ping'}),25000);qsend(code?{t:'quiz:join',code,name,av:avSel,lat:mLat()}:{t:'quiz:create',name,av:avSel,lat:mLat(),n:+$('#qNo2').value})};
   w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}qzMsg(m)};
   w.onerror=()=>{};
   w.onclose=()=>{if(QS.ws!==w)return;const was=QS.room;clearInterval(QS.hb);QS.ws=null;QS.on=false;QS.room=null;QS.in=false;QZ.online=false;TTS.stop();QZ.tok++;
@@ -1550,7 +1559,7 @@ function renderQzLobby(){
   const r=QS.room;if(!r)return;const host=r.host===QS.you;
   $('#lMaps').style.display='none';$('#lCode').textContent=r.code;
   $('#lSub').textContent='Quiz z głosem · '+(r.rounds||10)+' pytań · podaj znajomym kod albo link';
-  $('#lPl').innerHTML=r.players.map(p=>`<div class="lp">${avImg(p.av)}<span>${esc(p.name)}${p.id===QS.you?' (Ty)':''}</span>${p.id===r.host?'<i>gospodarz</i>':''}</div>`).join('');
+  $('#lPl').innerHTML=r.players.map(p=>`<div class="lp">${avImg(p.av)}<span>${esc(p.name)}${p.id===QS.you?' (Ty)':''}</span>${wiekEt(p,p.id===QS.you)}${p.id===r.host?'<i>gospodarz</i>':''}</div>`).join('')+wiekPrz(r,host,'Dzieci dostają łatwe pytania, dorośli najtrudniejsze');
   $('#lStart').style.display=host?'':'none';$('#lStart').disabled=r.players.length<2;
   $('#lMsg').textContent=host?(r.players.length<2?'Czekasz na znajomych… (2–6 graczy)':'Wszyscy gotowi? Kliknij Start.'):'Czekamy, aż gospodarz rozpocznie quiz…';
 }
@@ -1630,6 +1639,7 @@ if(window.__quiz)qOpen('on',window.__quiz);
 <script src="tratwa.js"></script>
 <script src="kroliki.js"></script>
 <script src="mapa.js"></script>
+<script src="wiek.js"></script>
 <script src="konto.js"></script>
 <script src="wieza-online.js"></script>
 <script src="tratwa-online.js"></script>

@@ -7,7 +7,7 @@ window.Kroliki=(()=>{
 const D=document,Q=s=>D.querySelector(s),BASE='img/kroliki/',CZAS=60,SZAL=10,NOR=12;
 const NAZ={latwy:'Łatwy',sredni:'Średni',trudny:'Trudny'},OPIS={latwy:'same króliki, powoli',sredni:'szybciej, uważaj na jeża',trudny:'bardzo szybko i dużo naraz'};
 /* dur – jak długo królik stoi, gap – co ile wyskakuje następny, max – ile naraz (na początku i na końcu); szansa na jeża, garnek i złotego */
-const POZ={latwy:{dur:[1.7,1.15],gap:[.95,.58],max:[2,3],jez:0,gar:0,zloty:.05},sredni:{dur:[1.25,.85],gap:[.70,.42],max:[2,4],jez:.12,gar:.12,zloty:.05},trudny:{dur:[.98,.62],gap:[.50,.30],max:[3,5],jez:.16,gar:.17,zloty:.06}};
+const POZ={maluch:{dur:[2.6,2.1],gap:[1.05,.80],max:[2,3],jez:0,gar:0,zloty:.07},latwy:{dur:[1.7,1.15],gap:[.95,.58],max:[2,3],jez:0,gar:0,zloty:.05},sredni:{dur:[1.25,.85],gap:[.70,.42],max:[2,4],jez:.12,gar:.12,zloty:.05},trudny:{dur:[.98,.62],gap:[.50,.30],max:[3,5],jez:.16,gar:.17,zloty:.06},mistrz:{dur:[.90,.58],gap:[.45,.27],max:[3,5],jez:.18,gar:.18,zloty:.06}}; // maluch i mistrz: tylko w grze według wieku
 const PKT={szary:1,bialy:1,braz:1,gar:3,zloty:5,jez:-3};
 const zap=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},odcz=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 D.body.insertAdjacentHTML('beforeend',`<section id="kro" aria-label="Króliki"><canvas id="krC"></canvas>

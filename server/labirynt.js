@@ -42,7 +42,7 @@ module.exports=function(H,cfg){
     let name=clean(m.name,'Gracz'),n=2;const base=name;while(r.players.some(p=>p.name===name))name=base.slice(0,12)+' '+(n++);
     const p={id:crypto.randomBytes(3).toString('hex'),key,c,name,av:Number.isInteger(m.av)?m.av:-1,byl:0,t:0};r.players.push(p);if(!r.host)r.host=p.id;c.labroom=r;sync(r);
   }
-  const dobreOpcje=(w,t)=>Object.hasOwn(P.WIEK,w||'')&&(t==='mix'||P.WIEK[w].t.includes(t));
+  const dobreOpcje=(w,t)=>Object.hasOwn(P.WIEK,w||'')&&!P.WIEK[w].czyta&&(t==='mix'||P.WIEK[w].t.includes(t));
   function msg(c,m){
     if(m.t==='lab:create'||m.t==='lab:join'){
       let r;if(m.t==='lab:join'){r=rooms.get(String(m.code||'').toUpperCase().trim());if(!r)return send(c,{t:'lab:err',msg:'Nie ma takiego pokoju. Sprawdź kod.',brak:1})}

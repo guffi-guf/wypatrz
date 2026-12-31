@@ -14,7 +14,7 @@ const ik={glos:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h
   gw:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.600 7.200.8-5.400 4.800 1.500 7.100L12 17.700 5.700 21.300l1.500-7.100L1.800 9.400 9 8.600z" fill="currentColor" stroke="currentColor" stroke-width="1.500" stroke-linejoin="round"/></svg>'};
 const kal=n=>`<img src="img/kal/${n}.webp" alt="">`,kul=(...k)=>`<i class="laku">${k.map(c=>`<u style="background:${c}"></u>`).join('')}</i>`;
 const TIK={mix:'<b class="lagl">?!</b>',kolory:kul('#f0323c','#ffd21f','#2b7fff'),ksztalty:'<svg viewBox="0 0 60 34" aria-hidden="true"><circle cx="12" cy="19" r="10" fill="#2b7fff"/><path d="M34 7l11 21H23z" fill="#ff8a1c"/><rect x="42" y="11" width="16" height="16" rx="2" fill="#34b944"/></svg>',liczenie:`<i class="laku">${ik.jab.repeat(3)}</i>`,litery:'<b class="lagl">A B</b>',gloski:'<b class="lagl">M…</b>',dodawanie:'<b class="lagl">2+3</b>',mnozenie:'<b class="lagl">6×7</b>',ortografia:'<b class="lagl">ó/u</b>',angielski:'<b class="lagl">dog</b>'};
-const X_=w=>`<button type="button" class="laz" data-w="${w}" aria-label="Zamknij">×</button>`,wyb=g=>`<div class="lawi" role="group" aria-label="Wiek">${Object.entries(P.WIEK).map(([k,w])=>`<button type="button" data-wiek="${k}" data-g="${g}">${w.n}</button>`).join('')}</div><div class="late" data-g="${g}" role="group" aria-label="Temat"></div>`;
+const X_=w=>`<button type="button" class="laz" data-w="${w}" aria-label="Zamknij">×</button>`,wyb=g=>`<div class="lawi" role="group" aria-label="Wiek">${Object.entries(P.WIEK).filter(([,w])=>!w.czyta).map(([k,w])=>`<button type="button" data-wiek="${k}" data-g="${g}">${w.n}</button>`).join('')}</div><div class="late" data-g="${g}" role="group" aria-label="Temat"></div>`;
 D.body.insertAdjacentHTML('beforeend',`<section id="lab" aria-label="Labirynt Jeżyka"><canvas id="laC"></canvas>
  <div id="laH"><div id="laKr"></div><div id="laJ">${ik.jab}<b>0</b></div><button type="button" id="laM" aria-label="Przerwa">${ik.menu}</button></div>
  <button type="button" id="laPy" data-w="powtorz"><i>${ik.glos}</i><b></b></button><div id="laNa" role="status"></div>
@@ -31,7 +31,7 @@ function wczytaj(){for(const k of['przod','tyl','bok'])for(let i=0;i<4;i++)obr(`
 /* ---------- stan ---------- */
 const N={ws:null,on:false,room:null,you:null,key:'',code:'',hb:0,tries:0};
 let G=null; // {m, post, rola:'sam'|'idzie'|'mapa', stan:'gra'|'dom'|'wynik', nr, q (numer aktywnego pytania albo -1), kol:[]}
-let wiek=lsGet('wypatrz.lab.wiek','')||'maly',temat=lsGet('wypatrz.lab.temat','')||'mix',byly=[],nrLab=0;if(!P.WIEK[wiek])wiek='maly';if(temat!=='mix'&&!P.WIEK[wiek].t.includes(temat))temat='mix';
+let wiek=lsGet('wypatrz.lab.wiek','')||'maly',temat=lsGet('wypatrz.lab.temat','')||'mix',byly=[],nrLab=0;if(!P.WIEK[wiek]||P.WIEK[wiek].czyta)wiek='maly';if(temat!=='mix'&&!P.WIEK[wiek].t.includes(temat))temat='mix';
 let vw=0,vh=0,dpr=1,raf=0,ost=0,U=null,swiat=null,cz=[],naz=[],palec=null,kamY=null,kamX=0,bez=0,ileP=0,H=null,kret=null,scT=0; // H – jeżyk: {a,b,q,x,y,kier,tr:[],fr}
 const teraz=()=>performance.now(),wyslij=o=>{try{if(N.ws&&N.ws.readyState===1)N.ws.send(JSON.stringify(o))}catch(e){}},ogr=(x,a,b)=>x<a?a:x>b?b:x;
 /* ---------- dźwięk i głos ---------- */
@@ -242,6 +242,7 @@ Q('#laO .woj').addEventListener('submit',e=>{e.preventDefault();const k=Q('#laKo
 Q('#laKo').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');Q('#laO .woj button').disabled=e.target.value.length!==4});
 let ot=0;addEventListener('resize',()=>{clearTimeout(ot);ot=setTimeout(()=>{if(R.classList.contains('on'))uklad()},80)});
 function zamknij(){rozlacz();G=null;cancelAnimationFrame(raf);raf=0;czuwaj(false);R.classList.remove('on','gra');okno('')}
+document.addEventListener('wiek',e=>{const d=e.detail,k=d.t==='lat'&&grupaWieku(d.lat);if(k){wiek=k==='dorosly'?'duzy':k;temat='mix';tematy('ja',wiek,temat)}});
 function otworz(){R.classList.add('on');tematy('ja',wiek,temat);okno('#laW');wczytaj()}
 return{otworz,wejdz,zamknij,idz,get N(){return N},get G(){return G},get U(){return U},get H(){return H},get kret(){return kret},get kamera(){return kamY},get kameraX(){return kamX},sx:c=>sx(c),sy:c=>sy(c),nowy,odkryj,maluj:()=>{rysSwiat();rysChmury(1e12,1)},get pary(){return pary}};
 })();

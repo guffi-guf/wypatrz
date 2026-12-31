@@ -2,7 +2,7 @@
 // Uruchom: node --test server/labirynt.test.js
 const test=require('node:test'),assert=require('node:assert'),fs=require('fs'),path=require('path');
 const S=require('../site/labirynt-silnik.js'),P=require('../site/labirynt-pytania.js');
-const TEM=Object.entries(P.WIEK).flatMap(([w,d])=>[...d.t,'mix'].map(t=>[w,t]));
+const TEM=Object.entries(P.WIEK).filter(([,d])=>!d.czyta).flatMap(([w,d])=>[...d.t,'mix'].map(t=>[w,t]));
 test('labirynty: jedna droga do domku, odpowiedzi na rozwidleniach, złe drogi ślepe',()=>{
   for(const[wiek,temat]of TEM)for(let z=1;z<150;z++){const m=S.uloz({ziarno:z*7919,wiek,temat}),K=S.POZ[wiek],t=S.trasa(m,m.start,m.meta);
     assert.deepEqual(t,m.droga);let kr=0;for(const c of m.zyje){kr+=m.pol[c].length;for(const n of m.pol[c]){assert.ok(m.zyje.has(n));assert.ok(m.pol[n].includes(c));const dx=Math.abs(c%m.W-n%m.W),dy=Math.abs(Math.floor(c/m.W)-Math.floor(n/m.W));assert.equal(dx+dy,1)}}assert.equal(kr/2,m.zyje.size-1,'drzewo: bez pętli i bez oderwanych kawałków');

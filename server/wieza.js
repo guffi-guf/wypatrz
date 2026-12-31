@@ -1,14 +1,15 @@
 'use strict';
 // Wieża online – 2–6 graczy buduje naraz, każdy swoją wieżę. Serwer pilnuje pokoju, czasu i wyników;
 // spadanie cegieł liczy telefon gracza i zgłasza tylko wysokość.
-const crypto=require('crypto');
+const crypto=require('crypto'),W=require('./wiek.js'),MN={maly:1.6,sredni:1.3,duzy:1,dorosly:1}; // młodszym piętra liczą się więcej
 const MAXP=6,TIMES=[60,120,180];
 module.exports=function(H,cfg){
   const {send,clean}=H,T={count:3600,grace:900,away:45000,tempo:500,wind:2500,...cfg};
   const rooms=new Map();
   function code(){const A='ABCDEFGHJKLMNPRSTUWXYZ';for(;;){let s='';for(let i=0;i<4;i++)s+=A[crypto.randomInt(A.length)];if(!rooms.has(s))return s}}
   const bc=(r,o,bez)=>r.players.forEach(p=>{if(p.c&&p!==bez)send(p.c,o)});
-  const pub=r=>({t:'wie:room',code:r.code,host:r.host,state:r.state,secs:r.secs,players:r.players.map(p=>({id:p.id,name:p.name,av:p.av,on:!!p.c,h:p.h,b:p.b}))});
+  const mn=(r,p)=>MN[W.gr(r,p)]||1,wyn=(r,p)=>Math.round(p.b*mn(r,p));
+  const pub=r=>({t:'wie:room',code:r.code,host:r.host,state:r.state,secs:r.secs,rowno:r.rowno!==false,players:r.players.map(p=>({id:p.id,name:p.name,av:p.av,gr:p.gr||'',poz:W.gr(r,p),mn:mn(r,p),on:!!p.c,h:p.h,b:p.b}))});
   const sync=r=>r.players.forEach(p=>{if(p.c)send(p.c,{...pub(r),you:p.id,left:r.state==='play'?Math.max(0,r.end-Date.now()):0,wait:r.state==='count'?Math.max(0,r.go-Date.now()):0})});
   const find=c=>{const r=c.wroom;if(!r)return null;const p=r.players.find(p=>p.c===c);return p?{r,p}:null};
   function drop(r,p){ // gracz wychodzi na dobre
@@ -32,8 +33,8 @@ module.exports=function(H,cfg){
   }
   function finish(r,aborted){
     clearTimeout(r.timer);r.state='lobby';
-    const s=r.players.slice().sort((a,b)=>b.b-a.b||a.kiedy-b.kiedy);let m=0;
-    const rank=s.map((p,i)=>{if(!i||p.b!==s[i-1].b)m=i+1;return{m,id:p.id,name:p.name,av:p.av,b:p.b}});
+    const s=r.players.slice().sort((a,b)=>wyn(r,b)-wyn(r,a)||a.kiedy-b.kiedy);let m=0;
+    const rank=s.map((p,i)=>{if(!i||wyn(r,p)!==wyn(r,s[i-1]))m=i+1;return{m,id:p.id,name:p.name,av:p.av,b:p.b,mn:mn(r,p),w:wyn(r,p)}});
     bc(r,{t:'wie:end',rank,aborted:!!aborted});r.players.slice().forEach(p=>{if(!p.c)drop(r,p)});if(rooms.has(r.code))sync(r);
   }
   function height(r,p,m){
@@ -48,7 +49,7 @@ module.exports=function(H,cfg){
     if(r.state!=='lobby')return send(c,{t:'wie:err',msg:'Gra w tym pokoju już trwa. Spróbuj za chwilę.'});
     if(r.players.length>=MAXP)return send(c,{t:'wie:err',msg:`Pokój jest pełny (maks. ${MAXP} graczy).`});
     let name=clean(m.name,'Gracz'),n=2;const base=name;while(r.players.some(p=>p.name===name))name=base.slice(0,12)+' '+(n++);
-    const p={id:crypto.randomBytes(3).toString('hex'),key,c,name,av:Number.isInteger(m.av)?m.av:-1,h:0,b:0,kiedy:0,wiatr:0,t:0};r.players.push(p);if(!r.host)r.host=p.id;c.wroom=r;sync(r);
+    const p={id:crypto.randomBytes(3).toString('hex'),key,c,name,av:Number.isInteger(m.av)?m.av:-1,gr:c.gr||'',h:0,b:0,kiedy:0,wiatr:0,t:0};r.players.push(p);if(!r.host)r.host=p.id;c.wroom=r;sync(r);
   }
   function msg(c,m){
     if(m.t==='wie:create'||m.t==='wie:join'){
@@ -67,5 +68,6 @@ module.exports=function(H,cfg){
     }
   }
   const sockets=()=>[...rooms.values()].flatMap(r=>r.players.filter(p=>p.c).map(p=>p.c.socket));
-  return{msg,leave,rooms,sockets};
+  const wiek=W.obsluga(find,r=>r.state==='lobby',sync);
+  return{msg,leave,rooms,sockets,wiek};
 };

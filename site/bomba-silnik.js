@@ -7,6 +7,8 @@
 const PR=.09,SILA=.95,BRZEG=.12,PRZYSP=.955,OCHRONA=2000,WEJSCIE=140,SERCA=3,MAXG=8; // PR – promień bomby, BRZEG – jak blisko bandy dojedzie środek paletki
 // dol – czas reakcji (ms) od wyjścia bomby z bramki do paletki; nie zależy od wielkości ekranu
 const TRYBY={latwy:{dol:2500,min:1550,szer:.44,odstep:1000,bon:3400},szybki:{dol:1850,min:1050,szer:.32,odstep:720,bon:2700}};
+/* gdy każdy gra według wieku: czas reakcji i paletka zależą od gracza, reszta od trybu pokoju */
+const WGR={maly:{dol:3100,min:2100,szer:.56},sredni:{dol:2500,min:1550,szer:.44},duzy:{dol:1950,min:1150,szer:.34},dorosly:{dol:1450,min:820,szer:.24}};
 const BONUSY=['magnes','tarcza','turbo','sniezynka','rozszerzenie','podwojna'];
 const ogr=(x,a,b)=>x<a?a:x>b?b:x;
 /* odbicie od bocznych band: prosta „złożona” do planszy */
@@ -25,13 +27,14 @@ function silnik(o){ // o: {gracze:[{id,bot}], tryb, bonusy, teraz(), emit(lista)
   const g=new Map(),bomby=new Map(),plan=[];let nrB=0,nrL=0,nrBon=0,koniec=false,t0=0,bon=[],ost=[],kolejka=0;
   const teraz=()=>o.teraz();
   const wyslij=e=>{ost.push(e)},oddaj=()=>{if(ost.length){const l=ost;ost=[];o.emit(l)}};
-  for(const p of o.gracze)g.set(p.id,{id:p.id,bot:!!p.bot,on:p.on!==false,serca:SERCA,odb:0,bramki:[],x:.5,xt:0,ochr:0,ost:0,lag:0,ef:{},odpadl:0,m:0,wyszedl:false,blad:p.blad==null?.13:p.blad});
+  for(const p of o.gracze)g.set(p.id,{id:p.id,wiek:p.wiek||'',bot:!!p.bot,on:p.on!==false,serca:SERCA,odb:0,bramki:[],x:.5,xt:0,ochr:0,ost:0,lag:0,ef:{},odpadl:0,m:0,wyszedl:false,blad:p.blad==null?.13:p.blad});
   const L=[...g.values()],zywy=p=>p.serca>0&&!p.wyszedl,aktywny=p=>zywy(p)&&p.on,zywi=()=>L.filter(zywy),za=(ms,f)=>{plan.push({t:teraz()+ms,f})};
   const zwykle=()=>[...bomby.values()].filter(b=>!b.kopia).length;
-  const szer=(p,t)=>T.szer*(p.ef.rozszerzenie>t?1.5:1);
+  const TG=p=>WGR[p.wiek]||T;
+  const szer=(p,t)=>TG(p).szer*(p.ef.rozszerzenie>t?1.5:1);
   // z biegiem meczu limit prędkości lekko puszcza, żeby dwoje świetnych graczy też kiedyś skończyło
-  const limit=()=>T.min*ogr(1-Math.max(0,teraz()-t0-150000)/600000,.68,1);
-  const czasDol=b=>Math.max(limit(),T.dol*Math.pow(PRZYSP,b.n)),czasGora=d=>ogr(d*.42,520,1050);
+  const limit=p=>TG(p).min*ogr(1-Math.max(0,teraz()-t0-150000)/600000,.68,1);
+  const czasDol=(b,p)=>Math.max(limit(p),TG(p).dol*Math.pow(PRZYSP,b.n)),czasGora=d=>ogr(d*.42,520,1050);
   /* najdłużej czekające dzieci mają pierwszeństwo */
   const wgCzekania=l=>l.map(p=>({p,r:los()})).sort((a,b)=>a.p.ost-b.p.ost||a.r-b.r).map(a=>a.p);
   const wybierz=bez=>{const l=L.filter(p=>aktywny(p)&&p!==bez);return wgCzekania(l)[0]||null};
@@ -48,10 +51,10 @@ function silnik(o){ // o: {gracze:[{id,bot}], tryb, bonusy, teraz(), emit(lista)
     b.dol=null;bramki(p);const n=p.bramki.length||1,t=teraz(),we=od?p.bramki.indexOf(od.id):-1;let x0,xr;
     if(we>=0)x0=n===1?ogr(1-(poz==null?.5:poz),.2,.8):(we+.5)/n;else x0=n===3?(los()<.5?1/3:2/3):.5; // nadawca bez swojej bramki wchodzi między bramkami
     xr=x0-(rel||0)*.62+(los()-.5)*(n===1?.62:.46);
-    let d=czasDol(b);if(b.turbo){d=Math.max(900,d*.74);b.turbo=0}let zimno=0;if(p.ef.sniezynka){d=Math.min(3600,d*1.5);delete p.ef.sniezynka;zimno=1;wyslij({z:'ef',kto:p.id,ef:{...p.ef}})}
+    let d=czasDol(b,p);if(b.turbo){d=Math.max(900,d*.74);b.turbo=0}let zimno=0;if(p.ef.sniezynka){d=Math.min(3600,d*1.5);delete p.ef.sniezynka;zimno=1;wyslij({z:'ef',kto:p.id,ef:{...p.ef}})}
     let s=Math.max(wej+WEJSCIE,t+p.lag+90);const inne=[...bomby.values()].filter(q=>q!==b&&q.dol&&q.dol.kto===p.id).map(q=>q.dol.t1).concat(p.ochr>t?[p.ochr-T.odstep+150]:[]).sort((a,c)=>a-c);
     for(const u of inne)if(Math.abs(s+d-u)<T.odstep)s=u+T.odstep-d; // kilka bomb do jednego dziecka: rozłożone w czasie
-    p.ost=t+1e-3*(++kolejka);b.nr=++nrL;b.dol={k:'dol',id:b.id,nr:b.nr,kto:p.id,od:od?od.id:null,we,x0,xr,t0:s,t1:s+d,wej:Math.max(wej,t),kopia:b.kopia,gt:czasGora(czasDol({n:b.n+1})),szyb:ogr((T.dol-d)/(T.dol-T.min),0,1),zimno};
+    p.ost=t+1e-3*(++kolejka);b.nr=++nrL;b.dol={k:'dol',id:b.id,nr:b.nr,kto:p.id,od:od?od.id:null,we,x0,xr,t0:s,t1:s+d,wej:Math.max(wej,t),kopia:b.kopia,gt:czasGora(czasDol({n:b.n+1},p)),szyb:ogr((TG(p).dol-d)/(TG(p).dol-TG(p).min),0,1),zimno};
     wyslij({z:'dol',...b.dol});if(p.bot)bot(b,p);
   }
   function wpusc(b,bez){const p=wybierz(bez)||wybierz(null);if(!p||L.filter(aktywny).length<2){b.dol=null;b.stoi=true;wyslij({z:'stoi',id:b.id});return}b.stoi=false;doGracza(b,p,null,teraz()+650,0)}
@@ -70,7 +73,7 @@ function silnik(o){ // o: {gracze:[{id,bot}], tryb, bonusy, teraz(), emit(lista)
     if(!sam){p.odb++;b.n++}b.dol=null;
     if(b.kopia){bomby.delete(b.id);wyslij({z:'pyk',id:b.id,kto:p.id,x:x1,t,sam,odb:p.odb,ef:{...p.ef}});return}
     const n=p.bramki.length||1;if(p.ef.turbo&&!sam){b.turbo=1;delete p.ef.turbo;pomoc=pomoc||'turbo'}
-    const poslij=(c,rel,xr)=>{const gt=czasGora(czasDol(c)*(c.turbo?.74:1)),k=zloz(xr),i=bramkaDla(k,n),q=g.get(p.bramki[i]);c.gora={k:'gora',id:c.id,nr:c.nr,kto:p.id,do:q?q.id:null,i,x0:x1,xr,t0:t,t1:t+gt,p:x,odb:p.odb,ef:{...p.ef},pomoc,kopia:c.kopia,turbo:c.turbo};wyslij({z:'gora',...c.gora});
+    const poslij=(c,rel,xr)=>{const gt=czasGora(czasDol(c,p)*(c.turbo?.74:1)),k=zloz(xr),i=bramkaDla(k,n),q=g.get(p.bramki[i]);c.gora={k:'gora',id:c.id,nr:c.nr,kto:p.id,do:q?q.id:null,i,x0:x1,xr,t0:t,t1:t+gt,p:x,odb:p.odb,ef:{...p.ef},pomoc,kopia:c.kopia,turbo:c.turbo};wyslij({z:'gora',...c.gora});
       const cel=q&&aktywny(q)?q:wybierz(p);c.trasa={od:p.id,rel,poz:n===1?k:null};if(!cel||cel===p){c.stoi=true;wyslij({z:'stoi',id:c.id});return}doGracza(c,cel,p,t+gt,rel,c.trasa.poz)};
     if(!b.kopia&&zwykle()>ileBomb(zywi().length)){bomby.delete(b.id);wyslij({z:'pyk',id:b.id,kto:p.id,x:x1,t,sam,odb:p.odb,ef:{...p.ef}});return} // graczy jest już mniej, więc i bomb mniej
     const kopia=p.ef.podwojna&&!sam&&![...bomby.values()].some(q=>q.kopia);if(kopia)delete p.ef.podwojna;poslij(b,r.rel,r.xr);
@@ -117,5 +120,5 @@ function silnik(o){ // o: {gracze:[{id,bot}], tryb, bonusy, teraz(), emit(lista)
   };
   return api;
 }
-return{silnik,gdzie,zloz,odbicie,polowa,paletka,bramkaDla,ileBomb,TRYBY,BONUSY,PR,SILA,BRZEG,SERCA,MAXG};
+return{silnik,gdzie,zloz,odbicie,polowa,paletka,bramkaDla,ileBomb,TRYBY,WGR,BONUSY,PR,SILA,BRZEG,SERCA,MAXG};
 });

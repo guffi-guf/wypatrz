@@ -54,6 +54,21 @@ Wyścig zwierzaków (`site/wyscig.js`, `site/wyscig.css`, `site/wyscig-silnik.js
 
 Ekran startowy z logo jest na początku `<body>` w `site/index.html`; czas ustawia `ILE`.
 
+Wiek gracza (`site/wiek.js`, `server/wiek.js`): wpisuje się go w profilu, zostaje w telefonie i na koncie. W grach online każdy dostaje zadania dla swojej grupy (3–5, 6–7, 8–12, dorosły), więc czterolatek i rodzic mogą grać przeciwko sobie. Inni gracze widzą tylko grupę. Gospodarz może to wyłączyć przełącznikiem „Każdy na swoim poziomie”; kto nie podał wieku, gra na poziomie pokoju.
+
+| Gra | Co się zmienia z wiekiem |
+| --- | --- |
+| Szukaj online | starsi widzą, czego szukać, o 2, 4 albo 6 sekund później |
+| Pary | młodsi mają 2 albo 3 próby w swojej kolejce |
+| Quiz | osobne pytania (`server/quiz-poziomy.js`), najmłodsi wybierają z dwóch odpowiedzi |
+| Kalambury | 4, 6, 8 albo 12 obrazków do wyboru i krótsza blokada; najmłodsi nigdy nie piszą |
+| Wieża | tempo cegieł i wyrozumiałość, piętra młodszych liczą się ×1,6 albo ×1,3 |
+| Tratwa | 3, 4, 5 albo 6 klocków |
+| Króliki | tempo królików, punkty najmłodszych ×1,5 |
+| Odbij bombę! | czas reakcji i szerokość paletki |
+| Wyścig | pytania dla swojej grupy i trochę mocniejszy rozpęd młodszych |
+| Lawa | długość drogi i czas pokazu |
+
 Na górze mapy stoi królik (`#mKrol`): model 3D zrobiony w Higgsfield, zamieniony na arkusz 80 klatek `site/img/mapa/krolik_ruch.webp` (stoi, macha, skacze). Po dotknięciu podskakuje i wita się głosem z `site/audio/mapa/`.
 
 Mapa jest dłuższa niż ekran i się przewija. Nowa wyspa to kolejny przycisk w `site/index.html` z miejscem `--x --y` (pion) i `--X --Y` (poziom), kształt dotyku i większe `--H` w `site/mapa.css`.

@@ -1,14 +1,14 @@
 'use strict';
 // Wyścig zwierzaków na 2–6 telefonach. Każde dziecko odpowiada na swoim telefonie; serwer sprawdza odpowiedź i rozsyła ją jako zdarzenie {kto, kiedy, dobrze/źle}.
 // Położenie zwierzaków każdy telefon liczy sam z tych zdarzeń (site/wyscig-silnik.js), więc wszyscy widzą ten sam bieg. Wolne tory do czterech zajmuje komputer.
-const crypto=require('crypto'),S=require('../site/wyscig-silnik.js'),P=require('../site/labirynt-pytania.js');
+const crypto=require('crypto'),W=require('./wiek.js'),S=require('../site/wyscig-silnik.js'),P=require('../site/labirynt-pytania.js');
 const MAXP=6,TORY=4,IMIONA={lis:'Lisek',mis:'Miś',panda:'Panda',zaba:'Żabka',krolik:'Królik',kot:'Kotek',pingwin:'Pingwin',jez:'Jeżyk'};
 module.exports=function(H,cfg){
   const {send,clean}=H,T={odlicz:6500,oklaski:3000,ostatni:45000,away:30000,...cfg};
   const rooms=new Map(),teraz=()=>Date.now();
   function code(){const A='ABCDEFGHJKLMNPRSTUWXYZ';for(;;){let s='';for(let i=0;i<4;i++)s+=A[crypto.randomInt(A.length)];if(!rooms.has(s))return s}}
   const bc=(r,o)=>r.players.forEach(p=>{if(p.c)send(p.c,o)});
-  const pub=r=>({t:'wys:room',code:r.code,host:r.host,state:r.state,wiek:r.wiek,temat:r.temat,ziarno:r.ziarno,od:r.od,teraz:teraz(),tor:r.tor,zd:r.state==='bieg'?r.zd:[],wyn:r.wyn,players:r.players.map(p=>({id:p.id,name:p.name,av:p.av,zw:p.zw,on:!!p.c}))});
+  const pub=r=>({t:'wys:room',code:r.code,host:r.host,state:r.state,wiek:r.wiek,temat:r.temat,rowno:r.rowno!==false,ziarno:r.ziarno,od:r.od,teraz:teraz(),tor:r.tor,zd:r.state==='bieg'?r.zd:[],wyn:r.wyn,players:r.players.map(p=>({id:p.id,name:p.name,av:p.av,gr:p.gr||'',zw:p.zw,on:!!p.c}))});
   const sync=r=>{const o=pub(r);r.players.forEach(p=>{if(p.c)send(p.c,{...o,you:p.id})})};
   const find=c=>{const r=c.wysroom;if(!r)return null;const p=r.players.find(p=>p.c===c);return p?{r,p}:null};
   function sprzatnij(r){clearTimeout(r.timer);r.players.forEach(q=>clearTimeout(q.t));rooms.delete(r.code)}
@@ -27,7 +27,7 @@ module.exports=function(H,cfg){
   function start(r){
     r.players.slice().forEach(p=>{if(!p.c)drop(r,p)});if(!rooms.has(r.code)||r.players.length<2)return;
     r.ziarno=crypto.randomInt(1,2**31-1);const w=wolne(r).sort(()=>crypto.randomInt(3)-1);
-    r.tor=r.players.map(p=>({id:p.id,name:p.name,zw:p.zw}));for(let i=0;r.tor.length<TORY;i++)r.tor.push({id:'k'+i,name:IMIONA[w[i]],zw:w[i],bot:true,poz:1.2+i*.9});
+    r.tor=r.players.map(p=>({id:p.id,name:p.name,zw:p.zw,wiek:W.gr(r,p)||undefined}));for(let i=0;r.tor.length<TORY;i++)r.tor.push({id:'k'+i,name:IMIONA[w[i]],zw:w[i],bot:true,poz:1.2+i*.9});
     r.m=S.mecz({ziarno:r.ziarno,wiek:r.wiek,temat:r.temat,gracze:r.tor});r.zd=[];r.wyn=[];r.od=teraz()+T.odlicz;r.koniec=0;r.state='bieg';sync(r);idz(r);
   }
   function roz(r,e){r.zd.push(e);bc(r,{t:'wys:zd',e})}
@@ -49,7 +49,7 @@ module.exports=function(H,cfg){
     if(r.state==='bieg')return send(c,{t:'wys:err',msg:'Ten wyścig już trwa. Spróbuj za chwilę.'});
     if(r.players.length>=MAXP)return send(c,{t:'wys:err',msg:`Pokój jest pełny (maks. ${MAXP} osób).`});
     let name=clean(m.name,'Gracz'),n=2;const base=name;while(r.players.some(p=>p.name===name))name=base.slice(0,12)+' '+(n++);
-    const w=wolne(r),zw=w.includes(m.zw)?m.zw:w[0],p={id:crypto.randomBytes(3).toString('hex'),key,c,name,zw,av:Number.isInteger(m.av)?m.av:-1,t:0};r.players.push(p);if(!r.host)r.host=p.id;c.wysroom=r;sync(r);
+    const w=wolne(r),zw=w.includes(m.zw)?m.zw:w[0],p={id:crypto.randomBytes(3).toString('hex'),key,c,name,zw,av:Number.isInteger(m.av)?m.av:-1,gr:c.gr||'',t:0};r.players.push(p);if(!r.host)r.host=p.id;c.wysroom=r;sync(r);
   }
   const dobreOpcje=(w,t)=>Object.hasOwn(P.WIEK,w||'')&&(t==='mix'||P.WIEK[w].t.includes(t));
   function msg(c,m){
@@ -71,5 +71,6 @@ module.exports=function(H,cfg){
     }
   }
   const sockets=()=>[...rooms.values()].flatMap(r=>r.players.filter(p=>p.c).map(p=>p.c.socket));
-  return{msg,leave,rooms,sockets};
+  const wiek=W.obsluga(find,r=>r.state!=='bieg',sync);
+  return{msg,leave,rooms,sockets,wiek};
 };

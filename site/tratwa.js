@@ -63,7 +63,7 @@ function plansza(){
 const U_los=z=>{const v=Math.sin(z*12.9898)*43758.5453;return v-Math.floor(v)};
 function nowa(poz,ziarna,net,nr){ // net: tratwa czeka za ekranem, aż serwer da znak
   S={poz,ziarna:ziarna||[...Array(ILE)].map(()=>Math.floor(Math.random()*2e9)),nr:nr||0,gw:[],czasy:[],net:!!net,czekaj:!!net,p:null,k:[],isk:[],nap:[]};plansza();if(net)S.stan='czeka';podpowiedzTekst()}
-function podpowiedzTekst(){const t={latwy:'Przeciągnij klocki do dziury',sredni:'Przeciągnij klocki do dziury',trudny:'Stuknij klocek, żeby go obrócić'}[S.poz],k='wypatrz.tratwa.umie.'+S.poz;if(!odcz(k,false)&&S.nr===0){Q('#trT').textContent=t;Q('#trT').className='on';Q('#trT').style.top=dymekY()}}
+function podpowiedzTekst(){const t={latwy:'Przeciągnij klocki do dziury',sredni:'Przeciągnij klocki do dziury',trudny:'Stuknij klocek, żeby go obrócić',mistrz:'Stuknij klocek, żeby go obrócić'}[S.poz],k='wypatrz.tratwa.umie.'+S.poz;if(!odcz(k,false)&&S.nr===0){Q('#trT').textContent=t;Q('#trT').className='on';Q('#trT').style.top=dymekY()}}
 const dymekY=()=>Math.min(vh-8,E.dy+E.bok)+'px'; // dolny brzeg dymka: na tratwie, nad klockami
 let dyT=0;function dymek(t){const e=Q('#trT');clearTimeout(dyT);e.textContent=t;e.className='on';e.style.top=dymekY();dyT=setTimeout(()=>{e.className=''},2600)}
 const zajete=bez=>{const m=new Map();for(const k of S.k)if(k!==bez&&k.na)for(const[x,y]of k.c)m.set((x+k.na[0])+','+(y+k.na[1]),k);return m};

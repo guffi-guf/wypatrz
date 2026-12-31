@@ -1,7 +1,7 @@
 'use strict';
 // Quiz online – 2–6 graczy, to samo pytanie dla wszystkich. Serwer zna poprawną odpowiedź i przyznaje punkty.
 // Poprawna: +1, a pierwsza poprawna: +2.
-const crypto=require('crypto');
+const crypto=require('crypto'),W=require('./wiek.js'),PP=require('./quiz-poziomy.js');
 const DATA=require('./quizdata.js');
 const MAXP=6,ROUNDS=10,MAXR=DATA.length,ASK=30000,GAP=4500;
 module.exports=function(H){
@@ -11,7 +11,7 @@ module.exports=function(H){
   function code(){const A='ABCDEFGHJKLMNPRSTUWXYZ';for(;;){let s='';for(let i=0;i<4;i++)s+=A[crypto.randomInt(A.length)];if(!rooms.has(s))return s}}
   const bc=(r,o)=>r.players.forEach(p=>send(p,o));
   const sc=r=>{const o={};r.players.forEach(p=>o[p.id]=p.qscore);return o};
-  const pub=r=>({t:'quiz:room',code:r.code,host:r.host,state:r.state,rounds:r.rounds,players:r.players.map(p=>({id:p.id,name:p.name,av:p.av,score:p.qscore}))});
+  const pub=r=>({t:'quiz:room',code:r.code,host:r.host,state:r.state,rounds:r.rounds,rowno:r.rowno!==false,players:r.players.map(p=>({id:p.id,name:p.name,av:p.av,gr:p.gr||'',score:p.qscore}))});
   const sync=r=>r.players.forEach(p=>send(p,{...pub(r),you:p.id}));
   function stop(r){clearTimeout(r.tt);clearTimeout(r.gt)}
   function leave(c){
@@ -26,25 +26,32 @@ module.exports=function(H){
   }
   function start(r){
     r.state='play';r.players.forEach(p=>p.qscore=0);r.i=-1;
-    r.order=shuffle(DATA.map((_,i)=>i)).slice(0,r.rounds);
+    r.order=shuffle(DATA.map((_,i)=>i)).slice(0,r.rounds);r.pule={}; // pytania według grup wieku, każda grupa ma swoje
     sync(r);bc(r,{t:'quiz:start',n:r.order.length});setTimeout(()=>ask(r),1200);
   }
   function ask(r){
     if(r.state!=='play')return;
     r.i++;if(r.i>=r.order.length)return end(r,false);
-    const row=DATA[r.order[r.i]];
-    const ans=shuffle([{t:row[1],ok:true},{t:row[2]},{t:row[3]}]);
-    r.good=ans.findIndex(x=>x.ok);r.picks={};r.order_ans=[];r.open=true;
-    bc(r,{t:'quiz:q',id:r.order[r.i]+1,i:r.i,n:r.order.length,q:row[0],a:ans.map(x=>x.t),secs:ASK/1000,scores:sc(r)});
+    r.pyt={};r.picks={};r.order_ans=[];r.open=true;
+    r.players.forEach(p=>{const z=zestaw(r,W.gr(r,p));send(p,{t:'quiz:q',id:z.id,i:r.i,n:r.order.length,q:z.q,a:z.a,secs:ASK/1000,scores:sc(r)})});
     clearTimeout(r.tt);r.tt=setTimeout(()=>reveal(r),ASK);
+  }
+  /* pytanie dla grupy wieku; '' – to samo co dotąd, dla wszystkich */
+  function zestaw(r,g){
+    if(r.pyt[g])return r.pyt[g];let row,id;
+    if(!g){id=r.order[r.i]+1;row=DATA[id-1]}
+    else{let l=r.pule[g];if(!l||!l.length)l=r.pule[g]=shuffle(PP.pula(g));const k=l.pop();if(typeof k==='number'){id=k+1;row=DATA[k]}else{id=0;row=k}}
+    const zle=shuffle([{t:row[2]},{t:row[3]}]),ans=shuffle([{t:row[1],ok:true},...(g==='maly'?zle.slice(0,1):zle)]); // najmłodsi wybierają z dwóch odpowiedzi
+    return r.pyt[g]={id,q:row[0],a:ans.map(x=>x.t),good:ans.findIndex(x=>x.ok)};
   }
   function reveal(r){
     if(!r.open||r.state!=='play')return;r.open=false;clearTimeout(r.tt);
     const gained={};let first=true;
     // kolejność odpowiedzi decyduje o tym, kto był pierwszy
     r.order_ans.forEach(id=>{const p=r.players.find(x=>x.id===id);if(!p)return;
-      if(r.picks[id]===r.good){const g=first?2:1;first=false;p.qscore+=g;gained[id]=g}});
-    bc(r,{t:'quiz:reveal',i:r.i,good:r.good,picks:r.picks,gained,scores:sc(r)});
+      if(r.picks[id]===zestaw(r,W.gr(r,p)).good){const g=first?2:1;first=false;p.qscore+=g;gained[id]=g}});
+    r.players.forEach(p=>{const g=W.gr(r,p),picks={};r.players.forEach(q=>{if(W.gr(r,q)===g&&r.picks[q.id]!=null)picks[q.id]=r.picks[q.id]}); // odpowiedzi widać tylko u tych, którzy mieli to samo pytanie
+      send(p,{t:'quiz:reveal',i:r.i,good:zestaw(r,g).good,picks,gained,scores:sc(r)})});
     clearTimeout(r.gt);r.gt=setTimeout(()=>ask(r),GAP);
   }
   function end(r,aborted){
@@ -54,7 +61,7 @@ module.exports=function(H){
   }
   function answer(c,k){
     const r=c.qroom;if(!r||r.state!=='play'||!r.open)return;
-    if(!Number.isInteger(k)||k<0||k>2||r.picks[c.id]!=null)return;
+    if(!Number.isInteger(k)||k<0||k>=zestaw(r,W.gr(r,c)).a.length||r.picks[c.id]!=null)return;
     r.picks[c.id]=k;r.order_ans.push(c.id);
     bc(r,{t:'quiz:got',by:c.id});
     if(r.players.every(p=>r.picks[p.id]!=null))reveal(r);
@@ -64,7 +71,7 @@ module.exports=function(H){
       case 'quiz:create':{
         leave(c);c.name=clean(m.name,'Gracz');c.av=Number.isInteger(m.av)?m.av:-1;c.qscore=0;
         const nn=Number.isInteger(m.n)?Math.min(MAXR,Math.max(3,m.n)):ROUNDS;
-        const r={code:code(),rounds:nn,host:c.id,state:'lobby',players:[c],picks:{},order_ans:[],order:[],i:0,good:0,open:false,tt:null,gt:null};
+        const r={code:code(),rounds:nn,host:c.id,state:'lobby',players:[c],picks:{},order_ans:[],order:[],pule:{},pyt:{},i:0,open:false,tt:null,gt:null};
         rooms.set(r.code,r);c.qroom=r;sync(r);break}
       case 'quiz:join':{
         const r=rooms.get(String(m.code||'').toUpperCase().trim());
@@ -80,5 +87,6 @@ module.exports=function(H){
       case 'quiz:leave':leave(c);break;
     }
   }
-  return {msg,leave,rooms};
+  const wiek=W.obsluga(c=>c.qroom?{r:c.qroom,p:c}:null,r=>r.state==='lobby',sync);
+  return {msg,leave,rooms,wiek};
 };

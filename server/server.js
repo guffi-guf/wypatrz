@@ -3,7 +3,7 @@
 const http=require('http'),crypto=require('crypto'),fs=require('fs'),path=require('path');
 const PORT=+process.env.PORT||3000,SITE=path.join(__dirname,'..','site');
 const GUID='258EAFA5-E914-47DA-95CA-C5AB0DC85B11';
-const MAXP=6,SECS=15,PAUSE=2000;
+const MAXP=6,SECS=15,PAUSE=2000,FORY=[0,2000,4000,6000]; // o tyle później starsi widzą, czego szukać
 
 function boards(){const t=fs.readFileSync(path.join(SITE,'data.js'),'utf8');return JSON.parse(t.slice(t.indexOf('=')+1).trim().replace(/;$/,''))}
 
@@ -44,7 +44,7 @@ const rooms=new Map();
 const clean=(s,d)=>{s=String(s==null?'':s).replace(/[<>"&]/g,'').trim().slice(0,14);return s||d};
 function newCode(){const A='ABCDEFGHJKLMNPRSTUWXYZ';for(;;){let s='';for(let i=0;i<4;i++)s+=A[crypto.randomInt(A.length)];if(!rooms.has(s))return s}}
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=crypto.randomInt(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-function pub(r){return{t:'room',code:r.code,host:r.host,board:r.board,rounds:r.rounds,state:r.state,players:r.players.map(p=>({id:p.id,name:p.name,av:p.av,score:p.score}))}}
+function pub(r){return{t:'room',code:r.code,host:r.host,board:r.board,rounds:r.rounds,state:r.state,rowno:r.rowno!==false,players:r.players.map(p=>({id:p.id,name:p.name,av:p.av,gr:p.gr||'',score:p.score}))}}
 function bcast(r,obj){r.players.forEach(p=>send(p,obj))}
 function sync(r){r.players.forEach(p=>send(p,{...pub(r),you:p.id}))}
 function scores(r){const o={};r.players.forEach(p=>o[p.id]=p.score);return o}
@@ -68,8 +68,8 @@ function nextRound(r){
   if(r.state!=='play')return;
   r.i++;
   if(r.i>=r.cards.length){endGame(r);return}
-  r.open=true;
-  bcast(r,{t:'round',i:r.i,n:r.cards.length,item:r.cards[r.i],secs:SECS,scores:scores(r)});
+  r.open=true;r.kiedy=Date.now();
+  r.players.forEach(p=>send(p,{t:'round',i:r.i,n:r.cards.length,item:r.cards[r.i],secs:SECS,fory:FORY[W.starszy(r,p)],scores:scores(r)}));
   r.timer=setTimeout(()=>{if(!r.open)return;r.open=false;bcast(r,{t:'timeout',i:r.i,item:r.cards[r.i],scores:scores(r)});r.timer=setTimeout(()=>nextRound(r),PAUSE)},SECS*1000+400);
 }
 function endGame(r,aborted){
@@ -77,7 +77,11 @@ function endGame(r,aborted){
   const rank=r.players.slice().sort((a,b)=>b.score-a.score).map(p=>({id:p.id,name:p.name,av:p.av,score:p.score}));
   bcast(r,{t:'end',rank,aborted:!!aborted});sync(r);
 }
+const W=require('./wiek.js');
+const onlFind=c=>c.room?{r:c.room,p:c}:null;
 function onMsg(c,m){
+  if('lat' in m)c.gr=W.grupa(m.lat); // wiek z profilu: zostaje sama grupa
+  if(m.t==='lat'||m.t==='rowno'){W.obsluga(onlFind,r=>r.state==='lobby',sync)(c,m);for(const G of [MEMO,QUIZ,KAL,WIE,TRA,KRO,BOM,WYS,LAW])G.wiek(c,m);return}
   if(typeof m.t==='string'&&m.t.startsWith('memo:')){MEMO.msg(c,m);return}
   if(typeof m.t==='string'&&m.t.startsWith('quiz:')){QUIZ.msg(c,m);return}
   if(typeof m.t==='string'&&m.t.startsWith('kal:')){KAL.msg(c,m);return}
@@ -111,7 +115,7 @@ function onMsg(c,m){
     case 'start':{const r=c.room;if(!r||r.host!==c.id||r.state!=='lobby')break;
       if(r.players.length<2){send(c,{t:'err',msg:'Potrzeba przynajmniej dwóch graczy.'});break}
       startGame(r);break}
-    case 'found':{const r=c.room;if(!r||r.state!=='play'||!r.open||m.i!==r.i)break;
+    case 'found':{const r=c.room;if(!r||r.state!=='play'||!r.open||m.i!==r.i||Date.now()-r.kiedy<FORY[W.starszy(r,c)]-300)break;
       r.open=false;clearTimeout(r.timer);c.score++;
       bcast(r,{t:'won',i:r.i,by:c.id,item:r.cards[r.i],scores:scores(r)});
       r.timer=setTimeout(()=>nextRound(r),PAUSE);break}
@@ -163,6 +167,7 @@ function mergeData(d,inc){
     const o=d.best[k],free=k.split('|')[1]==='free';
     if(o==null||(free?v<o:v>o))d.best[k]=v});
   if(inc&&Number.isInteger(inc.av)&&inc.av>=0&&inc.av<12)d.av=inc.av;
+  if(inc&&Number.isInteger(inc.lat)&&inc.lat>=0&&inc.lat<=18)d.lat=inc.lat; // wiek z profilu; widzi go tylko właściciel konta
   return d;
 }
 /* ranking: punkty liczymy ze statystyk konta; inni widzą tylko nick, stworka i punkty */

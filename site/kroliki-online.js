@@ -25,7 +25,7 @@ function hoGraj(kod){
 }
 function hoLacz(){
   let w;try{w=new WebSocket(wsUrl())}catch(e){hoZgubiony();return}HO.ws=w;
-  w.onopen=()=>{clearInterval(HO.hb);HO.hb=setInterval(()=>hsend({t:'ping'}),25000);const ja={name:mName(),av:avSel,key:HO.key};hsend(HO.code?{t:'kro:join',code:HO.code,...ja}:{t:'kro:create',poz:HO.poz,...ja})};
+  w.onopen=()=>{clearInterval(HO.hb);HO.hb=setInterval(()=>hsend({t:'ping'}),25000);const ja={name:mName(),av:avSel,lat:mLat(),key:HO.key};hsend(HO.code?{t:'kro:join',code:HO.code,...ja}:{t:'kro:create',poz:HO.poz,...ja})};
   w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(HO.ws===w)hoMsg(m)};w.onerror=()=>{};w.onclose=()=>{if(HO.ws===w)hoZgubiony()};
 }
 function hoZgubiony(){ // telefon zgubił sieć: wracamy na swoje miejsce, a króliki cały czas wyskakują
@@ -38,19 +38,21 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 /* ---------- poczekalnia ---------- */
 function hoPokoj(){
   const r=HO.room,gosp=r.host===HO.you,n=r.players.length;ho('#hoKod').textContent=r.code;
-  ho('#hoPl').innerHTML=r.players.map(p=>`<div class="wop${p.on?'':' off'}">${avImg(p.av)}<span>${esc(p.name)}${p.id===HO.you?' (Ty)':''}</span>${p.id===r.host?'<i>gospodarz</i>':''}</div>`).join('');
+  ho('#hoPl').innerHTML=r.players.map(p=>`<div class="wop${p.on?'':' off'}">${avImg(p.av)}<span>${esc(p.name)}${p.id===HO.you?' (Ty)':''}</span>${wiekEt(p,p.id===HO.you)}${p.id===r.host?'<i>gospodarz</i>':''}</div>`).join('')+wiekPrz(r,gosp,'Młodsi mają wolniejsze króliki, dorośli najszybsze');
   ho('#hoCz').innerHTML=Object.entries(HPOZ).map(([k,v])=>`<button type="button" data-t="${k}" class="${k===r.poz?'on':''}" ${gosp?'':'disabled'}>${v}</button>`).join('');
+  ho('#hoCz').style.display=r.rowno&&r.players.every(p=>p.gr)?'none':''; // wszyscy podali wiek, więc wspólny poziom nic nie zmienia
   ho('#hoS').style.display=gosp?'':'none';ho('#hoS').disabled=n<2;ho('#hoM').textContent=gosp?(n<2?'Czekasz na znajomych. Może grać 2–6 osób.':'Wszyscy są? Naciśnij Start.'):'Czekamy, aż gospodarz rozpocznie grę.';
 }
 /* ---------- gra ---------- */
+const hw=p=>Math.round(p.pkt*(p.mn||1)); // punkty po wyrównaniu
 function hoLista(){ // punkty wszystkich na żywo, od najlepszego
-  const r=HO.room;if(!r)return;ho('#hoG').innerHTML=r.players.slice().sort((a,b)=>b.pkt-a.pkt).map(p=>`<div class="${p.id===HO.you?'ja':''}${p.on?'':' off'}">${avImg(p.av)}<b>${p.pkt}</b></div>`).join('');
+  const r=HO.room;if(!r)return;ho('#hoG').innerHTML=r.players.slice().sort((a,b)=>hw(b)-hw(a)).map(p=>`<div class="${p.id===HO.you?'ja':''}${p.on?'':' off'}">${avImg(p.av)}<b>${hw(p)}</b></div>`).join('');
 }
 function hoKrzycz(t,k){const n=performance.now();if(n-HO.krzyk<3500)return;HO.krzyk=n;Kroliki.napis(t,k)}
 /* ms – ile do pierwszego królika; ujemne, gdy gra już trwa. Zegar każdego telefonu ustawiamy według serwera. */
 function hoRuszaj(ms){
   const r=HO.room,S=Kroliki.S,kiedy=performance.now()+ms;if(S&&S.net&&S.ziarno===r.ziarno){Kroliki.zegar(ms);return}
-  Kroliki.sieciowa(r.poz,r.ziarno,ms).then(()=>{if(HO.room&&HO.room.ziarno===r.ziarno)Kroliki.zegar(kiedy-performance.now())},()=>{});
+  Kroliki.sieciowa((r.players.find(p=>p.id===HO.you)||r).poz,r.ziarno,ms).then(()=>{if(HO.room&&HO.room.ziarno===r.ziarno)Kroliki.zegar(kiedy-performance.now())},()=>{});
 }
 /* ---------- wiadomości z serwera ---------- */
 function hoMsg(m){
@@ -63,15 +65,15 @@ function hoMsg(m){
       const S=Kroliki.S,ja=m.players.find(p=>p.id===m.you);if(m.state==='play'&&S&&S.net&&S.ziarno===m.ziarno&&ja&&S.pkt!==ja.pkt){hsend({t:'kro:pkt',pkt:S.pkt});ja.pkt=S.pkt} // po powrocie do sieci
       hoLista();break}
     case 'kro:pkt':{
-      const r=HO.room;if(!r)break;const p=r.players.find(p=>p.id===m.id),ja=r.players.find(p=>p.id===HO.you);if(!p||!ja)break;const lider=Math.max(...r.players.filter(q=>q!==p).map(q=>q.pkt));
-      if(p!==ja&&ja.pkt>0&&p.pkt<=ja.pkt&&m.pkt>ja.pkt)hoKrzycz(p.name+' Cię wyprzedza!','#ffb3bf');if(p===ja&&lider>0&&p.pkt<=lider&&m.pkt>lider)hoKrzycz('Prowadzisz!','#7dffb0');p.pkt=m.pkt;hoLista();break}
+      const r=HO.room;if(!r)break;const p=r.players.find(p=>p.id===m.id),ja=r.players.find(p=>p.id===HO.you);if(!p||!ja)break;const lider=Math.max(...r.players.filter(q=>q!==p).map(hw)),nowe=hw({...p,pkt:m.pkt});
+      if(p!==ja&&ja.pkt>0&&hw(p)<=hw(ja)&&nowe>hw(ja))hoKrzycz(p.name+' Cię wyprzedza!','#ffb3bf');if(p===ja&&lider>0&&hw(p)<=lider&&nowe>lider)hoKrzycz('Prowadzisz!','#7dffb0');p.pkt=m.pkt;hoLista();break}
     case 'kro:end':hoWynik(m);break;
   }
 }
 function hoWynik(m){
   HO.ph='wynik';ho('#hoG').innerHTML='';const ja=m.rank.find(p=>p.id===HO.you)||{pkt:0,m:9},wyg=!m.aborted&&ja.m===1&&ja.pkt>0;Kroliki.start();
   ho('#hoR h2').textContent=m.aborted?'Zostało za mało graczy':wyg?(m.rank.filter(p=>p.m===1).length>1?'Remis!':'Wygrywasz!'):ja.pkt&&ja.m===2?'Drugie miejsce!':ja.pkt&&ja.m===3?'Trzecie miejsce!':'Koniec gry';
-  ho('#hoRk').innerHTML=m.rank.map(p=>`<div class="wor m${p.m}${p.id===HO.you?' ja':''}"><i>${p.m}</i>${avImg(p.av)}<span>${esc(p.name)}</span><b>${p.pkt} pkt</b></div>`).join('');
+  ho('#hoRk').innerHTML=m.rank.map(p=>`<div class="wor m${p.m}${p.id===HO.you?' ja':''}"><i>${p.m}</i>${avImg(p.av)}<span>${esc(p.name)}</span><b>${p.w} pkt</b></div>`).join('');
   const pkt=ja.pkt?kroPkt(ja.pkt)+(wyg?5:0):0;if(pkt){STATS.kroPts+=pkt;commit()}ho('#hoPk').innerHTML=pkt?`<span>Do rankingu: +${pkt} pkt</span>`:'';hokna('#hoR');Kroliki.dz(wyg?'rekord':'brawo');
 }
 /* ---------- przyciski ---------- */
@@ -92,4 +94,5 @@ ho('#hoW .woj').addEventListener('submit',e=>{e.preventDefault();const k=ho('#ho
 ho('#hoK').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');ho('#hoW .woj button').disabled=e.target.value.length!==4});
 ho('#krOnl').onclick=()=>hoOtworz('');
 Kroliki.naPunkty=pkt=>{if(Kroliki.S&&Kroliki.S.net)hsend({t:'kro:pkt',pkt})};Kroliki.wyjscieNet=()=>hokna('#hoQ');
+document.addEventListener('wiek',e=>hsend(e.detail));
 if(window.__kro){mapa(true);hoOtworz(window.__kro)} // link z zaproszeniem

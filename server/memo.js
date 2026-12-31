@@ -1,8 +1,8 @@
 'use strict';
 // Memo online – gra w pary dla 2–4 graczy. Serwer jest sędzią: ukryte karty poznaje tylko on,
 // klient dostaje wartość karty dopiero w chwili jej odkrycia.
-const crypto=require('crypto');
-const PAIRS=15,MAXP=4,SHOW=1300,MATCH=800,TURN=25000;
+const crypto=require('crypto'),W=require('./wiek.js');
+const PAIRS=15,MAXP=4,SHOW=1300,MATCH=800,TURN=25000,PROBY=[1,2,2,3]; // ile razy w swojej kolejce może się pomylić ktoś o tyle grup młodszy od najstarszego
 module.exports=function(H){
   const {send,clean}=H;
   const rooms=new Map();
@@ -10,7 +10,7 @@ module.exports=function(H){
   function code(){const A='ABCDEFGHJKLMNPRSTUWXYZ';for(;;){let s='';for(let i=0;i<4;i++)s+=A[crypto.randomInt(A.length)];if(!rooms.has(s))return s}}
   const bc=(r,o)=>r.players.forEach(p=>send(p,o));
   const sc=r=>{const o={};r.players.forEach(p=>o[p.id]=p.mscore);return o};
-  const pub=r=>({t:'memo:room',code:r.code,host:r.host,state:r.state,players:r.players.map(p=>({id:p.id,name:p.name,av:p.av,score:p.mscore}))});
+  const pub=r=>({t:'memo:room',code:r.code,host:r.host,state:r.state,rowno:r.rowno!==false,players:r.players.map(p=>({id:p.id,name:p.name,av:p.av,gr:p.gr||'',score:p.mscore}))});
   const sync=r=>r.players.forEach(p=>send(p,{...pub(r),you:p.id}));
   function leave(c){
     const r=c.mroom;if(!r)return;c.mroom=null;
@@ -28,8 +28,8 @@ module.exports=function(H){
   function hideOpen(r){clearTimeout(r.timer);if(r.up.length){bc(r,{t:'memo:hide',a:r.up[0],b:r.up[1]==null?-1:r.up[1]});}r.up=[];r.lock=false}
   function armTurn(r){clearTimeout(r.tt);r.tt=setTimeout(()=>{if(r.state!=='play')return;hideOpen(r);nextTurn(r,true)},TURN)}
   function nextTurn(r,advance){
-    if(advance)r.turn=(r.turn+1)%r.players.length;
-    bc(r,{t:'memo:turn',turn:r.players[r.turn].id,secs:TURN/1000,scores:sc(r)});armTurn(r);
+    if(advance==='jeszcze')r.proby--;else{if(advance)r.turn=(r.turn+1)%r.players.length;r.proby=PROBY[W.mlodszy(r,r.players[r.turn])]}
+    bc(r,{t:'memo:turn',turn:r.players[r.turn].id,proby:r.proby,secs:TURN/1000,scores:sc(r)});armTurn(r);
   }
   function start(r){
     r.state='play';r.players.forEach(p=>p.mscore=0);
@@ -61,7 +61,7 @@ module.exports=function(H){
     }else{
       r.timer=setTimeout(()=>{
         if(r.state!=='play')return;
-        r.up=[];r.lock=false;bc(r,{t:'memo:hide',a,b});nextTurn(r,true);
+        r.up=[];r.lock=false;bc(r,{t:'memo:hide',a,b});nextTurn(r,r.proby>1?'jeszcze':true); // młodszy próbuje jeszcze raz
       },SHOW);
     }
   }
@@ -85,5 +85,6 @@ module.exports=function(H){
       case 'memo:leave':leave(c);break;
     }
   }
-  return {msg,leave,rooms};
+  const wiek=W.obsluga(c=>c.mroom?{r:c.mroom,p:c}:null,r=>r.state==='lobby',sync);
+  return {msg,leave,rooms,wiek};
 };

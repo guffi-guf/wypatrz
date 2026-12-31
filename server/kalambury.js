@@ -4,6 +4,9 @@
 // Zła odpowiedź: minus punkt (nie poniżej zera) i 20 s blokady. Literówka albo część hasła („blisko”) nic nie kosztuje.
 const crypto=require('crypto');
 const WORDS=require('./kalambury-hasla.js');
+const W=require('./wiek.js');
+/* gdy każdy gra według wieku: ile obrazków do wyboru, ile z nich bardzo podobnych i jaka część blokady po pomyłce */
+const WYB={maly:{n:4,pod:0,blok:.35},sredni:{n:6,pod:2,blok:.6},duzy:{n:8,pod:7,blok:1},dorosly:{n:12,pod:11,blok:1}};
 const MAXP=6,OPTS=8,SIZE=1000,COLORS=10,WIDTHS=3,MAX_STROKES=600,MAX_COORDS=80000;
 const TIMES={pick:15000,draw:120000,hint:60000,show:7000,lock:20000,away:12000,empty:25000,gone:180000};
 
@@ -41,8 +44,8 @@ module.exports=function(H,cfg){
   const drawer=r=>r.players.find(p=>p.id===r.drawer);
   const scores=r=>Object.fromEntries(r.players.map(p=>[p.id,p.score]));
   const card=w=>({w:w[0],p:w[1]});
-  const sync=r=>r.players.forEach(p=>tell(p,{t:'kal:room',code:r.code,host:r.host,state:r.state,guess:r.guess,laps:r.laps,you:p.id,
-    players:r.players.map(x=>({id:x.id,name:x.name,av:x.av,score:x.score,on:!!x.c}))}));
+  const sync=r=>r.players.forEach(p=>tell(p,{t:'kal:room',code:r.code,host:r.host,state:r.state,guess:r.guess,laps:r.laps,you:p.id,rowno:r.rowno!==false,
+    players:r.players.map(x=>({id:x.id,name:x.name,av:x.av,gr:x.gr||'',score:x.score,on:!!x.c}))}));
 
   /* ---------- przebieg gry ---------- */
   function clear(r){clearTimeout(r.timer);clearTimeout(r.hintT);clearTimeout(r.awayT)}
@@ -55,10 +58,18 @@ module.exports=function(H,cfg){
     v.ops=r.ops;v.done=r.done;
     if(r.phase==='show'){v.word=card(r.word);v.gains=r.gains;v.lost=r.lost;const nx=r.queue.slice(r.i+1).find(id=>r.players.some(x=>x.id===id&&x.c));v.next=nx||null;return v}
     if(p.id===r.drawer||r.done.includes(p.id))v.word=card(r.word);
-    else if(r.guess==='obrazki')v.opts=r.opts.map(card);
+    else if(obrazki(r,p))v.opts=opcje(r,p).map(card);
     else v.mask=mask(r);
     v.lock=Math.max(0,p.lock-Date.now());
     return v;
+  }
+  /* maluch nie pisze, więc zawsze wybiera z obrazków */
+  const obrazki=(r,p)=>r.guess==='obrazki'||W.gr(r,p)==='maly';
+  function opcje(r,p){
+    const g=W.gr(r,p),o=r.opts[g];if(o)return o;if(!g)return r.opts['']=shuffle([r.word,...alike(r.word).slice(0,OPTS-1)]);
+    const {n,pod}=WYB[g],a=alike(r.word),bl=new Set([r.word,...a]),l=[r.word,...a.slice(0,pod)];
+    while(l.length<n){const w=WORDS[rnd(WORDS.length)];if(!l.includes(w)&&(!bl.has(w)||pod))l.push(w)}
+    return r.opts[g]=shuffle(l);
   }
   function start(r){
     r.state='play';r.players.forEach(p=>{p.score=0});r.i=-1;
@@ -78,10 +89,10 @@ module.exports=function(H,cfg){
   }
   function pick(r,k){
     r.word=r.choices[k];
-    r.opts=shuffle([r.word,...alike(r.word).slice(0,OPTS-1)]);
+    r.opts={};
     r.players.forEach(p=>{p.lock=0});
     phase(r,'draw',T.draw,()=>show(r));
-    if(r.guess==='pisanie')r.hintT=setTimeout(()=>{r.hinted=true;r.players.forEach(p=>{if(p.id!==r.drawer&&!r.done.includes(p.id))tell(p,{t:'kal:hint',mask:mask(r)})})},T.hint);
+    if(r.guess==='pisanie')r.hintT=setTimeout(()=>{r.hinted=true;r.players.forEach(p=>{if(p.id!==r.drawer&&!r.done.includes(p.id)&&!obrazki(r,p))tell(p,{t:'kal:hint',mask:mask(r)})})},T.hint);
   }
   const show=r=>phase(r,'show',T.show,()=>turn(r));
   function end(r,aborted){
@@ -92,10 +103,10 @@ module.exports=function(H,cfg){
   function guess(r,p,m){
     if(r.phase!=='draw'||p.id===r.drawer||r.done.includes(p.id)||Date.now()<p.lock)return;
     let res;
-    if(r.guess==='obrazki'){const o=r.opts[m.k];if(!Number.isInteger(m.k)||!o)return;res=o===r.word?'ok':'nie'}
+    if(obrazki(r,p)){const o=opcje(r,p)[m.k];if(!Number.isInteger(m.k)||!o)return;res=o===r.word?'ok':'nie'}
     else res=check(r.word,m.g);
     if(res!=='ok'){
-      const near=res==='blisko',lock=near?Math.min(T.lock,300):T.lock,loss=near||p.score<1?0:1;p.lock=Date.now()+lock;
+      const near=res==='blisko',lock=near?Math.min(T.lock,300):Math.round(T.lock*(WYB[W.gr(r,p)]||{blok:1}).blok),loss=near||p.score<1?0:1;p.lock=Date.now()+lock;
       if(loss){p.score--;r.gains[p.id]=(r.gains[p.id]||0)-1;r.lost[p.id]=(r.lost[p.id]||0)+1;bc(r,{t:'kal:pts',scores:scores(r)})}
       return tell(p,{t:'kal:miss',near,loss,lock,k:m.k});
     }
@@ -146,7 +157,7 @@ module.exports=function(H,cfg){
     if(p){if(p.c){p.c.kp=p.c.kr=null}clearTimeout(p.goneT)}
     else{
       if(r.players.length>=MAXP)return send(c,{t:'err',msg:'Pokój jest pełny (maks. '+MAXP+' graczy).'});
-      p={id:crypto.randomBytes(3).toString('hex'),key,name:clean(m.name,'Gracz'),av:Number.isInteger(m.av)?m.av:-1,score:0,lock:0};
+      p={id:crypto.randomBytes(3).toString('hex'),key,name:clean(m.name,'Gracz'),av:Number.isInteger(m.av)?m.av:-1,gr:c.gr||'',score:0,lock:0};
       const base=p.name;let n=2;while(r.players.some(x=>x.name===p.name))p.name=base.slice(0,12)+' '+(n++);
       r.players.push(p);if(r.state==='play')r.queue.push(p.id); // kto dojdzie w trakcie, też raz rysuje
     }
@@ -174,6 +185,7 @@ module.exports=function(H,cfg){
   const leave=c=>drop(c,false);
   const stop=()=>rooms.forEach(r=>{clear(r);clearTimeout(r.emptyT);r.players.forEach(p=>clearTimeout(p.goneT))});
   const sockets=()=>[...rooms.values()].flatMap(r=>here(r).map(p=>p.c.socket));
-  return {msg,leave,rooms,stop,sockets};
+  const wiek=W.obsluga(c=>c.kr&&c.kp?{r:c.kr,p:c.kp}:null,r=>r.state==='lobby',sync);
+  return {msg,leave,rooms,stop,sockets,wiek};
 };
 module.exports.check=check;

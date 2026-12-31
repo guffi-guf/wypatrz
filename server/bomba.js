@@ -1,14 +1,14 @@
 'use strict';
 // Odbij bombę! – bomby przelatują między telefonami. Zasady i loty liczy wspólny silnik (site/bomba-silnik.js), a ten plik pilnuje pokoju:
 // kod, gotowość, zwierzątka, odliczanie, powroty po zerwanym połączeniu i rewanż. O trafieniach, sercach i wyniku decyduje serwer.
-const crypto=require('crypto'),S=require('../site/bomba-silnik.js');
+const crypto=require('crypto'),W=require('./wiek.js'),S=require('../site/bomba-silnik.js');
 const MAXP=S.MAXG,ZW=['lis','mis','panda','zaba','krolik','kot','pingwin','jez'];
 module.exports=function(H,cfg){
   const {send,clean}=H,T={pokaz:5600,odlicz:3300,wynik:1900,away:30000,krok:20,...cfg};
   const rooms=new Map();
   function code(){const A='ABCDEFGHJKLMNPRSTUWXYZ';for(;;){let s='';for(let i=0;i<4;i++)s+=A[crypto.randomInt(A.length)];if(!rooms.has(s))return s}}
   const bc=(r,o)=>r.players.forEach(p=>{if(p.c)send(p.c,o)});
-  const pub=r=>({t:'bom:room',code:r.code,host:r.host,state:r.state,tryb:r.tryb,bonusy:r.bonusy,od:r.od,teraz:Date.now(),mecz:r.mecz,wynik:r.wynik,players:r.players.map(p=>({id:p.id,name:p.name,av:p.av,zw:p.zw,on:!!p.c,got:p.got,gra:p.gra}))});
+  const pub=r=>({t:'bom:room',code:r.code,host:r.host,state:r.state,tryb:r.tryb,bonusy:r.bonusy,rowno:r.rowno!==false,od:r.od,teraz:Date.now(),mecz:r.mecz,wynik:r.wynik,players:r.players.map(p=>({id:p.id,name:p.name,av:p.av,zw:p.zw,gr:p.gr||'',wiek:W.gr(r,p),on:!!p.c,got:p.got,gra:p.gra}))});
   const sync=r=>{const o=pub(r);r.players.forEach(p=>{if(p.c)send(p.c,{...o,you:p.id})})};
   const find=c=>{const r=c.bomroom;if(!r)return null;const p=r.players.find(p=>p.c===c);return p?{r,p}:null};
   const zegar=(r,f,ms)=>{clearTimeout(r.timer);r.timer=setTimeout(f,ms)};
@@ -38,7 +38,7 @@ module.exports=function(H,cfg){
   }
   function graj(r){
     r.state='gra';r.od=Date.now();const g=r.players.filter(p=>p.gra);
-    r.silnik=S.silnik({gracze:g.map(p=>({id:p.id,on:!!p.c})),tryb:r.tryb,bonusy:r.bonusy,teraz:Date.now,los:()=>crypto.randomInt(1e9)/1e9,zapas:T.zapas,emit:l=>{bc(r,{t:'bom:z',l});if(l.some(e=>e.z==='koniec'))koniec(r,l.find(e=>e.z==='koniec'))}});
+    r.silnik=S.silnik({gracze:g.map(p=>({id:p.id,on:!!p.c,wiek:W.gr(r,p)})),tryb:r.tryb,bonusy:r.bonusy,teraz:Date.now,los:()=>crypto.randomInt(1e9)/1e9,zapas:T.zapas,emit:l=>{bc(r,{t:'bom:z',l});if(l.some(e=>e.z==='koniec'))koniec(r,l.find(e=>e.z==='koniec'))}});
     g.forEach(p=>r.silnik.lag(p.id,p.lag));sync(r);r.silnik.start();stan(r);r.petla=setInterval(()=>{try{r.silnik.krok()}catch(e){console.error(e)}},T.krok);
   }
   const stan=(r,c)=>{const o={t:'bom:stan',teraz:Date.now(),...r.silnik.stan()};c?send(c,o):bc(r,o)};
@@ -54,7 +54,7 @@ module.exports=function(H,cfg){
     if(!spokoj(r))return send(c,{t:'bom:err',msg:'Mecz w tym pokoju już trwa. Spróbuj za chwilę.'});
     if(r.players.length>=MAXP)return send(c,{t:'bom:err',msg:`Pokój jest pełny (maks. ${MAXP} osób).`});
     let name=clean(m.name,'Gracz'),n=2;const base=name;while(r.players.some(p=>p.name===name))name=base.slice(0,12)+' '+(n++);
-    const wolne=z=>ZW.includes(z)&&!r.players.some(p=>p.zw===z),p={id:crypto.randomBytes(3).toString('hex'),key,c,name,av:Number.isInteger(m.av)?m.av:-1,zw:wolne(m.zw)?m.zw:ZW.find(wolne),got:false,gra:false,lag:0,ukryty:false,brawo:0,t:0};
+    const wolne=z=>ZW.includes(z)&&!r.players.some(p=>p.zw===z),p={id:crypto.randomBytes(3).toString('hex'),key,c,name,av:Number.isInteger(m.av)?m.av:-1,gr:c.gr||'',zw:wolne(m.zw)?m.zw:ZW.find(wolne),got:false,gra:false,lag:0,ukryty:false,brawo:0,t:0};
     r.players.push(p);if(!r.host)r.host=p.id;c.bomroom=r;sync(r);
   }
   function msg(c,m){
@@ -81,5 +81,6 @@ module.exports=function(H,cfg){
     }
   }
   const sockets=()=>[...rooms.values()].flatMap(r=>r.players.filter(p=>p.c).map(p=>p.c.socket));
-  return{msg,leave,rooms,sockets};
+  const wiek=W.obsluga(find,r=>spokoj(r),sync);
+  return{msg,leave,rooms,sockets,wiek};
 };

@@ -7,7 +7,8 @@ const ZW=['lis','mis','panda','zaba','krolik','kot','pingwin','jez'],ILE=5;
 /* k – kolumny, r – rzędy; krok i trzymaj – jak długo świecą kamienie (ms); lawa – rzędy na sekundę; lapie – czy lawa dogania; podp – po ilu pomyłkach pod rząd podpowiedź */
 const WIEK={maly:{n:'3–5 lat',p:[[2,3],[2,4],[3,4],[3,4],[3,5]],krok:950,trzymaj:1500,znika:0,lawa:.24,lapie:false,podp:1},
  sredni:{n:'5–7 lat',p:[[3,4],[3,5],[3,5],[4,5],[4,6]],krok:720,trzymaj:1100,znika:0,lawa:.30,lapie:true,podp:3},
- duzy:{n:'7–9 lat',p:[[3,5],[4,5],[4,6],[4,7],[5,7]],krok:540,trzymaj:350,znika:2,lawa:.44,lapie:true,podp:99}};
+ duzy:{n:'7–9 lat',p:[[3,5],[4,5],[4,6],[4,7],[5,7]],krok:540,trzymaj:350,znika:2,lawa:.44,lapie:true,podp:99},
+ dorosly:{n:'Dorośli',p:[[4,6],[4,7],[5,7],[5,8],[5,8]],krok:400,trzymaj:150,znika:1,lawa:.56,lapie:true,podp:99}};
 const losy=s=>{s=s>>>0||1;return()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 /* trud 0–3: po bardzo udanej grze plansze robią się dłuższe i szersze */
 function plansze(ziarno,wiek,trud){

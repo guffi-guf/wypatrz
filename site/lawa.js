@@ -12,7 +12,7 @@ const ik={glos:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h
   ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 12.500l5 5L19.500 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   oko:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.500 12S5.500 5 12 5s10.500 7 10.500 7-4 7-10.500 7S1.500 12 1.500 12z" fill="#fff" stroke="#0b1a4a" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="#0b1a4a"/><circle cx="13.500" cy="10.500" r="1.300" fill="#fff"/></svg>',
   wys:'<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="17" rx="10" ry="4.500" fill="#5fb233"/><path d="M13 16V4" stroke="#0b1a4a" stroke-width="2" stroke-linecap="round"/><path d="M13.500 4l7 2.700-7 2.700z" fill="#ff3b4e"/></svg>'};
-const X_=w=>`<button type="button" class="lwz" data-w="${w}" aria-label="Zamknij">×</button>`,wyb=g=>`<div class="lwwi" role="group" aria-label="Wiek">${Object.entries(S.WIEK).map(([k,w])=>`<button type="button" data-wiek="${k}" data-g="${g}">${w.n}</button>`).join('')}</div>`;
+const X_=w=>`<button type="button" class="lwz" data-w="${w}" aria-label="Zamknij">×</button>`,wyb=g=>`<div class="lwwi" role="group" aria-label="Wiek">${Object.entries(S.WIEK).map(([k,w])=>`<button type="button" class="w-${k}" data-wiek="${k}" data-g="${g}">${w.n}</button>`).join('')}</div>`;
 const siatka=(kl,w)=>`<div class="lwzw ${kl}" role="group" aria-label="Twój zwierzak">${ZWK.map(z=>`<button type="button" data-zw="${z}" data-gdzie="${w}" aria-label="${ZW[z][0]}" style="--k:${ZW[z][1]}"><img src="${glw(z)}" alt=""></button>`).join('')}</div>`;
 D.body.insertAdjacentHTML('beforeend',`<section id="law" aria-label="Podłoga to lawa"><canvas id="lwC"></canvas>
  <div id="lwH"><div id="lwT"></div><button type="button" id="lwS" aria-label="Przerwa">${ik.menu}</button></div>
@@ -164,9 +164,11 @@ function krok(n){ // koniec bieżącego ruchu
 function naWyspie(n){const U=G.U;G.B.meta||G.B.dom();G.st='meta';G.meta=n;G.gw[G.nr]=G.B.gw;const[x,y]=U.me;sypnij(x,y-U.zh*.7,46,380,'k');dz('wyspa');wibr([30,50,30,50,90]);nap('');R.classList.remove('patrzy');
   for(let i=0;i<G.B.gw;i++)setTimeout(()=>{if(G&&G.meta===n)dz('gw',i)},380+i*300);const nr=G.nr,ost_=nr===S.ILE-1;setTimeout(()=>{if(!G||G.meta!==n)return;if(ost_&&!G.net){dz('koniec');dz('brawa');mow(['koniec2'])}else mow([G.B.bl?los1(['wyspa1','wyspa2']):'wyspa3'])},700);pasek();if(G.net)setTimeout(()=>{if(G&&G.meta===n&&N.room&&N.room.state==='gra')nap('<b>Czekamy na innych…</b>','cz')},2400)}
 function zlapany(n){const w=G.B.w,c=G.B.kol;if(!G.B.zlapany())return;if(G.net)wyslij({t:'law:zlap',nr:G.nr});G.kolejka=null;dz('zlap');wibr([0,200,60,120]);const[x,y]=pkt(G.U,w,c);dym(x,y,G.U.zh,12);sypnij(x,y,22,G.U.s*3,'g','#ff8a1c');G.an={typ:'zlap',od:n,dl:1150,z:[w,c],na:[-1,null]};G.st='zlap';G.pok=teraz()+1700;G.cof=n;mow(['lawa1']);pasek()}
+/* ile rzędów ma ta plansza u kogoś z innym poziomem */
+const rzedy=w=>(S.WIEK[w]||S.WIEK[G.wiek]).p[G.nr][1];
 let kiedyP=0;function pasek(){if(!G)return;const T=Q('#lwT');
   if(G.net){const r=N.room,k=G.nr+1+' z '+S.ILE;if(T.dataset.m!=='net'+r.players.map(p=>p.id).join()){T.dataset.m='net'+r.players.map(p=>p.id).join();T.className='net';T.innerHTML=`<b></b><span>${r.players.map(p=>`<img data-id="${p.id}" src="${glw(p.zw)}" alt="${esc(p.name)}" class="${p.id===N.you?'ja':''}" style="--k:${ZW[p.zw][1]}">`).join('')}</span>${ik.wys}`}T.firstChild.textContent=k;
-    r.players.forEach((p,i)=>{const e=T.querySelector(`[data-id="${p.id}"]`),ja=p.id===N.you,w=ja?(G.B.meta&&G.st==='meta'?G.p.r:G.B.w):p.meta!=null?G.p.r:p.w;if(e){e.style.left=(w+1)/(G.p.r+1)*100+'%';e.style.opacity=p.on?1:.4}})}
+    r.players.forEach((p,i)=>{const e=T.querySelector(`[data-id="${p.id}"]`),ja=p.id===N.you,w=ja?(G.B.meta&&G.st==='meta'?G.p.r:G.B.w):p.meta!=null?G.p.r:p.w;if(e){const dl=ja?G.p.r:rzedy(p.wiek);e.style.left=(p.meta!=null&&!ja?1:(w+1)/(dl+1))*100+'%';e.style.opacity=p.on?1:.4}})}
   else{T.dataset.m='sam';T.className='';T.innerHTML=G.pl.map((_,i)=>`<i class="${i<G.nr||G.gw[i]?'byl':''}${i===G.nr?' ja':''}">${[1,2,3].map(k=>`<u class="${G.gw[i]>=k?'on':''}">${GW}</u>`).join('')}</i>`).join('')}}
 function petla(t0){raf=requestAnimationFrame(petla);const dt=Math.min(.05,(t0-ost)/1000||0);ost=t0;if(!G||!G.U||okna()&&!G.net)return;const n=perf();G.zeg+=dt*1000;const t=teraz();
   if(G.st0&&t>=0){G.baz=[G.baz[0]+G.U.st[0]-G.U.me[0],G.baz[1]+G.U.st[1]-G.U.me[1]];G.st0=null}
@@ -204,7 +206,7 @@ function pokojOkno(kod){okno('#lwK');Q('#lwKo').value=kod||'';Q('#lwK .woj butto
 function wPokoju(kod){lsSet('wypatrz.name',mName());closeOnline();closeMemo();closeQz();closeKal();rozlacz();G=null;au();dz('klik');wczytaj();N.on=true;N.code=kod;N.key=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join('');Q('#lwE').textContent='Łączę…';polacz()}
 const zegar=()=>wyslij({t:'law:czas',c:perf()});
 function polacz(){let w;try{w=new WebSocket(wsUrl())}catch(e){zgubiony();return}N.ws=w;N.rtt=1e9;
-  w.onopen=()=>{clearInterval(N.hb);let i=0;N.hb=setInterval(()=>{if(i++<8||i%20===0)zegar()},300);zegar();const ja={name:mName(),av:avSel,zw,key:N.key,wiek};wyslij(N.code?{t:'law:join',code:N.code,...ja}:{t:'law:create',...ja})};
+  w.onopen=()=>{clearInterval(N.hb);let i=0;N.hb=setInterval(()=>{if(i++<8||i%20===0)zegar()},300);zegar();const ja={name:mName(),av:avSel,lat:mLat(),zw,key:N.key,wiek};wyslij(N.code?{t:'law:join',code:N.code,...ja}:{t:'law:create',...ja})};
   w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}if(N.ws===w)wiad(m)};w.onerror=()=>{};w.onclose=()=>{if(N.ws===w)zgubiony()}}
 function zgubiony(){clearInterval(N.hb);N.ws=null;if(!N.on)return;if(N.room&&N.tries<14){N.tries++;Q('#lwNa').textContent='Wracam do gry…';setTimeout(()=>{if(N.on&&!N.ws)polacz()},Math.min(3000,250*N.tries));return}const byl=N.room;rozlacz();zGry();okno('#lwK');Q('#lwE').textContent=byl?'Połączenie z grą zostało przerwane.':'Nie udało się połączyć. Spróbuj za chwilę.'}
 function rozlacz(){const w=N.ws;clearInterval(N.hb);milcz();Q('#lwNa').textContent='';Object.assign(N,{ws:null,on:false,room:null,you:null,tries:0,code:'',off:0,rtt:1e9});if(w){try{w.send(JSON.stringify({t:'law:leave'}))}catch(e){}try{w.close()}catch(e){}}}
@@ -219,13 +221,14 @@ function wiad(m){
     case 'law:nie':if(G&&G.net&&m.nr===G.nr&&G.st!=='meta')zSerwera(m,m.zle);break;
     case 'law:room':{const st=N.room&&N.room.state,wr=N.tries>0;N.room=m;N.you=m.you;N.code=m.code;N.tries=0;if(N.rtt>=1e8)N.off=m.teraz-perf();Q('#lwNa').textContent='';const ja=m.players.find(p=>p.id===m.you);if(ja)zw=ja.zw;
       if(m.state==='lobby'){if(G)zGry();if(st!=='lobby')okno('#lwP');pokoj();break}
-      if(m.state==='gra'){if(!G||!G.net||G.ziarno!==m.ziarno){nowa({ziarno:m.ziarno,wiek:m.wiek,net:true,od:m.od,nr:m.nr});if(ja.w>=0||ja.bl||ja.meta!=null){zSerwera(ja,m.zle);if(teraz()>S.czasPokazu(G.p,G.wiek)&&ja.meta==null){G.st='gra';G.start=perf()}}}else if(G.nr!==m.nr)dalej(m.nr,m.od);else if(wr)zSerwera(ja,m.zle);pasek();break}
+      if(m.state==='gra'){if(!G||!G.net||G.ziarno!==m.ziarno){nowa({ziarno:m.ziarno,wiek:ja.wiek,net:true,od:m.od,nr:m.nr});if(ja.w>=0||ja.bl||ja.meta!=null){zSerwera(ja,m.zle);if(teraz()>S.czasPokazu(G.p,G.wiek)&&ja.meta==null){G.st='gra';G.start=perf()}}}else if(G.nr!==m.nr)dalej(m.nr,m.od);else if(wr)zSerwera(ja,m.zle);pasek();break}
       if(m.state==='tablica'){if(G)tablica(m);break}
       if(m.state==='wynik'){if(st!=='wynik')pokazWynik(m.wyn,m.you);gospUi(m)}break}}}
 function tablica(m){nap('');if(G.st!=='meta'){G.st='stop';G.an=null;R.classList.remove('patrzy')}const T=Q('#lwTa');T.innerHTML='<div>'+m.players.slice().sort((a,b)=>b.pkt-a.pkt).map(p=>`<p class="${p.id===m.you?'ja':''}"><img src="${glw(p.zw)}" alt=""><span>${esc(p.name)}</span><i>${p.zysk?'+'+p.zysk:'–'}</i><b>${p.pkt}</b></p>`).join('')+'</div>';T.classList.add('on')}
+const wlasny=()=>N.room.rowno&&N.room.players.every(p=>p.gr);
 function pokoj(){const r=N.room,g=r.host===N.you,on=r.players.filter(p=>p.on).length,ja=r.players.find(p=>p.id===N.you);Q('#lwKod').textContent=r.code;const u=adres();if(Q('#lwQr').dataset.u!==u){Q('#lwQr').dataset.u=u;try{Q('#lwQr').innerHTML=QR.svg(u)}catch(e){}}
-  Q('#lwPl').innerHTML=r.players.map(p=>`<div class="wop${p.on?'':' off'}${p.id===N.you?' ja':''}"><img src="${glw(p.zw)}" alt=""><span>${esc(p.name)}</span></div>`).join('');Q('#lwP .lwzw').querySelectorAll('button').forEach(b=>{const z=b.dataset.zw,kto=r.players.find(p=>p.zw===z);b.classList.toggle('on',!!ja&&ja.zw===z);b.disabled=!!kto&&kto.id!==N.you});
-  Q('#lwOp').classList.toggle('patrz',!g);wieki('pokoj',r.wiek,!g);Q('#lwSt').style.display=g?'':'none';Q('#lwSt').disabled=on<2;Q('#lwPm').textContent=on<2?'Zaproś kogoś kodem, linkiem albo kodem QR.':g?'Wybierz wiek i naciśnij Start.':'Gospodarz zaraz zacznie.'}
+  Q('#lwPl').innerHTML=r.players.map(p=>`<div class="wop${p.on?'':' off'}${p.id===N.you?' ja':''}"><img src="${glw(p.zw)}" alt=""><span>${esc(p.name)}</span>${wiekEt(p,p.id===N.you)}</div>`).join('')+wiekPrz(r,g,'Młodsi mają krótszą drogę i dłużej ją widzą');Q('#lwP .lwzw').querySelectorAll('button').forEach(b=>{const z=b.dataset.zw,kto=r.players.find(p=>p.zw===z);b.classList.toggle('on',!!ja&&ja.zw===z);b.disabled=!!kto&&kto.id!==N.you});
+  Q('#lwOp').classList.toggle('patrz',!g);Q('#lwOp').style.display=wlasny()?'none':'';wieki('pokoj',r.wiek,!g);Q('#lwSt').style.display=g?'':'none';Q('#lwSt').disabled=on<2;Q('#lwPm').textContent=on<2?'Zaproś kogoś kodem, linkiem albo kodem QR.':g?wlasny()?'Naciśnij Start.':'Wybierz wiek i naciśnij Start.':'Gospodarz zaraz zacznie.'}
 function gospUi(m){const g=m.host===m.you;Q('#lwDa').style.display=Q('#lwZm').style.display=g?'':'none';Q('#lwZm').textContent='Wróć do pokoju';Q('#lwRm').textContent=m.players.length<2?'Nie ma już drugiego gracza w pokoju.':g?'':'Gospodarz może zacząć jeszcze raz.'}
 const adres=()=>location.origin+location.pathname+'?room='+N.room.code+'&g=law';
 function link(){const u=adres(),ok=()=>{Q('#lwLi').textContent='Link skopiowany ✓';setTimeout(()=>{Q('#lwLi').textContent='Wyślij link'},1800)},recznie=()=>modal('Link do pokoju',`<p>Skopiuj i wyślij znajomym:</p><textarea rows="2" readonly onfocus="this.select()">${u}</textarea>`);
@@ -233,6 +236,7 @@ function link(){const u=adres(),ok=()=>{Q('#lwLi').textContent='Link skopiowany 
 /* ---------- okna i przyciski ---------- */
 function wieki(g,w,blok_){R.querySelectorAll(`[data-wiek][data-g=${g}]`).forEach(b=>{b.classList.toggle('on',b.dataset.wiek===w);b.disabled=!!blok_});if(g==='ja'){const r=+lsGet('wypatrz.law.rek.'+w,0)||0;Q('#lwRe').innerHTML=r?`Twój rekord: <b>${r}</b> z 15 ${GW}`:''}}
 const mojZw=()=>Q('#lwW .lwzw').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.zw===zw));
+document.addEventListener('wiek',e=>{const d=e.detail,k=d.t==='lat'&&grupaWieku(d.lat);if(k&&k!==wiek){wiek=k;lsSet('wypatrz.law.wiek',wiek);wieki('ja',wiek)}wyslij(d)});
 function menu(){mojZw();wieki('ja',wiek);okno('#lwW')}
 function przerwa(){if(!G)return;Q('#lwDz').checked=!cicho();milcz();okno('#lwQ')}
 C.addEventListener('pointerdown',e=>{e.preventDefault();const r=C.getBoundingClientRect();stuk(e.clientX-r.left,e.clientY-r.top)});
