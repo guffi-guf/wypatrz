@@ -423,7 +423,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 #quiz .qh button{flex:none}@media (max-width:425px){#quiz .qh{gap:6px;padding:10px 10px}#qTitle{font-size:17px}#qSc{padding:8px 10px;font-size:13px}#quiz .qh button{width:36px}}@media (max-width:389px){#qTitle{font-size:0}}@media (max-width:345px){#quiz .qh button.qtone{width:36px;padding:0 9px;overflow:hidden;text-align:left}}
 #qSc{font-weight:700;font-size:14px;background:rgba(255,255,255,.12);padding:8px 14px;border-radius:999px}
 #quiz .qbar{height:6px;margin:0 14px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden}#qBar{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#a3e635);transition:width .4s}
-#quiz .qbody{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;max-width:680px;width:100%;margin:0 auto}
+#quiz .qbody{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:16px;padding:16px;max-width:680px;width:100%;margin:0 auto}
 #qNo{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;opacity:.7;font-weight:600}
 #qEmo{width:100%;max-width:420px;padding:14px 10px;border-radius:20px;text-align:center;font-size:clamp(44px,13vw,72px);line-height:1.1;letter-spacing:.06em;border:2px solid rgba(255,255,255,.22);box-shadow:0 10px 30px rgba(0,0,0,.35)}
 #qEmo{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;min-height:96px}
@@ -437,7 +437,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 @keyframes eoSway{0%,100%{transform:translateX(-7px) rotate(-4deg)}50%{transform:translateX(7px) rotate(4deg)}}
 @media (prefers-reduced-motion:reduce){#qEmo .eo{animation:none!important}}
 #qCred{font-size:11px;opacity:.55;margin-top:8px}
-#qImg{width:100%;max-width:420px;max-height:34vh;object-fit:cover;border-radius:18px;border:2px solid rgba(255,255,255,.2);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+#qImg{display:block;width:min(100%,420px,48vh);aspect-ratio:4/3;object-fit:cover;border-radius:18px;border:2px solid rgba(255,255,255,.2);box-shadow:0 10px 30px rgba(0,0,0,.35);background:linear-gradient(135deg,#1d4b72,#143257);flex:none;color:transparent}#qImg.jest{animation:qWej .35s ease-out}@keyframes qWej{from{opacity:.25;transform:scale(.97)}}
 #qQ{font-family:'Ultra',Georgia,serif;font-size:clamp(19px,4.6vw,28px);line-height:1.25;text-align:center}
 #qAns{display:grid;gap:10px;width:100%}
 .qa{display:flex;align-items:center;gap:12px;width:100%;padding:14px 16px;border-radius:18px;border:2px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);color:#fff;font:inherit;font-weight:600;font-size:clamp(15px,3.8vw,19px);text-align:left;cursor:pointer;transition:transform .15s,background .2s,border-color .2s}
@@ -481,6 +481,9 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 .qa .pk{display:flex;gap:3px;margin-left:auto}.qa .pk img{width:24px;height:24px;border-radius:50%;object-fit:cover;background:#fff2}
 .qa.mine{border-color:#22d3ee;background:rgba(34,211,238,.18)}
 #qHint{font-size:12px;opacity:.7;margin-top:10px}
+/* quiz na małych i leżących ekranach */
+@media (max-height:720px){#qImg{width:min(100%,420px,34vh)}#quiz .qbody{gap:8px;padding:8px 14px}#qAns{gap:7px}#quiz .qa{padding:8px 12px}#quiz .qa i{width:30px;height:30px}#qQ{font-size:clamp(17px,4.6vw,24px)}#qEmo{min-height:80px;padding:8px}}
+@media (max-height:500px) and (orientation:landscape){#quiz .qbody{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:auto auto 1fr;gap:8px 18px;max-width:900px;align-content:center;justify-items:center}#qNo{grid-area:1/1}#qImg,#qEmo{grid-area:2/1/4/2;align-self:start}#qImg{width:min(100%,64vh)}#qQ{grid-area:1/2}#qAns{grid-area:2/2}#qFb{grid-area:3/2;justify-self:start;align-self:center}#qAct{grid-area:3/2;justify-self:end;align-self:start}}
 </style>
 <link rel="stylesheet" href="kalambury.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap">
@@ -1410,6 +1413,7 @@ addEventListener('resize',fitModes);if(document.fonts&&document.fonts.ready)docu
 </script>
 <script src="quiz.js"></script>
 <script src="hints.js"></script>
+<script src="quiz-obrazki.js"></script>
 <script>
 /* ===== QUIZ: czytanie pytań na głos ===== */
 const TONES={normal:{l:'Normalny',pitch:1.05,rate:.92},wesoly:{l:'Wesoły',pitch:1.4,rate:1.03},spokojny:{l:'Spokojny',pitch:.85,rate:.82}};
@@ -1433,14 +1437,19 @@ function qSplit(t){try{return Array.from(new Intl.Segmenter('pl',{granularity:'g
 function qNotoUrl(c){return 'https://fonts.gstatic.com/s/e/notoemoji/latest/'+Array.from(c).map(x=>x.codePointAt(0).toString(16)).filter(x=>x!=='fe0f').join('_')+'/512.webp'}
 function qNoto(c,cb){const u=qNotoUrl(c);if(NOTO.has(u)){NOTO.get(u)&&cb(u);return}
   const im=new Image();im.onload=()=>{NOTO.set(u,true);cb(u)};im.onerror=()=>NOTO.set(u,false);im.src=u}
-function qImg(id){const im=$('#qImg'),em=$('#qEmo');im.style.display='none';em.style.display='none';em.innerHTML='';if(!id)return;
+const qDol=d=>{const b=$('#quiz .qbody');b.scrollTo({top:d?b.scrollHeight:0,behavior:d?'smooth':'auto'})}; // po odpowiedzi widać wynik i przycisk, a nowe pytanie zaczyna się od góry
+const qPlik=id=>{const k=(window.QOBR||{})[id];return k?'img/quiz/'+k+'.webp':''};
+function qImg(id){const im=$('#qImg'),em=$('#qEmo'),pl=qPlik(id);im.onload=im.onerror=null;im.style.display='none';em.style.display='none';em.innerHTML='';em.dataset.id='';if(!id)return;
+  if(!pl)return qEmoji(id);
+  im.classList.remove('jest');im.style.display='';im.onload=()=>im.classList.add('jest');im.onerror=()=>{im.style.display='none';qEmoji(id)};
+  if(im.getAttribute('src')===pl&&im.complete&&im.naturalWidth)im.classList.add('jest');else im.src=pl} // malowany obrazek, a gdy się nie wczyta albo go nie ma – emoji
+function qEmoji(id){const em=$('#qEmo');
   const h=(window.HINTS||[])[id-1];
   if(h){const hu=(id*47)%360;em.style.background=`linear-gradient(135deg,hsl(${hu} 62% 38%),hsl(${(hu+45)%360} 62% 26%))`;em.dataset.id=id;
     const sd=navigator.connection&&navigator.connection.saveData;
     qSplit(h).forEach((c,i)=>{const sp=document.createElement('span');sp.className='eo a'+((id+i)%4);sp.style.setProperty('--i',i);sp.textContent=c;em.appendChild(sp);
       if(!sd)qNoto(c,u=>{if(em.dataset.id!=String(id))return;const g=new Image();g.alt='';g.src=u;sp.textContent='';sp.appendChild(g)})});
-    em.style.display=''}
-  im.onload=()=>{im.style.display='';em.style.display='none'};im.onerror=()=>{im.style.display='none'};im.src='img/q/'+String(id).padStart(2,'0')+'.webp'}
+    em.style.display=''}}
 function qToneBtn(){$('#qTone').textContent='🎭 '+(TONES[QZ.tone]||TONES.normal).l}
 function qVoiceBtn(){qToneBtn();const b=$('#qVoice');b.textContent=QZ.voice?'🔊':'🔇';b.classList.toggle('off',!QZ.voice)}
 function qTab(t){
@@ -1467,7 +1476,7 @@ function qShow(){
   const tok=++QZ.tok;QZ.cur=QZ.list[QZ.i];QZ.locked=true;TTS.stop();
   $('#qNo').textContent='Pytanie '+(QZ.i+1)+' z '+QZ.list.length;
   $('#qSc').textContent=QZ.score+' pkt';$('#qBar').style.width=(QZ.i/QZ.list.length*100)+'%';
-  $('#qQ').textContent=QZ.cur.q;qImg(QZ.cur.id);$('#qFb').textContent='';$('#qFb').className='';
+  $('#qQ').textContent=QZ.cur.q;qImg(QZ.cur.id);qDol(0);{const n=QZ.list[QZ.i+1],f=n&&qPlik(n.id);if(f)new Image().src=f}$('#qFb').textContent='';$('#qFb').className='';
   $('#qNx').style.display='none';$('#qRe').style.display='';
   $('#qAns').innerHTML=QZ.cur.a.map((x,k)=>`<button type="button" class="qa" data-k="${k}"><i>${QL[k]}</i><span>${esc(x.t)}</span></button>`).join('');
   qRead(tok);
@@ -1494,7 +1503,7 @@ function qPick(k){
   const fb=$('#qFb'),ok=k===good;
   if(ok){QZ.score++;STATS.quizPts++;commit();$('#qSc').textContent=QZ.score+' pkt';fb.textContent='Dobrze! +1 punkt';fb.className='ok';sDing();confetti(18)}
   else{fb.textContent='Niestety, źle. Dobra odpowiedź: '+c.a[good].t;fb.className='bad';sBonk()}
-  $('#qRe').style.display='none';$('#qNx').style.display='';
+  $('#qRe').style.display='none';$('#qNx').style.display='';qDol(1);
   const say=ok?['Dobrze!','Świetnie!','Brawo, to poprawna odpowiedź!','Tak jest!'][Math.floor(Math.random()*4)]:'Niestety, to zła odpowiedź. Poprawna odpowiedź to: '+c.a[good].t;
   TTS.say(say,()=>{if(tok===QZ.tok)setTimeout(()=>{if(tok===QZ.tok)qNext()},ok?900:1600)});
 }
@@ -1580,7 +1589,7 @@ function qzMsg(m){
       $('#qNo').textContent='Zaczynamy!';$('#qQ').textContent='Przygotuj się…';$('#qAns').innerHTML='';$('#qFb').textContent='';qzPl();break;
     case 'quiz:q':{
       if(!QS.in)break;QS.answered=false;QS.got=new Set();qzScores(m.scores);qzPl();
-      TTS.stop();const tok=++QZ.tok;QZ.cur={id:m.id,q:m.q,a:m.a.map(t=>({t}))};qImg(m.id);QZ.list={length:m.n};QZ.i=m.i;
+      TTS.stop();const tok=++QZ.tok;QZ.cur={id:m.id,q:m.q,a:m.a.map(t=>({t}))};qImg(m.id);qDol(0);QZ.list={length:m.n};QZ.i=m.i;
       $('#qNo').textContent='Pytanie '+(m.i+1)+' z '+m.n;$('#qQ').textContent=m.q;$('#qFb').textContent='';$('#qFb').className='';
       $('#qRe').style.display='';$('#qNx').style.display='none';
       $('#qAns').innerHTML=m.a.map((t,k)=>`<button type="button" class="qa" data-k="${k}"><i>${QL[k]}</i><span>${esc(t)}</span></button>`).join('');
@@ -1600,7 +1609,7 @@ function qzMsg(m){
       if(mine==null){fb.textContent='Czas minął. Dobra odpowiedź: '+goodT;fb.className='bad';say='Czas minął. Poprawna odpowiedź to: '+goodT;sBonk()}
       else if(ok){fb.textContent='Dobrze! +'+g+(g>1?' pkt (najszybciej!)':' pkt');fb.className='ok';say=g>1?'Dobrze! Byłeś najszybszy!':'Dobrze!';sDing();confetti(14)}
       else{fb.textContent='Niestety, źle. Dobra odpowiedź: '+goodT;fb.className='bad';say='Niestety, to zła odpowiedź. Poprawna odpowiedź to: '+goodT;sBonk()}
-      $('#qRe').style.display='none';TTS.say(say);break}
+      $('#qRe').style.display='none';qDol(1);TTS.say(say);break}
     case 'quiz:end':{
       QS.in=false;QS.ended=true;QZ.online=true;TTS.stop();QZ.tok++;
       const rk=m.rank||[],top=rk.length?rk[0].score:0,winners=rk.filter(x=>x.score===top),mine=winners.some(x=>x.id===QS.you);
