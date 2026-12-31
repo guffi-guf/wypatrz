@@ -4,7 +4,7 @@
 const crypto=require('crypto'),S=require('../site/wyscig-silnik.js'),P=require('../site/labirynt-pytania.js');
 const MAXP=6,TORY=4,IMIONA={lis:'Lisek',mis:'Miś',panda:'Panda',zaba:'Żabka',krolik:'Królik',kot:'Kotek',pingwin:'Pingwin',jez:'Jeżyk'};
 module.exports=function(H,cfg){
-  const {send,clean}=H,T={odlicz:4600,oklaski:3000,ostatni:45000,away:30000,...cfg};
+  const {send,clean}=H,T={odlicz:6500,oklaski:3000,ostatni:45000,away:30000,...cfg};
   const rooms=new Map(),teraz=()=>Date.now();
   function code(){const A='ABCDEFGHJKLMNPRSTUWXYZ';for(;;){let s='';for(let i=0;i<4;i++)s+=A[crypto.randomInt(A.length)];if(!rooms.has(s))return s}}
   const bc=(r,o)=>r.players.forEach(p=>{if(p.c)send(p.c,o)});

@@ -5,7 +5,7 @@
    Sam: trzy zwierzaki komputera. Na kilku telefonach: 2–6 dzieci, serwer rozsyła odpowiedzi (server/wyscig.js). */
 window.Wyscig=(()=>{
 const D=document,Q=s=>D.querySelector(s),S=window.WysSilnik,P=window.LabPytania,IMG='img/wyscig/',TAU=6.2832;
-const ZW={lis:['Lisek','#12b5ad'],mis:['Miś','#f0343c'],panda:['Panda','#ff5fb0'],zaba:['Żabka','#8f4df0'],krolik:['Królik','#2b86ff'],kot:['Kotek','#f0a800'],pingwin:['Pingwin','#ff8a1c'],jez:['Jeżyk','#35b04c']},ZWK=S.ZW;
+const ZW={lis:['Lisek','#12b5ad'],mis:['Miś','#f0343c'],panda:['Panda','#ff5fb0'],zaba:['Żabka','#8f4df0'],krolik:['Królik','#2b86ff'],kot:['Kotek','#f0a800'],pingwin:['Pingwin','#ff8a1c'],jez:['Jeżyk','#35b04c']},ZWK=S.ZW,KIM={lis:'liskiem',mis:'misiem',panda:'pandą',zaba:'żabką',krolik:'królikiem',kot:'kotkiem',pingwin:'pingwinem',jez:'jeżykiem'};
 const glw=z=>`img/bomba/g_${z}_rad.webp`;
 const ik={glos:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L13 19V5L7.500 9.500z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round"/></svg>',
   menu:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"/></svg>',
@@ -50,7 +50,7 @@ function dz(k,v){if(cicho()||!au())return;try{
   else if(k==='meta')[523,659,784,1047,784,1047,1319].forEach((f,i)=>ton(f,.28,i*.12,.13));
   else if(k==='brawa')for(let i=0;i<26;i++)dmuch(.045,.05+Math.random()*.05,900+Math.random()*1500,700,Math.random()*1.7)}catch(e){}}
 const wibr=v=>{if(navigator.vibrate&&!cicho())try{navigator.vibrate(v)}catch(e){}};
-const WLASNE=['zasady','gotowi','start','ups1','ups2','ups3','m1','m2','m3','m4','turbo'];
+const WLASNE=['zasady','gotowi','start','ups1','ups2','ups3','m1','m2','m3','m4','turbo',...ZWK.map(z=>'ty_'+z)];
 const nagr=n=>bufor[n]||(bufor[n]=fetch(WLASNE.includes(n)?`audio/wyscig/${n}.mp3`:`audio/labirynt/${P.plik(n)}.mp3`).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,zl)=>au().decodeAudioData(b,ok,zl))).catch(e=>{delete bufor[n];throw e}));
 function milcz(){kolej++;if(mowa){try{mowa.stop()}catch(e){}mowa=null}R.classList.remove('mowi')}
 async function mow(l,sila){milcz();if((cicho()&&!sila)||!au())return;const t=kolej,b=l.map(n=>nagr(n).catch(()=>null));for(const p of b){const x=await p;if(t!==kolej)return;if(!x)continue;await new Promise(ok=>{const s=A.createBufferSource();s.buffer=x;s.connect(A.destination);s.onended=ok;mowa=s;R.classList.add('mowi');s.start()});if(t!==kolej)return}mowa=null;R.classList.remove('mowi')}
@@ -102,9 +102,9 @@ function czastki(dt,prz){for(const p of cz){p.z+=dt;p.x+=p.vx*dt-(p.t==='k'?0:pr
 function napis(id,t,k){nap=nap.filter(q=>q.id!==id);nap.push({id,t,k,od:perf()})}
 /* ---------- bieg na ekranie ---------- */
 const xs=()=>vw*((U.poz?.30:.29)+(G.px||0)*.30); // tu na ekranie jest mój zwierzak; na mecie kamera zwalnia i odsłania tablicę
-/* inni zawsze mieszczą się na ekranie: im dalej, tym mocniej ściśnięta odległość (prawdziwą pokazuje pasek u góry) */
+/* odległość od innych na ekranie jest trochę skrócona; kto zostanie daleko w tyle albo ucieknie do przodu, znika z planszy i widać go tylko na pasku u góry */
 const skos=i=>(G.tory.indexOf(G.ja)-i)*U.s*.62; // tory są lekko pod skosem, żeby zwierzaki się nie zasłaniały
-const scisk=d=>{const p=Math.max(40,vw-xs()-U.s*.95),l=xs()-U.s*.80;return d>0?p*(1-Math.exp(-d/p)):-l*(1-Math.exp(d/l))};
+const scisk=d=>d*.62;
 function klatka(v,b,t,p){ // {k, mina, kat, dy, odG, y}
   const zd=b.zd,od=zd?t-zd.t:1e9;
   if(b.meta!=null&&t>b.meta+1500){const q=(t+v.nr*230)%760/760;return{k:q<.5?KL.hura0:KL.hura1,mina:'przod',kat:Math.sin(t*.012+v.nr)*.07,dy:-Math.abs(Math.sin(q*Math.PI*2))*.28}}
@@ -129,7 +129,7 @@ function rysuj(dt){
   kreska(1.5,'START',cam);kreska(m.L,'META',cam);
   // zwierzaki, od najdalszego toru
   G.tory.forEach((id,i)=>{const b=m.B[id],v=G.v[id],x=S.gdzie(b,t),p=S.predkosc(b,t);v.x+=(x-v.x)*(1-Math.exp(-dt/.10));if(Math.abs(x-v.x)>5)v.x=x;const d=(v.x-G.x)*U.m;let q=id===G.ja?0:scisk(d);if(b.meta!=null){const w=ogr((t-b.meta)/900,0,1);q+=(d-q)*w*w}if(t<900)q+=(d-q)*(1-ogr(t/900,0,1));
-    let X0=xs()+q+skos(i);if(id!==G.ja&&b.meta==null)X0=ogr(X0,Math.min(s*(.75+.18*(U.n-i)),xs()-s*.3),vw-s*(1.1-.12*i));const sk=s*(.92+.10*i/Math.max(1,U.n-1)),Y0=yt+U.h*(i+.80);v.sx=X0;v.sy=Y0;v.s=sk;const f0=v.f;v.f+=dt*Math.max(p>.2?.95:0,p*U.m/(3.17*s))*1.12;if(X0<-3*s||X0>vw+3*s)return;
+    const X0=xs()+q+skos(i),sk=s*(.92+.10*i/Math.max(1,U.n-1)),Y0=yt+U.h*(i+.80);v.sx=X0;v.sy=Y0;v.s=sk;const f0=v.f;v.f+=dt*Math.max(p>.2?.95:0,p*U.m/(3.17*s))*1.12;if(X0<-3*s||X0>vw+3*s)return;
     const kl=klatka(v,b,t,p),zd=b.zd,od=zd?t-zd.t:1e9,biegnie=kl.k<8;
     if(id===G.ja){X.fillStyle='rgba(255,210,31,.55)';X.strokeStyle='#fff';X.lineWidth=2.5;X.beginPath();X.ellipse(X0,Y0+2,s*1.02,s*.30,0,0,7);X.fill();X.stroke()}
     X.fillStyle='rgba(70,40,0,.26)';X.beginPath();X.ellipse(X0,Y0+1,s*(.74+(kl.dy||0)*.25),s*.18,0,0,7);X.fill();
@@ -141,11 +141,17 @@ function rysuj(dt){
     rysZw(v.zw,kl.k,kl.mina,X0,Y0+(kl.dy||0)*sk,sk,kl.kat,kl.odG);
     if(kl.gw)for(let j=0;j<3;j++){const a=n*.005+j*2.094,gx=X0+Math.cos(a)*sk*.78,gy=Y0-sk*2.78+Math.sin(a)*sk*.20;gwiazda(X,gx,gy,sk*(.15+.04*Math.sin(a)),'#ffd21f',a)}
   });
+  const vj_=G.v[G.ja],kim=t<-2900?ogr((-2900-t)/250,0,1):0;if(kim){ // przed startem: reszta przygasa i widać, którym zwierzakiem się biegnie
+    X.globalAlpha=kim;X.fillStyle='rgba(6,30,72,.62)';X.fillRect(0,0,vw,sh);for(let k=0;k<2;k++){const q=(n*.0009+k*.5)%1;X.globalAlpha=kim*(1-q);X.strokeStyle='#ffd21f';X.lineWidth=5;X.beginPath();X.ellipse(vj_.sx,vj_.sy+2,s*(1+q*1.1),s*(.30+q*.34),0,0,7);X.stroke()}
+    X.globalAlpha=kim;const kl=klatka(vj_,ja,t,0);X.fillStyle='#ffd21f';X.beginPath();X.ellipse(vj_.sx,vj_.sy+2,s*1.02,s*.30,0,0,7);X.fill();rysZw(vj_.zw,kl.k,kl.mina,vj_.sx,vj_.sy,vj_.s,kl.kat);tekst(X,'Jesteś '+KIM[vj_.zw]+'!',vw/2,Math.max(96,vj_.sy-s*5.6),Math.min(46,vw*.105),'#ffd21f',vw-30,'#0b1a4a');X.globalAlpha=1}
+  if(vj_.sx!=null&&(ja.meta==null||t<ja.meta+1500))strzalka(vj_.sx+s*.12,vj_.sy-vj_.s*3.62-Math.abs(Math.sin(n*.0045))*s*.22-(ja.zd&&ja.zd.ok&&t-ja.zd.t<760?s*Math.sin(ogr((t-ja.zd.t-90)/670,0,1)*Math.PI)*1.0:0)+(ja.zd&&!ja.zd.ok&&t-ja.zd.t<S.PAD-300&&t-ja.zd.t>300?s*(t-ja.zd.t<1080?1.35:.5):0),s,vj_.zw==='krolik'?s*.34:0);
   // kwiatki przed torem
   const kw=U.m*3.2,cp=cam*1.22;for(let i=Math.floor(cp/kw);i*kw-cp<vw+60;i++){const l=S.losy(i*31+9),o=O['o_'+['kwiaty','kwiaty','grzyby','pien'][Math.floor(l()*4)]],q=s*(1.25+l()*.5);if(l()<.6&&jest(o))X.drawImage(o,i*kw-cp+l()*30-q/2,sh-q*.72,q,q)}
   czastki(dt,prz);
-  for(const o of nap){const v=G.v[o.id],u=(n-o.od)/950;if(!v||u>1)continue;const e=u<.18?u/.18*1.2:1+.2*Math.exp(-(u-.18)*12);X.globalAlpha=u>.72?(1-u)/.28:1;tekst(X,o.t,ogr(v.sx+v.s*.3,70,vw-70),v.sy-v.s*(3.7+u*.7),Math.min(38,v.s*.86)*e,o.k,vw*.6,'#fff')}X.globalAlpha=1;nap=nap.filter(o=>n-o.od<950);
+  for(const o of nap){const v=G.v[o.id],u=(n-o.od)/950;if(!v||u>1)continue;const e=u<.18?u/.18*1.2:1+.2*Math.exp(-(u-.18)*12);X.globalAlpha=u>.72?(1-u)/.28:1;tekst(X,o.t,ogr(v.sx+v.s*2.75,90,vw-80),Math.max(84,v.sy-v.s*(3.1+u*.8)),Math.min(38,v.s*.86)*e,o.k,vw*.6,'#fff')}X.globalAlpha=1;nap=nap.filter(o=>n-o.od<950);
   if(ja.seria>2&&vj>2.6&&trz<n){X.strokeStyle='rgba(255,255,255,.7)';X.lineWidth=3;X.lineCap='round';for(let i=0;i<7;i++){const y=66+(i*83%Math.max(60,sh-90)),x=((i*197-n*1.5)%(vw+160)+vw+160)%(vw+160)-80;X.beginPath();X.moveTo(x,y);X.lineTo(x+44+i*7,y);X.stroke()}}}
+/* „TY” ze strzałką: dziecko zawsze wie, który zwierzak jest jego */
+function strzalka(x,y,s,wyzej){const w=s*1.12,h=s*.64,Y=y-(wyzej||0);X.save();X.translate(x,Y);X.lineJoin='round';X.beginPath();X.roundRect(-w/2,-h,w,h,h*.36);X.moveTo(-s*.20,-2);X.lineTo(0,s*.26);X.lineTo(s*.20,-2);X.strokeStyle='#0b1a4a';X.lineWidth=s*.15;X.stroke();X.fillStyle='#ffd21f';X.fill();tekst(X,'TY',0,-h*.47,s*.50,'#0b1a4a',w);X.restore()}
 /* linia startu i mety: szachownica w poprzek toru i tablica za torem */
 function kreska(x,t,cam){const X0=x*U.m-cam,o=O.meta,{yt,th,s}=U,w=Math.min(s*6.3,vw*.62);if(X0<-w||X0>vw+w)return;const h=w*.75,by=yt-2;if(jest(o))X.drawImage(o,X0-w/2,by-h*.965,w,h);tekst(X,t,X0,by-h*.655,w*.150,'#0b1a4a',w*.62);
   const k=Math.max(5,s*.17),r=Math.ceil(th/k);for(let i=0;i<r;i++)for(let j=0;j<3;j++){X.fillStyle=(i+j)%2?'#0b1a4a':'#fff';const y=i*k;X.fillRect(X0-k*1.5+j*k+skos(y/U.h-.8),yt+y,k+.6,Math.min(k+.4,th-y))}}
@@ -168,12 +174,12 @@ function petla(t0){raf=requestAnimationFrame(petla);const dt=Math.min(.05,(t0-os
 /* ---------- początek i koniec ---------- */
 function nowy(o){ // o: {ziarno, wiek, temat, tor:[{id,name,zw,bot,poz}], ja, net, od, zd}
   milcz();const m=S.mecz({ziarno:o.ziarno,wiek:o.wiek,temat:o.temat,gracze:o.tor,obce:!!o.net}),n=o.tor.length,inni=o.tor.filter(q=>q.id!==o.ja).map(q=>q.id),g=Math.min(n-1,Math.max(1,n-2)),tory=[...inni.slice(0,g),o.ja,...inni.slice(g)];
-  const zaj=o.tor.map(q=>q.zw);G={m,ja:o.ja,net:!!o.net,od:o.od||0,t:-3900,tory,v:{},stan:'odlicz',pyt:null,x:0,cam:null,licz:99,kib:ZWK.filter(z=>!zaj.includes(z)),zd:o.zd||[],o};if(G.kib.length<2)G.kib=ZWK;
+  const zaj=o.tor.map(q=>q.zw);G={m,ja:o.ja,net:!!o.net,od:o.od||0,t:-6300,tory,v:{},stan:'odlicz',pyt:null,x:0,cam:null,licz:99,kib:ZWK.filter(z=>!zaj.includes(z)),zd:o.zd||[],o};if(G.kib.length<2)G.kib=ZWK;
   o.tor.forEach((q,i)=>{G.v[q.id]={zw:q.zw,name:q.name,bot:q.bot,nr:i,x:0,f:i*.23,sx:null,sy:0,s:1,bec:0}});wczytaj();wczytajZw(zaj);cz=[];nap=[];
   Q('#wyT span').innerHTML=tory.map(id=>`<img src="${glw(G.v[id].zw)}" alt="" class="${id===o.ja?'ja':''}" style="--k:${ZW[G.v[id].zw][1]}">`).join('');tory.forEach((id,i)=>{G.v[id].el=Q('#wyT span').children[i]});
   if(G.zd.length){for(const e of G.zd)m.przyjmij(e);const t=teraz();if(t>0){G.stan=m.B[G.ja]&&m.B[G.ja].meta!=null?'meta':'bieg';G.koniec=perf();for(const id of tory)G.v[id].x=S.gdzie(m.B[id],t);G.x=G.v[G.ja].x}}
   okno('');R.classList.add('gra');R.classList.remove('pyta');R.classList.toggle('meta',G.stan==='meta');Q('#wyNa').textContent='';Q('#wyN').textContent='';Q('#wyM').dataset.m='';uklad();czuwaj(true);if(!raf){ost=perf();raf=requestAnimationFrame(petla)}pasek(perf(),1);
-  const p=m.pytanie(0);if(A)[...p.mow,...p.po,'gotowi','turbo','ups1','ups2','ups3','m1','m2','m3','m4'].forEach(n=>nagr(n).catch(()=>{}));for(const q of p.opcje)if(q.r==='img')obr(q.v,q.v);if(teraz()<-1500)mow(['gotowi'])}
+  const p=m.pytanie(0);if(A)[...p.mow,...p.po,'gotowi','turbo','ups1','ups2','ups3','m1','m2','m3','m4'].forEach(n=>nagr(n).catch(()=>{}));for(const q of p.opcje)if(q.r==='img')obr(q.v,q.v);if(A)nagr('ty_'+G.v[G.ja].zw).catch(()=>{});if(teraz()<-4200)mow(['ty_'+G.v[G.ja].zw,'gotowi']);else if(teraz()<-1500)mow(['gotowi'])}
 const pozi=w=>{const p=+lsGet('wypatrz.wys.poz.'+w,1);return Number.isFinite(p)?ogr(p,0,3.6):1};
 function graj(){lsSet('wypatrz.wys.wiek',wiek);lsSet('wypatrz.wys.temat',temat);lsSet('wypatrz.wys.zw',zw);closeOnline();closeMemo();closeQz();closeKal();rozlacz();au();dz('klik');const p=pozi(wiek),w=ZWK.filter(z=>z!==zw).sort(()=>Math.random()-.5).slice(0,3);
   nowy({ziarno:1+Math.floor(Math.random()*2**31),wiek,temat,ja:'ja',tor:[{id:'ja',name:mName()||'Ty',zw},...w.map((z,i)=>({id:'k'+i,name:ZW[z][0],zw:z,bot:true,poz:ogr(p+[-.8,0,.7][i],0,4)}))]})}
@@ -182,7 +188,7 @@ function wynikS(){ // sam przeciw komputerowi: następnym razem rywale trochę s
   const m=G.m;m.tik(teraz()+9e5);const w=m.kolejnosc(1e9).map((id,i)=>{const b=m.B[id],v=G.v[id];return{id,name:v.name,zw:v.zw,bot:v.bot,m:i+1,ok:b.ok,ile:b.ok+b.zle,czas:b.meta,pkt:id===G.ja?m.punkty(id):0}}),ja=w.find(q=>q.id===G.ja);lsSet('wypatrz.wys.poz.'+m.wiek,Math.round(ogr(pozi(m.wiek)+[.5,.1,-.25,-.6][ja.m-1],0,3.6)*100)/100);pokazWynik(w,G.ja);Q('#wyRm').textContent='';Q('#wyDa').style.display=Q('#wyZm').style.display='';Q('#wyZm').textContent='Zmień pytania'}
 function punkty(p){if(p&&typeof STATS!=='undefined'&&'wysPts' in STATS){STATS.wysPts+=p;commit();return `<span>Do rankingu: +${p} pkt</span>`}return ''}
 function pokazWynik(w,ja){if(G)G.stan='wynik';czuwaj(false);R.classList.remove('gra','pyta','meta');const j=w.find(q=>q.id===ja),g=q=>`<img src="${glw(q.zw)}" alt="">`;Q('#wyR h2').textContent=j?TYT[Math.min(3,j.m-1)]:'Koniec wyścigu';
-  Q('#wyPd').innerHTML=[1,0,2].map(i=>w[i]?`<div class="p${i+1}${w[i].id===ja?' ja':''}">${g(w[i])}<i>${i+1}</i></div>`:'').join('');Q('#wyRk').innerHTML=w.map(q=>`<div class="wor${q.id===ja?' ja':''}"><b>${q.m}.</b>${g(q)}<span>${esc(q.name)}</span><em>${q.ok} z ${q.ile}</em></div>`).join('')+'<small>dobre odpowiedzi</small>';
+  Q('#wyPd').innerHTML=[1,0,2].map(i=>w[i]?`<div class="p${i+1}${w[i].id===ja?' ja':''}">${g(w[i])}<i>${i+1}</i></div>`:'').join('');Q('#wyRk').innerHTML=w.map(q=>`<div class="wor${q.id===ja?' ja':''}"><b>${q.m}.</b>${g(q)}<span>${esc(q.name)}${q.id===ja&&q.name!=='Ty'?' (Ty)':''}</span><em>${q.ok} z ${q.ile}</em></div>`).join('')+'<small>dobre odpowiedzi</small>';
   Q('#wyPk').innerHTML=j?punkty(j.pkt):'';okno('#wyR')}
 /* ---------- kilka telefonów ---------- */
 function wejdz(kod){if(!R.classList.contains('on'))otworz();if(kod){const d=()=>pokojOkno(kod);if(mName())d();else openProf(d)}}
