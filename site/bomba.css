@@ -39,3 +39,5 @@
 @media (max-width:350px){#boJa img{width:46px;height:46px}#boJa b{font-size:16px}#boS{padding:0 8px;gap:1px}#boS svg{width:23px}#boKod{font-size:33px}#boKq{grid-template-columns:1fr 98px;gap:8px}.boop small{display:none}#bom .boop button{grid-template-columns:36px 1fr}.boop img,.boop i{grid-row:auto;width:36px;height:36px}.bom h2{font-size:26px}}
 @media (min-width:700px) and (min-height:700px){#boJa img{width:70px;height:70px}#boJa b{font-size:25px;height:50px;line-height:50px}#boS{height:50px}#boS svg{width:36px;height:33px}#boH{padding-top:14px}}
 @media (prefers-reduced-motion:reduce){#boOb,#boB p:before{animation:none}}
+/* spis bonusów w okienku */
+#bom .boj[data-w=bonusy]{margin:-2px 0 14px;min-height:46px;font-size:16px}#bom .patrz button[data-w=bonusy]{opacity:1}.bolg{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:10px}.bolg li{display:flex;align-items:center;gap:12px;margin:0;font-size:16px;line-height:1.3}.bolg img{width:52px;height:52px;flex:none}.bolg b{display:block;font-size:18px}.bolg small{display:block;font-size:14px;opacity:.75}

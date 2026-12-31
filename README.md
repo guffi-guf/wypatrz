@@ -33,7 +33,7 @@ Balonowy wyścig (`site/balon.js`, `site/balon.css`, `site/balon-ruch.js`, `serv
 - `site/mp/`: MediaPipe 0.10.21 i model sylwetki; przed podmianą wersji przeczytaj `site/mp/README.md`.
 
 Odbij bombę! (`site/bomba.js`, `site/bomba.css`, `site/bomba-silnik.js`, `server/bomba.js`): 2–8 telefonów, bomby wpadają do bramki na jednym i wylatują z bramki na drugim. Link: `?g=bom`, zaproszenie: `?room=KOD&g=bom`, a w pokoju także kod QR (`site/qr.js`).
-- `bomba-silnik.js` to wspólne zasady: tory lotu, bramki, serca, bonusy, boty. Na serwerze prowadzi mecz online, w telefonie mecz z botami, a testy puszczają go z udawanym zegarem. Tempo i szerokość paletki są w `TRYBY`.
+- `bomba-silnik.js` to wspólne zasady: tory lotu, bramki, serca, bonusy, boty. Na serwerze prowadzi mecz online, w telefonie mecz z botami, a testy puszczają go z udawanym zegarem. Tempo i szerokość paletki są w `TRYBY`; każde odbicie przyspiesza bombę o 7% (`PRZYSP`), a po wybuchu następna ma połowę rozpędu. Bonusy: magnes, turbo, śnieżynka i szeroka paletka działają na 3 kolejne bomby gracza (`ILEB`), tarcza i podwójna bomba na jedno użycie.
 - Loty są policzone z góry i mają czas serwera, dlatego bomba znika z jednego telefonu i pojawia się na drugim w tej samej chwili. Telefon wysyła tylko, gdzie była paletka; o trafieniu, sercach i wyniku decyduje serwer.
 - Obrazki: `site/img/bomba/`, nagrania: `site/audio/bomba/`. Testy: `node --test server/bomba.test.js`.
 
