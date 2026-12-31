@@ -2,7 +2,8 @@
 /* ---------- MOZAIKA ----------
    2–6 telefonów na stole układa się w jeden obrazek. Telefon nie wie, gdzie leży, więc boki łączy się palcami:
    dotyka się naraz kropek na dwóch sąsiednich telefonach, a serwer (server/mozaika.js) sprawdza, czy pasują.
-   Otwieranie: Mozaika.otworz(). Korzysta z funkcji z index.html i mapa.js: $, esc, avImg, avSel, wsUrl, lsSet, mName, openProf, modal, STATS, commit, mozPkt, BOARDS, Puzzle. */
+   Otwieranie: Mozaika.otworz(). Korzysta z funkcji z index.html i mapa.js: $, esc, avImg, avSel, wsUrl, lsSet, mName, openProf, modal, STATS, commit, BOARDS, Puzzle. */
+const mozPkt=gw=>2*gw.reduce((a,b)=>a+b,0); // 2 punkty za gwiazdkę dla każdego w drużynie
 window.Mozaika=(()=>{
 const D=document,Q=s=>D.querySelector(s),GX=22,GY=44,BRZEG=46; // GX, GY – ile obrazka chowa się pod ramkami telefonów; BRZEG – jak daleko od krawędzi jest kropka
 const LISTA=[...BOARDS.map(b=>({t:b.title,src:b.img})),...Puzzle.OBR];
@@ -144,4 +145,5 @@ function zamknij(){zamknijPol();pelny(false);cancelAnimationFrame(raf);raf=0;R.c
 function otworz(){R.classList.add('on');rozmiar();X.setTransform(dpr,0,0,dpr,0,0);X.fillStyle='#0b1a4a';X.fillRect(0,0,vw,vh);okno('#mzW');if(!raf)raf=requestAnimationFrame(petla)}
 return{otworz,wejdz,zamknij,LISTA,kropki,get N(){return N},get moje(){return moje},gdzie,stol};
 })();
+if($('#mMoz'))$('#mMoz').onclick=()=>Mozaika.wejdz('');
 if(window.__moz!=null){mapa(true);if(window.__moz)Mozaika.wejdz(window.__moz);else Mozaika.wejdz('')} // link z zaproszeniem

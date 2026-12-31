@@ -23,7 +23,7 @@ Króliki (`site/kroliki.js`, `site/kroliki.css`, obrazki w `site/img/kroliki/`):
 `plan(ziarno, poziom)` ustala, kto, kiedy i skąd wyskoczy, więc to samo ziarno daje wszystkim to samo. Tempo poziomów jest w `POZ`.
 Online (`server/kroliki.js`, `site/kroliki-online.js`): 2–6 osób przez minutę zbiera punkty, każdy u siebie. Testy: `node --test server/kroliki.test.js`.
 
-Mozaika (`site/mozaika.js`, `site/mozaika.css`, `server/mozaika.js`): 2–6 telefonów leży na stole i układa się w jeden obrazek z gry. Boki łączy się palcami: dwie sąsiednie kropki dotknięte naraz. Link prosto do gry: `?g=moz`, zaproszenie do pokoju: `?room=KOD&g=moz`.
+Mozaika (`site/mozaika.js`, `site/mozaika.css`, `server/mozaika.js`): 2–6 telefonów leży na stole i układa się w jeden obrazek z gry. Boki łączy się palcami: dwie sąsiednie kropki dotknięte naraz. Link prosto do gry: `?g=moz`, zaproszenie do pokoju: `?room=KOD&g=moz`. **Od 31.12.2026 zdjęta ze strony, ale zachowana:** pliki gry, wyspa `site/img/mapa/mozaika.webp`, serwer i zdobyte punkty zostały. Ostatnia wersja z wyspą na mapie: `7a9b168`. Żeby wróciła: `<link>` i `<script>` mozaiki oraz przycisk `mMoz` w `index.html`, `moz` w `RTAB`, punkt w pomocy i w „Za co są punkty?” (wszystko do przepisania z `7a9b168`).
 
 Misiek (`site/misiek.js`, `site/misiek.css`, `server/misiek.js`): 2–8 telefonów, pluszowy miś z bombą skacze między nimi po stuknięciu, a u kogo wybuchnie, ten robi zadanie. Zadania są w `site/misiek-zadania.js`, a ich nagrania w `site/audio/misiek/<numer>.mp3` (głos z syntezatora Piper, polski głos „gosia”, CC0). Link prosto do gry: `?g=mis`, zaproszenie do pokoju: `?room=KOD&g=mis`.
 
