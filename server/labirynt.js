@@ -55,6 +55,7 @@ module.exports=function(H,cfg){
       case 'lab:start':if(!host||!spokoj)break;if(r.players.filter(q=>q.c).length<2){send(c,{t:'lab:err',msg:'Potrzeba dwóch telefonów.'});break}start(r);break;
       case 'lab:krok':{if(r.state!=='gra'||r.kto!==p.id||!Number.isInteger(m.c))break;const e=r.post.krok(m.c);if(!e){send(c,{...pub(r),you:p.id});break}r.kroki.push(m.c);r.players.forEach(q=>{if(q.c&&q!==p)send(q.c,{t:'lab:krok',c:m.c})}); // kroki poza korytarzem serwer odrzuca i odsyła stan
         if(e.some(x=>x.z==='dom')){r.suma+=r.post.jab;r.wyn.push({kto:p.id,name:p.name,av:p.av,jab:r.post.jab,gw:S.gwiazdki(r.post.bledy)});r.state='dom';sync(r);zegar(r,()=>runda(r),T.dom)}break}
+      case 'lab:skrz':{if(r.state!=='gra'||r.kto!==p.id||!Number.isInteger(m.i)||!Number.isInteger(m.nr))break;const e=r.post.skrzynia(m.i,m.nr);if(!e){send(c,{...pub(r),you:p.id});break}r.kroki.push(S.kodSkrz(m.i,m.nr));r.players.forEach(q=>{if(q.c&&q!==p)send(q.c,{t:'lab:skrz',i:m.i,nr:m.nr})});break} // skrzynia: serwer sam sprawdza odpowiedź
       case 'lab:lobby':if(host&&r.state==='wynik'){r.state='lobby';sync(r)}break;
       case 'lab:leave':leave(c,true);break;
     }

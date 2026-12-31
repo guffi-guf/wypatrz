@@ -1,0 +1,16 @@
+<!DOCTYPE html><meta charset=utf-8><body style="margin:0"><script src="three.min.js"></script><script>
+// faktura żywopłotu (kafelek bez szwu) i kępka listków z przezroczystością
+const T=THREE,ren=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});ren.outputEncoding=T.sRGBEncoding;document.body.append(ren.domElement);
+let z=5;const los=()=>{z=z+0x6D2B79F5|0;let t=Math.imul(z^z>>>15,1|z);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const C=k=>new T.Color(k).convertSRGBToLinear();
+const lg=new T.BufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute([0,0,0, .30,.10,.20, .37,.13,.48, .22,.08,.78, 0,0,1, -.22,.08,.78, -.37,.13,.48, -.30,.10,.20, 0,-.05,.5],3));lg.setIndex([8,0,1,8,1,2,8,2,3,8,3,4,8,4,5,8,5,6,8,6,7,8,7,0]);lg.computeVertexNormals();
+const K=['#4c9c38','#5fb040','#76c64c','#8ed75c','#3d8a32','#68b944'].map(C);
+window.rob=(co,W,H)=>{ren.setSize(W,H);const sc=new T.Scene();sc.add(new T.HemisphereLight(C('#f2faff'),C('#4f7a3a'),.80));const s=new T.DirectionalLight(C('#fff4dc'),.75);s.position.set(-1.2,3,1.4);sc.add(s);
+ const cam=new T.OrthographicCamera(-.5,.5,.5,-.5,.1,10);cam.position.set(0,5,0);cam.up.set(0,0,-1);cam.lookAt(0,0,0);const L=[],q=new T.Quaternion(),e=new T.Euler(),m=new T.Matrix4();
+ if(co==='zywoplot'){const t=new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({color:C('#22561d')}));t.rotation.x=-Math.PI/2;t.position.y=-.2;sc.add(t);
+  for(let i=0;i<1500;i++){const x=los()-.5,y=los()-.5,h=-.12+.16*i/1500,a=los()*6.283,s=.075+los()*.045,k=Math.floor(los()*6),ja=.45+.62*i/1500,t1=(los()-.5)*1.0,t2=(los()-.5)*.9;for(const dx of[-1,0,1])for(const dy of[-1,0,1])if(Math.abs(x+dx)<.65&&Math.abs(y+dy)<.65)L.push([x+dx,h,y+dy,a,s,k,ja,t1,t2])}}
+ else for(let i=0;i<30;i++){const r=i/30,a=i*2.4+los()*.5;L.push([Math.cos(a)*.17*r,.02*(30-i)/3,Math.sin(a)*.17*r,-a+Math.PI/2,.17+los()*.07,Math.floor(los()*6),.75+.4*(1-r),-.1-los()*.4,(los()-.5)*.6])}
+ const im=new T.InstancedMesh(lg,new T.MeshStandardMaterial({side:T.DoubleSide,roughness:.75}),L.length);L.forEach(([x,h,y,a,s,k,ja,t1,t2],i)=>{q.setFromEuler(e.set(t1,a,t2,'YXZ'));im.setMatrixAt(i,m.compose(new T.Vector3(x,h,y),q,new T.Vector3(s*.95,s,s)));im.setColorAt(i,K[k].clone().multiplyScalar(ja))});sc.add(im);ren.setClearColor(0,0);ren.render(sc,cam);return ren.domElement.toDataURL()};
+window.piasek=()=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d');x.fillStyle='#ecc98a';x.fillRect(0,0,512,512);for(let i=0;i<4200;i++){x.fillStyle=['#e0bb77','#f6e0ae','#d6ab64','#f1d59b','#cc9f5c'][i%5];x.globalAlpha=.5;const X=los()*512,Y=los()*512,a=1+los()*5,b=1+los()*3.4,r=los()*3;for(const dx of[-512,0,512])for(const dy of[-512,0,512]){x.beginPath();x.ellipse(X+dx,Y+dy,a,b,r,0,7);x.fill()}}return c.toDataURL()};
+window.deska=()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');for(let i=0;i<4;i++){x.fillStyle=['#a9683a','#b87443','#9d5f33','#b06d3d'][i];x.fillRect(0,i*64,256,64);for(let j=0;j<16;j++){x.strokeStyle=j%2?'rgba(70,34,12,.28)':'rgba(255,214,160,.20)';x.lineWidth=1+los()*2;const y=i*64+los()*64;x.beginPath();x.moveTo(-5,y);x.bezierCurveTo(80,y+los()*10-5,170,y+los()*10-5,262,y);x.stroke()}x.fillStyle='rgba(50,22,6,.65)';x.fillRect(0,i*64-2,256,4)}return c.toDataURL()};
+</script>

@@ -1,0 +1,8 @@
+import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import {weld,simplify,prune,dedup,quantize,resample} from '@gltf-transform/functions';import {MeshoptSimplifier} from 'meshoptimizer';import sharp from 'sharp';import fs from 'fs';
+await MeshoptSimplifier.ready;const io=new NodeIO().registerExtensions(ALL_EXTENSIONS);const d=await io.read('/home/claude/labirynt/trojd/zas/jez_n.glb'),r=d.getRoot();
+for(const a of r.listAnimations()){console.log(a.getName(),a.listChannels().length);if(!['idle','walk','jump'].includes(a.getName())){a.listSamplers().forEach(s=>s.dispose());a.dispose()}}
+for(const m of r.listMaterials()){m.setNormalTexture(null).setMetallicRoughnessTexture(null).setOcclusionTexture(null).setEmissiveTexture(null).setMetallicFactor(0).setRoughnessFactor(.9);const t=m.getBaseColorTexture();t.setImage(new Uint8Array(await sharp('/home/claude/labirynt/trojd/zas/jez_tex.png').jpeg({quality:86}).toBuffer())).setMimeType('image/jpeg')}
+for(const p of r.listMeshes().flatMap(m=>m.listPrimitives())){const t=p.getAttribute('TANGENT');if(t){p.setAttribute('TANGENT',null)}for(const s of p.listSemantics())console.log(s,p.getAttribute(s).getCount())}
+await d.transform(resample({tolerance:1e-3}),prune(),dedup(),weld(),simplify({simplifier:MeshoptSimplifier,ratio:.42,error:.004}),prune(),quantize({quantizePosition:14,quantizeNormal:8,quantizeTexcoord:12,quantizeWeight:8}));
+for(const p of r.listMeshes().flatMap(m=>m.listPrimitives()))console.log('po',p.getIndices().getCount()/3,p.getAttribute('POSITION').getCount());
+await io.write('/home/claude/labirynt/trojd/zas/jez.glb',d);console.log(fs.statSync('/home/claude/labirynt/trojd/zas/jez.glb').size);

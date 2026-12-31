@@ -37,11 +37,14 @@ Odbij bombę! (`site/bomba.js`, `site/bomba.css`, `site/bomba-silnik.js`, `serve
 - Loty są policzone z góry i mają czas serwera, dlatego bomba znika z jednego telefonu i pojawia się na drugim w tej samej chwili. Telefon wysyła tylko, gdzie była paletka; o trafieniu, sercach i wyniku decyduje serwer.
 - Obrazki: `site/img/bomba/`, nagrania: `site/audio/bomba/`. Testy: `node --test server/bomba.test.js`.
 
-Labirynt Jeżyka (`site/labirynt.js`, `site/labirynt.css`, `site/labirynt-silnik.js`, `site/labirynt-pytania.js`, `server/labirynt.js`): jeżyk idzie do domku, a na rozwidleniach drogę wskazuje dobra odpowiedź. Link: `?g=lab`, zaproszenie: `?room=KOD&g=lab`.
-- `labirynt-silnik.js` układa labirynt z liczby (`uloz({ziarno, wiek, temat})`), więc na każdym telefonie wychodzi taki sam, i liczy przebieg (`postep`). Wielkość, liczba pytań, długość drogi i ślepe odnogi są w `POZ`. Labirynt szerszy niż ekran nie maleje, tylko kamera jedzie za jeżykiem (`kamX`, `kamY`).
+Labirynt Jeżyka (`site/labirynt.js`, `site/labirynt-3d.js`, `site/labirynt.css`, `site/labirynt-silnik.js`, `site/labirynt-pytania.js`, `server/labirynt.js`): jeżyk idzie przez ogród do domku, a drogę otwiera dobra odpowiedź. Link: `?g=lab`, zaproszenie: `?room=KOD&g=lab`.
+- `labirynt-silnik.js` układa ogród z liczby (`uloz({ziarno, wiek, temat})`), więc na każdym telefonie i na serwerze wychodzi taki sam, i liczy przebieg (`postep`). Miejsca to numery, ich położenie jest w `poz`. Wszystko liczy się na liczbach całkowitych, żeby telefony się nie rozjechały. Liczba pytań, długość drogi, skrzynie i zaułki są w `POZ`.
+- `labirynt-3d.js` rysuje ogród zza jeżyka (WebGL 2, three.js r147 w `site/lib/tri3.js`, ładowane dopiero przy pierwszym labiryncie). Droga za zamkniętymi furtkami jest przykryta żywopłotem, więc z góry nie widać, która prowadzi dalej. Gdy telefon nie nadąża, najpierw spada ostrość i liczba drobiazgów w oddali; bez WebGL 2 albo na bardzo wolnym telefonie zostaje mapa z góry z `labirynt.js`.
+- Przed furtkami jeżyk zawsze staje. Głos czyta pytanie do końca, potem pokazują się odpowiedzi, a furtkę otwiera osobne dotknięcie; samo prowadzenie palcem nigdy nie wybiera. Za złą furtką siedzi kret.
+- Skrzynie w zaułkach mają dodatkowe pytanie i jedną próbę: dobra odpowiedź daje `ZE_SKRZ` jabłek, zła nic. W przewodniku odpowiedź sprawdza serwer (`lab:skrz`).
 - `labirynt-pytania.js`: dziewięć tematów w trzech grupach wieku. Każde pytanie ma nagranie w `site/audio/labirynt/`; nazwę pliku daje `plik(nazwa)`, a spis zdań `nagrania()`. Głos polski: Piper „gosia” (CC0), angielskie słówka: Piper „ljspeech” (domena publiczna).
-- Chmury zasłaniają wszystko, czego jeżyk nie odkrył (`G.odk`), żeby z mapy nie dało się odgadnąć odpowiedzi. Odsłania je dopiero dobra odpowiedź, a w domku odpływają wszystkie.
-- Przewodnik (2–4 telefony): serwer wysyła numer labiryntu i kroki jeżyka, sprawdza drogę i pilnuje zmiany ról. Testy: `node --test server/labirynt.test.js`.
+- Przewodnik (2–4 telefony): prowadzący widzi na furtkach tylko zwierzątka, przewodnicy mają mapę i pytania. Serwer wysyła numer labiryntu i kroki jeżyka, sprawdza drogę i pilnuje zmiany ról. Testy: `node --test server/labirynt.test.js`.
+- Tekstury, model jeżyka z ruchami i lista części three.js: `narzedzia/labirynt3d/`.
 
 Podłoga to lawa (`site/lawa.js`, `site/lawa.css`, `site/lawa-silnik.js`, `server/lawa.js`): kamienie zapalają się po kolei i gasną, dziecko z pamięci skacze po nich na wyspę, a z tyłu płynie lawa. Link: `?g=law`, zaproszenie: `?room=KOD&g=law`.
 - Trzy życia (`ZYCIA`): każdy zły kamień i każde złapanie przez lawę zabiera jedno i rozpędza lawę (`TEMPO`). W grze solo życia są na całą grę, na kilku telefonach trzy na każdą planszę.
