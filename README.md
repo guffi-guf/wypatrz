@@ -37,8 +37,13 @@ Odbij bombę! (`site/bomba.js`, `site/bomba.css`, `site/bomba-silnik.js`, `serve
 - Loty są policzone z góry i mają czas serwera, dlatego bomba znika z jednego telefonu i pojawia się na drugim w tej samej chwili. Telefon wysyła tylko, gdzie była paletka; o trafieniu, sercach i wyniku decyduje serwer.
 - Obrazki: `site/img/bomba/`, nagrania: `site/audio/bomba/`. Testy: `node --test server/bomba.test.js`.
 
+Labirynt Jeżyka (`site/labirynt.js`, `site/labirynt.css`, `site/labirynt-silnik.js`, `site/labirynt-pytania.js`, `server/labirynt.js`): jeżyk idzie do domku, a na rozwidleniach drogę wskazuje dobra odpowiedź. Link: `?g=lab`, zaproszenie: `?room=KOD&g=lab`.
+- `labirynt-silnik.js` układa labirynt z liczby (`uloz({ziarno, wiek, temat})`), więc na każdym telefonie wychodzi taki sam, i liczy przebieg (`postep`). Wielkość, liczba pytań i długość drogi są w `POZ`.
+- `labirynt-pytania.js`: dziewięć tematów w trzech grupach wieku. Każde pytanie ma nagranie w `site/audio/labirynt/`; nazwę pliku daje `plik(nazwa)`, a spis zdań `nagrania()`. Głos polski: Piper „gosia” (CC0), angielskie słówka: Piper „ljspeech” (domena publiczna).
+- Przewodnik (2–4 telefony): serwer wysyła numer labiryntu i kroki jeżyka, sprawdza drogę i pilnuje zmiany ról. Testy: `node --test server/labirynt.test.js`.
+
 Ekran startowy z logo jest na początku `<body>` w `site/index.html`; czas ustawia `ILE`.
 
 Mapa jest dłuższa niż ekran i się przewija. Nowa wyspa to kolejny przycisk w `site/index.html` z miejscem `--x --y` (pion) i `--X --Y` (poziom), kształt dotyku i większe `--H` w `site/mapa.css`.
 
-Ranking graczy: `GET /api/ranking?g=razem|szukaj|pary|quiz|kal|puz|wie|tra|kro|moz|mis|bom`, punkty liczone ze statystyk konta (`PTS` w `server/server.js`).
+Ranking graczy: `GET /api/ranking?g=razem|szukaj|pary|quiz|kal|puz|wie|tra|kro|moz|mis|bom|lab`, punkty liczone ze statystyk konta (`PTS` w `server/server.js`).
