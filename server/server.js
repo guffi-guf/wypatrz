@@ -86,6 +86,7 @@ function onMsg(c,m){
   if(typeof m.t==='string'&&m.t.startsWith('kro:')){KRO.msg(c,m);return}
   if(typeof m.t==='string'&&m.t.startsWith('moz:')){MOZ.msg(c,m);return}
   if(typeof m.t==='string'&&m.t.startsWith('mis:')){MIS.msg(c,m);return}
+  if(typeof m.t==='string'&&m.t.startsWith('bal:')){BAL.msg(c,m);return}
   switch(m.t){
     case 'ping':send(c,{t:'pong'});break;
     case 'create':{
@@ -123,6 +124,7 @@ const TRA=require('./tratwa.js')({send,clean});
 const KRO=require('./kroliki.js')({send,clean});
 const MOZ=require('./mozaika.js')({send,clean});
 const MIS=require('./misiek.js')({send,clean});
+const BAL=require('./balon.js')({send,clean});
 
 /* ---------- konta (plik JSON w wolumenie /data) ---------- */
 const DATA=process.env.DATA_DIR||path.join(__dirname,'..','data');
@@ -204,7 +206,7 @@ function api(req,res){
   out(404,{err:'Nie ma takiej akcji.'});
 }
 /* ---------- HTTP (pliki statyczne tylko do testów lokalnych) ---------- */
-const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
+const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.wasm':'application/wasm','.task':'application/octet-stream','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
 const server=http.createServer((req,res)=>{
   if(req.url==='/health'){res.end('ok');return}
   if(req.url.startsWith('/api/')){api(req,res);return}
@@ -217,9 +219,9 @@ server.on('upgrade',(req,socket)=>{
   const key=req.headers['sec-websocket-key'];
   if(!key||!/^\/ws/.test(req.url)){socket.destroy();return}
   socket.write('HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: '+crypto.createHash('sha1').update(key+GUID).digest('base64')+'\r\n\r\n');
-  attach(socket,onMsg,c=>{leave(c);MEMO.leave(c);QUIZ.leave(c);KAL.leave(c);WIE.leave(c);TRA.leave(c);KRO.leave(c);MOZ.leave(c);MIS.leave(c)});
+  attach(socket,onMsg,c=>{leave(c);MEMO.leave(c);QUIZ.leave(c);KAL.leave(c);WIE.leave(c);TRA.leave(c);KRO.leave(c);MOZ.leave(c);MIS.leave(c);BAL.leave(c)});
 });
 server.listen(PORT,()=>console.log('Wypatrz online na porcie '+PORT));
 // sprzątanie martwych połączeń: ping co 30 s
 setInterval(()=>{[rooms,MEMO.rooms,QUIZ.rooms].forEach(m=>m.forEach(r=>r.players.forEach(p=>{try{p.socket.write(frame(9,Buffer.alloc(0)))}catch(e){}})));
-  [...KAL.sockets(),...WIE.sockets(),...TRA.sockets(),...KRO.sockets(),...MOZ.sockets(),...MIS.sockets()].forEach(s=>{try{s.write(frame(9,Buffer.alloc(0)))}catch(e){}})},30000);
+  [...KAL.sockets(),...WIE.sockets(),...TRA.sockets(),...KRO.sockets(),...MOZ.sockets(),...MIS.sockets(),...BAL.sockets()].forEach(s=>{try{s.write(frame(9,Buffer.alloc(0)))}catch(e){}})},30000);

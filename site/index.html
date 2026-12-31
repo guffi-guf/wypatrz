@@ -480,6 +480,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 <link rel="stylesheet" href="kroliki.css">
 <link rel="stylesheet" href="mozaika.css">
 <link rel="stylesheet" href="misiek.css">
+<link rel="stylesheet" href="balon.css">
 <link rel="stylesheet" href="mapa.css">
 </head>
 <body>
@@ -1377,7 +1378,7 @@ function openAcc(){
 $('#ava').onclick=openAcc;
 if(ACC){lockName();apiCall('me',undefined,ACC.token).then(j=>{adopt(j.data);checkAch();scheduleSync()}).catch(e=>{if(e.status===401)dropSession()})}else lockName();
 
-try{const q=new URLSearchParams(location.search).get('room');if(q&&/^[A-Za-z]{4}$/.test(q)){if(new URLSearchParams(location.search).get('g')==='pary'){openPw(q.toUpperCase())}else if(new URLSearchParams(location.search).get('g')==='quiz'){window.__quiz=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='kal'){window.__kal=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='wie'){window.__wie=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='tra'){window.__tra=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='kro'){window.__kro=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='moz'){window.__moz=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='mis'){window.__mis=q.toUpperCase()}else{ST.mode='online';RC.value=q.toUpperCase()}}else if(new URLSearchParams(location.search).get('g')==='moz')window.__moz='';else if(new URLSearchParams(location.search).get('g')==='mis')window.__mis=''}catch(e){}
+try{const q=new URLSearchParams(location.search).get('room');if(q&&/^[A-Za-z]{4}$/.test(q)){if(new URLSearchParams(location.search).get('g')==='pary'){openPw(q.toUpperCase())}else if(new URLSearchParams(location.search).get('g')==='quiz'){window.__quiz=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='kal'){window.__kal=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='wie'){window.__wie=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='tra'){window.__tra=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='kro'){window.__kro=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='moz'){window.__moz=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='mis'){window.__mis=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='bal'){window.__bal=q.toUpperCase()}else{ST.mode='online';RC.value=q.toUpperCase()}}else if(new URLSearchParams(location.search).get('g')==='moz')window.__moz='';else if(new URLSearchParams(location.search).get('g')==='mis')window.__mis='';else if(new URLSearchParams(location.search).get('g')==='bal')window.__bal=''}catch(e){}
 buildMenu();showBest();syncAva();
 window.__dbg={get G(){return G},ST,OPT,V}; // pomoc przy testowaniu
 </script>
@@ -1620,5 +1621,7 @@ if(window.__quiz)qOpen('on',window.__quiz);
 <script src="mozaika.js"></script>
 <script src="misiek-zadania.js"></script>
 <script src="misiek.js"></script>
+<script src="balon-ruch.js"></script>
+<script src="balon.js"></script>
 </body>
 </html>

@@ -27,6 +27,11 @@ Mozaika (`site/mozaika.js`, `site/mozaika.css`, `server/mozaika.js`): 2–6 tele
 
 Misiek (`site/misiek.js`, `site/misiek.css`, `server/misiek.js`): 2–8 telefonów, pluszowy miś z bombą skacze między nimi po stuknięciu, a u kogo wybuchnie, ten robi zadanie. Zadania są w `site/misiek-zadania.js`, a ich nagrania w `site/audio/misiek/<numer>.mp3` (głos z syntezatora Piper, polski głos „gosia”, CC0). Link prosto do gry: `?g=mis`, zaproszenie do pokoju: `?room=KOD&g=mis`.
 
+Balonowy wyścig (`site/balon.js`, `site/balon.css`, `site/balon-ruch.js`, `server/balon.js`), **podgląd czekający na akceptację, nie ma go na mapie**: dzieci pompują balony ćwiczeniami, które rozpoznaje przednia kamera. Link: `?g=bal`, zaproszenie: `?room=KOD&g=bal`.
+- Obraz z kamery nie opuszcza telefonu. Do serwera idzie tylko `bal:rep` („jedno powtórzenie”), a serwer pilnuje tempa, liczy procenty i rozstrzyga.
+- `balon-ruch.js` to same reguły ćwiczeń (przysiad, podskok, pajacyk, klaśnięcie, kolana), sprawdzane w `server/balon-ruch.test.js`.
+- `site/mp/`: MediaPipe 0.10.21 i model sylwetki; przed podmianą wersji przeczytaj `site/mp/README.md`.
+
 Mapa jest dłuższa niż ekran i się przewija. Nowa wyspa to kolejny przycisk w `site/index.html` z miejscem `--x --y` (pion) i `--X --Y` (poziom), kształt dotyku i większe `--H` w `site/mapa.css`.
 
 Ranking graczy: `GET /api/ranking?g=razem|szukaj|pary|quiz|kal|puz|wie|tra|kro|moz|mis`, punkty liczone ze statystyk konta (`PTS` w `server/server.js`).
