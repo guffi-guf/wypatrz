@@ -43,6 +43,11 @@ Labirynt Jeżyka (`site/labirynt.js`, `site/labirynt.css`, `site/labirynt-silnik
 - Chmury zasłaniają wszystko, czego jeżyk nie odkrył (`G.odk`), żeby z mapy nie dało się odgadnąć odpowiedzi. Odsłania je dopiero dobra odpowiedź, a w domku odpływają wszystkie.
 - Przewodnik (2–4 telefony): serwer wysyła numer labiryntu i kroki jeżyka, sprawdza drogę i pilnuje zmiany ról. Testy: `node --test server/labirynt.test.js`.
 
+Wyścig zwierzaków (`site/wyscig.js`, `site/wyscig.css`, `site/wyscig-silnik.js`, `server/wyscig.js`): dobra odpowiedź rozpędza zwierzaka, po złej potyka się o kłodę. Link: `?g=wys`, zaproszenie: `?room=KOD&g=wys`.
+- `wyscig-silnik.js` liczy bieg z samych odpowiedzi, tak samo na telefonie i na serwerze. Długość toru jest w `DL`, prędkości w stałych na górze, poziomy komputera w `BC` i `BP`.
+- Pytania i nagrania są wspólne z Labiryntem (`labirynt-pytania.js`, `site/audio/labirynt/`); własne zdania leżą w `site/audio/wyscig/`.
+- Arkusze `site/img/wyscig/z_*.webp`: 15 klatek ciała i trzy głowy. Na kilku telefonach (2–6) serwer sprawdza odpowiedzi i rozsyła je jako zdarzenia. Testy: `node --test server/wyscig.test.js`.
+
 Ekran startowy z logo jest na początku `<body>` w `site/index.html`; czas ustawia `ILE`.
 
 Mapa jest dłuższa niż ekran i się przewija. Nowa wyspa to kolejny przycisk w `site/index.html` z miejscem `--x --y` (pion) i `--X --Y` (poziom), kształt dotyku i większe `--H` w `site/mapa.css`.
