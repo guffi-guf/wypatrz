@@ -34,3 +34,19 @@
 @media (orientation:landscape) and (max-height:480px){.lab .kar{max-width:620px}#laOb{display:none}#laRi{height:120px}#laRi img:first-child:not(:only-child){height:104px}#laRi img{height:84px}}
 @media (min-width:700px) and (min-height:700px){#laPy b{font-size:44px}#laPy.dl b{font-size:26px}}
 @media (prefers-reduced-motion:reduce){#laKr .ak,#laGw i,#laJ.w{animation:none}}
+
+/* Przestrzenna wyspa: ciepłe, wyraźne elementy HUD oraz duże bramki odpowiedzi. */
+#laOb #laAvatar{height:min(128px,17vh);object-fit:contain;filter:drop-shadow(0 5px 3px #60411e44)}
+#laKr,#laJ,#laM{background:linear-gradient(160deg,#fffef2,#ffe8ad);box-shadow:inset 0 2px 0 #fff,0 3px 0 #ba7d39,0 6px 12px #07517233;color:#13545a}
+#laKr i{background:#e8c994;box-shadow:inset 0 2px 3px #9f662333}#laKr .ak{border-color:#e1a326;background:#fff0c1}#laKr .tak{background:#56b936}#laKr .zl{background:#a5d86f}
+#lab #laPy{background:linear-gradient(#fffdf1,#ffecbf)!important;box-shadow:0 4px 0 #a96a2a,0 8px 18px #07374566;color:#145356}
+#laPy i{background:linear-gradient(#24b7bd,#137e92);box-shadow:inset 0 2px 1px #fff8,0 3px 0 #087080}
+#laOdp{position:absolute;z-index:4;bottom:max(10px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(94%,440px);display:flex;justify-content:center;gap:12px;padding:8px 10px 12px;border-radius:26px;background:#0a555dcf;box-shadow:0 5px 15px #053c5640;touch-action:manipulation}
+#laOdp[hidden],#lab:not(.gra) #laOdp,#lab.mapa #laOdp,#lab.idzie #laOdp{display:none}
+#lab .laBrama{position:relative;display:grid;place-items:center;flex:1;min-width:0;max-width:126px;height:76px;padding:6px;border:4px solid #e6a848;border-radius:21px;background:linear-gradient(145deg,#fffef4,#ffedc5);box-shadow:inset 0 2px 1px #fff,0 5px 0 #a86226;color:#15565d}
+#lab .laBrama:disabled{opacity:.52}#lab .laBrama:not(:disabled):active{transform:translateY(3px);box-shadow:0 2px 0 #a86226}#lab .laBrama img{max-width:100%;height:100%;object-fit:contain;min-height:0}
+.laKol{display:block;width:50px;height:50px;border-radius:50%;background:var(--farba);box-shadow:inset -5px -5px 8px #0003,inset 4px 5px 6px #fff9}
+.laSymbol{font:900 clamp(24px,6.8vw,40px)/1 'Nunito',system-ui,sans-serif}
+.laJablka{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;width:100%;max-width:96px}.laJablka svg{width:100%;height:24px}
+@media (max-height:480px) and (orientation:landscape){#laOdp{width:auto;left:auto;right:8px;bottom:8px;transform:none;gap:6px;padding:6px 6px 10px}#lab .laBrama{width:60px;height:58px}.laKol{width:34px;height:34px}.laSymbol{font-size:27px}.laJablka svg{height:16px}}
+@media (max-width:350px){#laOdp{gap:7px}#lab .laBrama{height:66px}.laJablka svg{height:20px}}
