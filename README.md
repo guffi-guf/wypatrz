@@ -69,7 +69,7 @@ Wiek gracza (`site/wiek.js`, `server/wiek.js`): wpisuje się go w profilu, zosta
 | Wyścig | pytania dla swojej grupy i trochę mocniejszy rozpęd młodszych |
 | Lawa | długość drogi i czas pokazu |
 
-Na górze mapy stoi królik (`#mKrol`): model 3D zrobiony w Higgsfield, zamieniony na arkusz 80 klatek `site/img/mapa/krolik_ruch.webp` (stoi, macha, skacze). Po dotknięciu podskakuje i wita się głosem z `site/audio/mapa/`.
+Na górze mapy stoi królik (`#mKrol`): model 3D zrobiony w Higgsfield, zamieniony na arkusz 80 klatek `site/img/mapa/krolik_ruch.webp` (stoi, macha, skacze). Po dotknięciu podskakuje i wita się głosem z `site/audio/mapa/`. Ten sam model jest królikiem w Lawie, Wyścigu i Odbij bombę!; model, miny (smutna i zamknięte oczy) i skrypty do robienia póz leżą w `narzedzia/krolik/`.
 
 Mapa jest dłuższa niż ekran i się przewija. Nowa wyspa to kolejny przycisk w `site/index.html` z miejscem `--x --y` (pion) i `--X --Y` (poziom), kształt dotyku i większe `--H` w `site/mapa.css`.
 

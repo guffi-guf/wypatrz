@@ -94,7 +94,8 @@ function kafelki(){if(!G||!U)return;const p=G.pyt;R.classList.toggle('dwa',!!p&&
 const KL={start:12,skok:8,potk:9,lezy:10,siedzi:11,hura0:13,hura1:14},GL=/*GLOWY*/[[168.4,27.4],[168.4,32.7],[168.4,35.8],[168.4,30.5],[168.4,27.4],[168.4,32.7],[168.4,35.8],[168.4,30.5],[174.3,11.1],[218.2,71.1],[224.1,180.7],[125.4,66.9],[190.7,61.0],[144.0,31.6],[144.0,12.6]];
 const ARK={}; // rozkodowany raz arkusz, żeby telefon nie robił tego w trakcie biegu
 function arkusz(z){const i=O['z_'+z];if(ARK[z])return ARK[z];if(!jest(i))return null;const c=D.createElement('canvas');c.width=1440;c.height=1056;c.getContext('2d').drawImage(i,0,0);return ARK[z]=c}
-function rysZw(z,k,mina,x,y,s,kat,odG,c){const i=arkusz(z);if(!i)return;c=c||X;const q=s/80,g=GL[k],m=mina==='przod'?2:mina==='oj'?1:0;c.drawImage(i,k%5*288,Math.floor(k/5)*256,288,256,x-144*q,y-208.6*q,288*q,256*q);
+const GLZ={krolik:[[149.6,24.3],[148.3,21.1],[158.1,19.9],[156.7,19.2],[153.2,23.9],[145.9,23.7],[147.3,19.1],[149.4,18.4],[149.6,-3.6],[208.0,41.3],[250.0,157.8],[139.4,58.7],[180.4,33.1],[145.0,36.9],[145.2,5.8]]}; // królik z modelu 3D ma głowę w innych miejscach
+function rysZw(z,k,mina,x,y,s,kat,odG,c){const i=arkusz(z);if(!i)return;c=c||X;const q=s/80,g=(GLZ[z]||GL)[k],m=mina==='przod'?2:mina==='oj'?1:0;c.drawImage(i,k%5*288,Math.floor(k/5)*256,288,256,x-144*q,y-208.6*q,288*q,256*q);
   c.save();c.translate(x+(g[0]-144)*q+(odG?odG[0]*s:0),y+(g[1]-208.6)*q+(odG?odG[1]*s:0));c.rotate(kat||0);const h=q*.8;c.drawImage(i,m*240,768,240,288,-120*h,-183.5*h,240*h,288*h);c.restore()}
 /* ---------- cząstki ---------- */
 const KON=['#ff5d5d','#ffd21f','#5fd36a','#3f8fe0','#c06bf0','#ff9a3d'];

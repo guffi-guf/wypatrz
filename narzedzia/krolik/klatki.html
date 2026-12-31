@@ -1,0 +1,30 @@
+<!DOCTYPE html><meta charset=utf-8><body style="margin:0;background:#04b0d8"><script src="https://x/three@0.147.0/build/three.min.js"></script><script src="https://x/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+const T=THREE,W=500,H=660,ren=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});ren.outputEncoding=T.sRGBEncoding;ren.shadowMap.enabled=true;ren.shadowMap.type=T.PCFSoftShadowMap;ren.setPixelRatio(1);ren.setSize(W*2,H*2,false);document.body.append(ren.domElement);
+const sc=new T.Scene();sc.add(new T.HemisphereLight('#f4faff','#d9d2c4',.8));const sl=new T.DirectionalLight('#fff3dc',.85);sl.position.set(-1.4,3.4,2.2);sl.castShadow=true;sl.shadow.mapSize.set(2048,2048);Object.assign(sl.shadow.camera,{left:-1.2,right:1.2,top:1.4,bottom:-1.2,near:.5,far:8});sl.shadow.bias=-.0006;sl.shadow.normalBias=.012;sl.shadow.radius=6;sc.add(sl);const ty=new T.DirectionalLight('#bfe6ff',.35);ty.position.set(2,1.5,-2.5);sc.add(ty);
+const HW=.545,cam=new T.OrthographicCamera(-HW,HW,HW*H/W,-HW*H/W,.1,20),e=17*Math.PI/180;cam.position.set(0,.465+Math.sin(e)*5,Math.cos(e)*5);cam.lookAt(0,.465,0);
+const ziemia=new T.Mesh(new T.CircleGeometry(.365,64),new T.ShadowMaterial({color:'#17480a',opacity:.34}));ziemia.rotation.x=-Math.PI/2;ziemia.receiveShadow=true;ziemia.scale.set(1,.86,1);sc.add(ziemia);
+let kr,mix,K={},ko={};
+const v1=new T.Vector3(),v2=new T.Vector3(),q1=new T.Quaternion(),q2=new T.Quaternion(),q3=new T.Quaternion(),grupa=new T.Group();grupa.rotation.y=.3;sc.add(grupa);
+const celuj=(k,dz,cel,w)=>{cel.applyQuaternion(grupa.quaternion);k.updateWorldMatrix(true,true);k.getWorldPosition(v1);dz.getWorldPosition(v2);v2.sub(v1).normalize();q1.setFromUnitVectors(v2,cel.normalize());k.getWorldQuaternion(q2);q1.multiply(q2);k.parent.getWorldQuaternion(q3).invert();q1.premultiply(q3);k.quaternion.slerp(q1,w)};
+const gl=x=>x<0?0:x>1?1:x*x*(3-2*x);
+window.gotowe=new Promise(async ok=>{const b=await(await fetch('krolik.glb')).arrayBuffer();self.createImageBitmap=undefined;new T.GLTFLoader().parse(b,'',g=>{kr=g.scene;kr.rotation.y=-Math.PI/2;kr.position.set(0,.5,-.13);kr.traverse(o=>{if(o.isMesh){o.castShadow=o.receiveShadow=true;o.frustumCulled=false;o.material.normalScale.set(.6,.6);for(const k of['map','normalMap'])o.material[k].anisotropy=8}});grupa.add(kr);
+ ko={a:kr.getObjectByName('bone_11'),b:kr.getObjectByName('bone_12'),c:kr.getObjectByName('bone_13')};mix=new T.AnimationMixer(kr);for(const a of g.animations){const k=K[a.name]=mix.clipAction(a);k.play();k.setEffectiveWeight(0);k.paused=true}setTimeout(ok,600)})});
+// n: stoi|macha|hop, u: 0..1
+function klatka(n,u){
+  const I=K.idle.getClip().duration,J=K.jump.getClip().duration;let w=0;
+  if(n==='hop'){w=gl(u/.12)*gl((1-u)/.14);K.jump.time=u*J*.999}
+  K.idle.time=n==='hop'?0:u*I*.999;K.idle.setEffectiveWeight(1-w);K.jump.setEffectiveWeight(w);mix.update(0);
+  if(n==='macha'){const m=gl(u/.16)*gl((1-u)/.18),f=Math.sin(u*Math.PI*2*3.5);celuj(ko.a,ko.b,new T.Vector3(-1,.05,.4),m);celuj(ko.b,ko.c,new T.Vector3(-1+f*.45,1,.5),m)}
+  ren.render(sc,cam);return ren.domElement.toDataURL('image/png')}
+/* sama wysepka */
+function wysepka(){grupa.visible=false;ziemia.visible=false;const g=new T.Group();sc.add(g);
+  const c=x=>new T.Color(x).convertSRGBToLinear(),mt=(x,o)=>new T.MeshStandardMaterial(Object.assign({color:c(x),roughness:.95},o));
+  const plaster=(R,h,y,m,sz,f)=>{const s=new T.Shape();for(let i=0;i<=120;i++){const a=i/120*Math.PI*2,r=R*(1+sz*(Math.sin(a*3+f)*.5+Math.sin(a*5+f*2)*.35+Math.sin(a*8+f*3)*.2));i?s.lineTo(Math.cos(a)*r,Math.sin(a)*r*.86):s.moveTo(Math.cos(a)*r,Math.sin(a)*r*.86)}
+    const o=new T.Mesh(new T.ExtrudeGeometry(s,{depth:h,bevelEnabled:true,bevelThickness:h*.9,bevelSize:h*.9,bevelSegments:6,curveSegments:8}),m);o.rotation.x=-Math.PI/2;o.position.y=y;o.castShadow=o.receiveShadow=true;g.add(o);return o};
+  plaster(.475,.012,-.16,mt('#ffffff',{emissive:c('#8fe3f7'),emissiveIntensity:.5}),.07,1);plaster(.44,.03,-.135,mt('#f3d894'),.07,1.05);plaster(.375,.028,-.075,mt('#6fc43a'),.06,1.1);
+  const kam=new T.DodecahedronGeometry(.05,1),mk=mt('#aab4bb',{flatShading:true});[[.35,-.06,.16,1],[.4,-.075,.1,.6],[-.37,-.07,.14,.75]].forEach(([x,y,z,s])=>{const o=new T.Mesh(kam,mk);o.position.set(x,y,z);o.scale.set(s,s*.8,s);o.castShadow=o.receiveShadow=true;g.add(o)});
+  const tr=new T.ConeGeometry(.014,.12,5),m1=mt('#3f9d26');[[-.33,-.1],[.31,-.16],[-.27,.2],[.24,.24]].forEach(([x,z],i)=>{for(let k=0;k<6;k++){const o=new T.Mesh(tr,m1);o.position.set(x+(k-2.5)*.013,-.0+.03,z+(k%2)*.02);o.rotation.z=-(k-2.5)*.17;o.scale.setScalar(.7+.3*(k%3)/2);o.castShadow=true;g.add(o)}});
+  const pl=new T.SphereGeometry(.017,10,8);[[-.2,.28,'#ff7aa8'],[.32,.1,'#ffffff'],[-.34,.05,'#ffd23f'],[.12,.31,'#ffffff']].forEach(([x,z,k])=>{const y=.03;for(let p=0;p<5;p++){const o=new T.Mesh(pl,mt(k)),a=p/5*6.283;o.position.set(x+Math.cos(a)*.022,y,z+Math.sin(a)*.022);o.castShadow=true;g.add(o)}const o=new T.Mesh(pl,mt(k==='#ffd23f'?'#ff8a3d':'#ffc928'));o.position.set(x,y+.008,z);g.add(o)});
+  ren.render(sc,cam);const u=ren.domElement.toDataURL('image/png');sc.remove(g);grupa.visible=true;ziemia.visible=true;return u}
+</script>
