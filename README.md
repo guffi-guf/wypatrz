@@ -74,3 +74,7 @@ Na górze mapy stoi królik (`#mKrol`): model 3D zrobiony w Higgsfield, zamienio
 Mapa jest dłuższa niż ekran i się przewija. Nowa wyspa to kolejny przycisk w `site/index.html` z miejscem `--x --y` (pion) i `--X --Y` (poziom), kształt dotyku i większe `--H` w `site/mapa.css`.
 
 Ranking graczy: `GET /api/ranking?g=razem|szukaj|pary|quiz|kal|puz|wie|tra|kro|moz|mis|bom|lab|wys|law`, punkty liczone ze statystyk konta (`PTS` w `server/server.js`).
+
+## Zwierzaki 3D w grach
+
+Wszystkie osiem zwierzaków w Wyścigu, Lawie i Odbij bombę! to modele 3D z Higgsfield zamienione na arkusze klatek. Królik jest w `narzedzia/krolik/`, reszta (lis, miś, panda, żaba, kot, pingwin, jeż) w `narzedzia/zwierzaki/`: modele `.glb`, zdziwione miny `oj_*.webp`, `ogony.py` (poprawki ogonów), `pozy7.py` z `pozy.html` (wszystkie pozy) i `wstaw7.py` (wstawienie obrazków do gier oraz położenia głów `GLZ` do `site/wyscig.js`). Skrypty mają ścieżki z komputera, na którym powstały.

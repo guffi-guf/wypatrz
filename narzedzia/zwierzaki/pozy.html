@@ -1,0 +1,57 @@
+<!DOCTYPE html><meta charset=utf-8><body style="margin:0;background:#7bbf7b"><script src="https://x/three@0.147.0/build/three.min.js"></script><script src="https://x/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+const T=THREE,ren=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});ren.outputEncoding=T.sRGBEncoding;ren.setPixelRatio(1);document.body.append(ren.domElement);
+const sc=new T.Scene();sc.add(new T.HemisphereLight('#f4faff','#cfd3da',.86));const sl=new T.DirectionalLight('#fff3dc',.80);sl.position.set(-1.4,3.0,2.6);sc.add(sl);const ty=new T.DirectionalLight('#bfe6ff',.35);ty.position.set(2,1.5,-2.5);sc.add(ty);
+const cam=new T.OrthographicCamera(-1,1,1,-1,.1,20),gr=new T.Group();sc.add(gr);
+/* q – ustawienia zwierzaka: kadr twarzy (cy, hs), elipsa twarzy (f) i ust (u) na obrazku 1536 px, wysokość środka głowy (gy) i granica uszu (uszy) */
+const q_=JSON.parse(decodeURIComponent(location.hash.slice(1))),fl=x=>Number(x).toFixed(3),FC=`vec2(${fl(q_.f[0])},${fl(q_.f[1])})`,FR=`vec2(${fl(q_.f[2])},${fl(q_.f[3])})`,HS=q_.hs,Y0=q_.cy-HS;
+const U={mina:{value:null},ile:{value:0},czesc:{value:0}};let kr,mix,K={},b=[],C,ALL;
+const v1=new T.Vector3(),v2=new T.Vector3(),q1=new T.Quaternion(),q2=new T.Quaternion(),q3=new T.Quaternion();
+const celuj=(i,j,cel,w=1)=>{const k=b[i];cel=new T.Vector3(...cel).normalize().applyQuaternion(gr.getWorldQuaternion(new T.Quaternion()));k.updateWorldMatrix(true,true);k.getWorldPosition(v1);b[j].getWorldPosition(v2);v2.sub(v1).normalize();q1.setFromUnitVectors(v2,cel);k.getWorldQuaternion(q2);q1.multiply(q2);k.parent.getWorldQuaternion(q3).invert();q1.premultiply(q3);k.quaternion.slerp(q1,w)};
+const obroc=(i,os,kat)=>{const k=b[i];q1.setFromAxisAngle(new T.Vector3(...os).applyQuaternion(gr.getWorldQuaternion(q3)),kat);k.updateWorldMatrix(true,false);k.getWorldQuaternion(q2);q1.multiply(q2);k.parent.getWorldQuaternion(q3).invert();k.quaternion.copy(q1.premultiply(q3))};
+window.gotowe=(async()=>{const buf=await(await fetch(q_.glb)).arrayBuffer();self.createImageBitmap=undefined;const tl=new T.TextureLoader();U.miny={};for(const n in q_.miny){const t=await tl.loadAsync(q_.miny[n]);t.encoding=T.sRGBEncoding;t.anisotropy=8;U.miny[n]=t}
+ const g=await new Promise(o=>new T.GLTFLoader().parse(buf,'',o));kr=g.scene;kr.rotation.y=-Math.PI/2;kr.position.set(0,.5,-.13);let mesh;kr.traverse(o=>{if(o.isSkinnedMesh)mesh=o});gr.add(kr);
+ // szkielety różnią się liczbą kości, więc części ciała znajdujemy po budowie: biodra, kręgosłup do głowy, ręce, nogi
+ const ko=mesh.skeleton.bones,bi_=mesh.skeleton.boneInverses,po=ko.map((k,i)=>new T.Vector3().setFromMatrixPosition(bi_[i].clone().invert())),P_=k=>po[ko.indexOf(k)],dz=k=>k.children.filter(c=>ko.includes(c)),bio=ko[0];ALL=ko.slice();b[0]=bio;kr.position.z=-P_(bio).x;
+ const lan=k=>{const l=[k];while(dz(l[l.length-1]).length)l.push(dz(l[l.length-1])[0]);return l},d0=dz(bio),kreg=d0.reduce((a,c)=>P_(c).y>P_(a).y?c:a);for(const n of d0)if(n!==kreg){const l=lan(n),s=P_(n).z<0?14:18;for(let i=0;i<4;i++)b[s+i]=l[i]}
+ let w=kreg;while(dz(w).length===1)w=dz(w)[0];const gora=dz(w).reduce((a,c)=>Math.abs(P_(c).z)<Math.abs(P_(a).z)?c:a);for(const n of dz(w))if(n!==gora){const l=lan(n),s=P_(n).z<0?6:10;for(let i=0;i<4;i++)b[s+i]=l[i]}const sz=lan(gora);b[5]=sz[sz.length-1];b[4]=sz.length>1?sz[sz.length-2]:gora;const HI=ko.indexOf(b[5]),tnij=P_(b[4]).y+(q_.tnij||.011);
+ // głowa i ciało osobno: według wag kości głowy
+ const G=mesh.geometry,sk=G.attributes.skinIndex,we=G.attributes.skinWeight,ps=G.attributes.position,ix=G.index,h=i=>{let s=0;for(const k of['X','Y','Z','W'])if(sk['get'+k](i)===HI)s+=we['get'+k](i);return s};
+ const glo=[],cia=[];for(let i=0;i<ix.count;i+=3){const a=ix.getX(i),c=ix.getX(i+1),d=ix.getX(i+2),y=(ps.getY(a)+ps.getY(c)+ps.getY(d))/3;const wg=(h(a)+h(c)+h(d))/3>.5&&y>tnij;(wg?glo:cia).push(a,c,d);const xs=(ps.getX(a)+ps.getX(c)+ps.getX(d))/3;if(wg&&(y<tnij+.03||(q_.kolce&&xs<q_.kolce[1]&&y<tnij+q_.kolce[0])))cia.push(a,c,d)}
+ const zr=l=>{const q=G.clone();q.setIndex(l);const m=new T.SkinnedMesh(q,mesh.material.clone());m.bind(mesh.skeleton,mesh.bindMatrix);m.frustumCulled=false;mesh.parent.add(m);return m};window.GLO=zr(glo);window.CIA=zr(cia);mesh.visible=false;
+ let lo=[9,9,9],hi=[-9,-9,-9];for(const i of glo){const p=[ps.getX(i),ps.getY(i),ps.getZ(i)];if(p[1]>q_.uszy)continue;for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],p[k]);hi[k]=Math.max(hi[k],p[k])}}C=lo.map((x,i)=>(x+hi[i])/2);C[1]=q_.gy;window.C_=C;window.R_=lo.map((x,i)=>(hi[i]-x)/2);
+ window.G1=GLO.geometry;window.G2=G1.clone();if(q_.u){const q=G2.attributes.position=ps.clone(),N=G.attributes.normal,el=i=>{const u=(-ps.getZ(i)+HS)/(2*HS)*1536,v=(1-(ps.getY(i)-Y0)/(2*HS))*1536;return Math.hypot((u-q_.u[0])/q_.u[2],(v-q_.u[1])/q_.u[3])},A=[],Y=[],zb=[...new Set(glo)];
+  for(const i of zb){const e=el(i);if(ps.getX(i)>C[0]+.25*R_[0]&&e>1.02&&e<1.5&&N.getX(i)>.45){const y=ps.getY(i)-C[1]+.07,zz=ps.getZ(i);A.push([1,y,zz,y*y,zz*zz,y*zz]);Y.push(ps.getX(i))}}
+  const n=6,M=Array.from({length:n},(_,r)=>Array.from({length:n+1},(_,c)=>A.reduce((t,a,k)=>t+a[r]*(c<n?a[c]:Y[k]),r===c?1e-7:0)));for(let r=0;r<n;r++){let p=r;for(let k=r;k<n;k++)if(Math.abs(M[k][r])>Math.abs(M[p][r]))p=k;[M[r],M[p]]=[M[p],M[r]];for(let k=0;k<n;k++)if(k!==r){const f=M[k][r]/M[r][r];for(let c=r;c<=n;c++)M[k][c]-=f*M[r][c]}}const w=M.map((r,i)=>r[n]/r[i]);
+  for(const i of zb){const e=el(i);if(ps.getX(i)>C[0]+.1*R_[0]&&e<1.1){const y=ps.getY(i)-C[1]+.07,zz=ps.getZ(i),x=w[0]+w[1]*y+w[2]*zz+w[3]*y*y+w[4]*zz*zz+w[5]*y*zz,m=e<1?1:(1.1-e)/.1;q.setX(i,ps.getX(i)*(1-m)+x*m)}}}
+ for(const m of[GLO,CIA]){const M=m.material;M.normalScale.set(.6,.6);for(const k of['map','normalMap'])M[k].anisotropy=8}
+ // szyja pod głową (żeby między głową a chustką nie było dziury) i jasne podeszwy zamiast czarnych
+ {const r=q_.szyja,m=new T.Mesh(new T.SphereGeometry(1,32,24),new T.MeshStandardMaterial({color:new T.Color(r[0]).convertSRGBToLinear(),roughness:.95}));m.scale.set(r[1],r[2],r[1]);const c=P_(b[4]).clone();c.y=tnij+(r[3]||0);const g_=new T.Group();b[4].add(g_);const bi=bi_[ko.indexOf(b[4])];g_.matrixAutoUpdate=false;g_.matrix.copy(bi);m.position.copy(c);g_.add(m);window.SZY=m}
+ if(q_.stopy)CIA.material.onBeforeCompile=s=>{const k=new T.Color(q_.stopy[0]).convertSRGBToLinear();s.vertexShader='varying vec3 vO;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','#include <beginnormal_vertex>\n vO=position;');s.fragmentShader='varying vec3 vO;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>\n {float j=dot(diffuseColor.rgb,vec3(.3,.6,.1)),m=(1.-smoothstep(${fl(q_.stopy[1]*.55)},${fl(q_.stopy[1])},j))*(1.-smoothstep(${fl(q_.stopy[2]-.02)},${fl(q_.stopy[2])},vO.y));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(${k.r.toFixed(3)},${k.g.toFixed(3)},${k.b.toFixed(3)}),m);}`)};
+ GLO.material.onBeforeCompile=s=>{Object.assign(s.uniforms,{mina:U.mina,ile:U.ile});
+  const cz=`varying vec3 vO;uniform float ile;\nfloat maskaF(vec3 p){vec2 q=vec2((-p.z+${fl(HS)})/${fl(2*HS)},1.-(p.y-(${fl(Y0)}))/${fl(2*HS)})*1536.;float d=length((q-${FC})/${FR});return ile*(1.-smoothstep(.80,1.,d))*smoothstep(${fl(C[0])},${fl(C[0]+.27*R_[0])},p.x);}\n`;
+  s.vertexShader=cz+s.vertexShader.replace('#include <beginnormal_vertex>',`#include <beginnormal_vertex>\n vO=position;{float m=maskaF(position)*.92;vec3 e=normalize((position-vec3(${C.map(x=>x.toFixed(3))}))/vec3(1.,.80,1.));objectNormal=normalize(mix(objectNormal,e,m));}`);
+  s.fragmentShader=cz+'uniform sampler2D mina;\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>\n float mF=maskaF(vO);if(mF>0.){vec4 t=texture2D(mina,vec2((-vO.z+${fl(HS)})/${fl(2*HS)},(vO.y-(${fl(Y0)}))/${fl(2*HS)}));diffuseColor.rgb=mix(diffuseColor.rgb,t.rgb,mF);}`).replace('#include <normal_fragment_maps>','vec3 nBez=normal;\n#include <normal_fragment_maps>\n normal=normalize(mix(normal,nBez,mF));')};
+ mix=new T.AnimationMixer(kr);for(const a of g.animations){const k=K[a.name]=mix.clipAction(a);k.play();k.setEffectiveWeight(0);k.paused=true}window.B0=ALL.map(x=>x.quaternion.clone());window.BP=ALL.map(x=>x.position.clone());return[C,R_,glo.length/3,cia.length/3]})();
+
+/* o: {clip,u, yaw, pitch, roll, rece:[[lewa gora],[lewa dol],[prawa gora],[prawa dol]], nogi:[...], air, czesc:'glowa'|'cialo'|'', mina, skala px/j., w,h, x0,y0(ziemia), el} */
+function poza(o){
+  gr.rotation.set(0,o.yaw||0,0);gr.position.set(0,0,0);const s=o.nad||2;ren.setSize(o.w*s,o.h*s,false);
+  ALL.forEach((k,i)=>{k.quaternion.copy(B0[i]);k.position.copy(BP[i])});
+  for(const n in K){K[n].setEffectiveWeight(n===(o.clip||'idle')?1:0);K[n].time=(o.u||0)*K[n].getClip().duration*.999}for(const x of mix._actions)for(const q of x._propertyBindings)q.saveOriginalState&&0;mix.update(0);gr.updateMatrixWorld(true);
+  if(o.pitch)obroc(0,[1,0,0],o.pitch);if(o.roll)obroc(0,[0,0,1],o.roll);
+  if(o.rece){const r=o.rece;if(r[0])celuj(7,8,r[0]);if(r[1])celuj(8,9,r[1]);if(r[2])celuj(11,12,r[2]);if(r[3])celuj(12,13,r[3])}
+  if(o.nogi){const r=o.nogi;if(r[0])celuj(14,15,r[0]);if(r[1])celuj(15,16,r[1]);if(r[2])celuj(18,19,r[2]);if(r[3])celuj(19,20,r[3]);if(r[4])celuj(16,17,r[4]);if(r[5])celuj(20,21,r[5])}
+  if(o.glowa){obroc(5,[1,0,0],o.glowa[0]);obroc(5,[0,1,0],o.glowa[1]);obroc(5,[0,0,1],o.glowa[2])}
+  gr.updateMatrixWorld(true);
+  // najniższy punkt ciała na ziemię
+  const P=CIA.geometry.attributes.position,I=CIA.geometry.index.array,p=new T.Vector3();let dol=9;const ro=o.osr||0;for(let i=0;i<I.length;i+=4){p.fromBufferAttribute(P,I[i]);CIA.boneTransform(I[i],p);p.applyMatrix4(CIA.matrixWorld);dol=Math.min(dol,p.y)}
+  gr.position.y=-dol+(o.air||0);gr.updateMatrixWorld(true);
+  const H=new T.Vector3(...C),bi=GLO.skeleton.boneInverses[GLO.skeleton.bones.indexOf(b[5])];H.applyMatrix4(GLO.bindMatrix).applyMatrix4(bi).applyMatrix4(b[5].matrixWorld);
+  const e=o.el==null?.12:o.el,k=1/o.skala;let cx=0,cy=0;
+  if(o.czesc==='glowa'){cam.left=-o.x0*k;cam.right=(o.w-o.x0)*k;cam.top=o.y0*k;cam.bottom=-(o.h-o.y0)*k;cam.position.set(H.x,H.y+Math.sin(e)*5,H.z+Math.cos(e)*5);cam.lookAt(H)}
+  else{const h=new T.Vector3();b[0].getWorldPosition(h);const sr=new T.Vector3(o.srodek?h.x:0,0,0);cam.left=-o.x0*k;cam.right=(o.w-o.x0)*k;cam.top=o.y0*k;cam.bottom=-(o.h-o.y0)*k;cam.position.set(sr.x,Math.sin(e)*5,Math.cos(e)*5);cam.lookAt(sr)}
+  cam.updateProjectionMatrix();cam.updateMatrixWorld(true);GLO.visible=o.czesc!=='cialo';CIA.visible=o.czesc!=='glowa';SZY.visible=CIA.visible;
+  GLO.geometry=o.mina==='oj'?G2:G1;const mi=o.mina||q_.zawsze;U.ile.value=mi?1:0;U.mina.value=U.miny[mi||'oj'];ren.setClearColor(0,0);ren.render(sc,cam);H.project(cam);
+  return{png:ren.domElement.toDataURL('image/png'),g:[(H.x+1)/2*o.w,(1-H.y)/2*o.h]}}
+</script>
