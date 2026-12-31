@@ -1,14 +1,15 @@
 'use strict';
-// Labirynt Jeżyka, gra „Przewodnik”: jedno dziecko prowadzi jeżyka we mgle, a pozostałe widzą całą mapę i mówią, którędy iść. Co labirynt zmiana ról.
+// Labirynt Jeżyka, gra „Przewodnik”: jedno dziecko prowadzi jeżyka i widzi na furtkach tylko zwierzątka, a pozostałe widzą mapę i pytania i mówią, którą furtkę otworzyć. Co labirynt zmiana ról.
+// Gdy ktoś ma w profilu wiek, każdy gra na swoim poziomie (r.osob): długość labiryntu jest dla tego, kto prowadzi, a pytania każdy przewodnik ma dla siebie.
 // Labirynt układa wspólny silnik (site/labirynt-silnik.js) z numeru, więc serwer wysyła tylko numer i kolejne kroki jeżyka, a sam liczy jabłka i pilnuje drogi.
-const crypto=require('crypto'),S=require('../site/labirynt-silnik.js'),P=require('../site/labirynt-pytania.js');
+const crypto=require('crypto'),S=require('../site/labirynt-silnik.js'),P=require('../site/labirynt-pytania.js'),W=require('./wiek.js');
 const MAXP=4;
 module.exports=function(H,cfg){
   const {send,clean}=H,T={rola:5200,dom:5200,away:30000,...cfg};
   const rooms=new Map();
   function code(){const A='ABCDEFGHJKLMNPRSTUWXYZ';for(;;){let s='';for(let i=0;i<4;i++)s+=A[crypto.randomInt(A.length)];if(!rooms.has(s))return s}}
   const bc=(r,o)=>r.players.forEach(p=>{if(p.c)send(p.c,o)});
-  const pub=r=>({t:'lab:room',code:r.code,host:r.host,state:r.state,wiek:r.wiek,temat:r.temat,runda:r.runda,rundy:r.rundy,kto:r.kto,ziarno:r.ziarno,byly:r.bylyr,kroki:r.kroki,suma:r.suma,wyn:r.wyn,players:r.players.map(p=>({id:p.id,name:p.name,av:p.av,on:!!p.c}))});
+  const pub=r=>({t:'lab:room',code:r.code,host:r.host,state:r.state,wiek:r.wiek,temat:r.temat,rowno:r.rowno!==false,osob:!!r.osob,poz:r.poz||r.wiek,runda:r.runda,rundy:r.rundy,kto:r.kto,ziarno:r.ziarno,byly:r.bylyr,kroki:r.kroki,suma:r.suma,wyn:r.wyn,players:r.players.map(p=>({id:p.id,name:p.name,av:p.av,gr:p.gr||'',on:!!p.c}))});
   const sync=r=>{const o=pub(r);r.players.forEach(p=>{if(p.c)send(p.c,{...o,you:p.id})})};
   const find=c=>{const r=c.labroom;if(!r)return null;const p=r.players.find(p=>p.c===c);return p?{r,p}:null};
   const zegar=(r,f,ms)=>{clearTimeout(r.timer);r.timer=setTimeout(f,ms)};
@@ -30,7 +31,7 @@ module.exports=function(H,cfg){
     r.suma=0;r.wyn=[];runda(r)}
   function runda(r){
     r.runda++;if(r.runda>=r.rundy)return koniec(r);const naj=Math.min(...r.players.map(p=>p.byl)),p=r.players.find(p=>p.byl===naj&&p.c)||r.players.find(p=>p.c)||r.players[0]; // prowadzi ten, kto robił to najmniej razy
-    r.kto=p.id;p.byl++;r.ziarno=crypto.randomInt(1,2**31-1);r.bylyr=r.byly.slice(-14);r.m=S.uloz({ziarno:r.ziarno,wiek:r.wiek,temat:r.temat,byly:r.bylyr});r.byly.push(...r.m.pyt.map(q=>q.id));r.post=S.postep(r.m);r.kroki=[];r.state='rola';sync(r);zegar(r,()=>{r.state='gra';sync(r)},T.rola);
+    r.kto=p.id;p.byl++;r.ziarno=crypto.randomInt(1,2**31-1);r.bylyr=r.byly.slice(-14);r.osob=r.rowno!==false&&r.players.some(q=>q.gr);r.poz=r.osob&&W.gr(r,p)||r.wiek;r.m=S.uloz({ziarno:r.ziarno,wiek:r.poz,temat:r.osob?'mix':r.temat,osob:r.osob,byly:r.bylyr});r.byly.push(...r.m.pyt.map(q=>q.id));r.post=S.postep(r.m);r.kroki=[];r.state='rola';sync(r);zegar(r,()=>{r.state='gra';sync(r)},T.rola);
   }
   function koniec(r){r.state='wynik';r.kto=null;r.m=r.post=null;sync(r);r.players.slice().forEach(p=>{if(!p.c)drop(r,p)})}
   /* --- pokój --- */
@@ -40,7 +41,7 @@ module.exports=function(H,cfg){
     if(r.state!=='lobby'&&r.state!=='wynik')return send(c,{t:'lab:err',msg:'Gra w tym pokoju już trwa. Spróbuj za chwilę.'});
     if(r.players.length>=MAXP)return send(c,{t:'lab:err',msg:`Pokój jest pełny (maks. ${MAXP} osoby).`});
     let name=clean(m.name,'Gracz'),n=2;const base=name;while(r.players.some(p=>p.name===name))name=base.slice(0,12)+' '+(n++);
-    const p={id:crypto.randomBytes(3).toString('hex'),key,c,name,av:Number.isInteger(m.av)?m.av:-1,byl:0,t:0};r.players.push(p);if(!r.host)r.host=p.id;c.labroom=r;sync(r);
+    const p={id:crypto.randomBytes(3).toString('hex'),key,c,name,av:Number.isInteger(m.av)?m.av:-1,gr:c.gr||'',byl:0,t:0};r.players.push(p);if(!r.host)r.host=p.id;c.labroom=r;sync(r);
   }
   const dobreOpcje=(w,t)=>Object.hasOwn(P.WIEK,w||'')&&!P.WIEK[w].czyta&&(t==='mix'||P.WIEK[w].t.includes(t));
   function msg(c,m){
@@ -60,6 +61,7 @@ module.exports=function(H,cfg){
       case 'lab:leave':leave(c,true);break;
     }
   }
+  const wiek=W.obsluga(find,r=>r.state==='lobby'||r.state==='wynik',sync);
   const sockets=()=>[...rooms.values()].flatMap(r=>r.players.filter(p=>p.c).map(p=>p.c.socket));
-  return{msg,leave,rooms,sockets};
+  return{msg,leave,wiek,rooms,sockets};
 };

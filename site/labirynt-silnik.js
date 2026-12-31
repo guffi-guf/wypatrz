@@ -1,18 +1,19 @@
 'use strict';
 /* ---------- LABIRYNT JEŻYKA – UKŁADANIE LABIRYNTU ----------
-   uloz({ziarno, wiek, temat}) zwraca ten sam ogród na każdym telefonie i na serwerze. Droga biegnie łagodnymi zakrętami od pytania do pytania.
+   uloz({ziarno, wiek, temat}) zwraca ten sam ogród na każdym telefonie i na serwerze. Z osob:true (rodzic i dziecko w jednej grze) ogród zależy tylko od ziarna
+   i wieku, a pytania są dla wiekP: te same furtki i skrzynie, ta sama dobra furtka i kolory, ale na każdym telefonie pytanie na innym poziomie. Droga biegnie łagodnymi zakrętami od pytania do pytania.
    Pytanie stoi na placyku: z placyku wychodzą dwie albo trzy furtki, jedna prowadzi dalej do domku, za pozostałymi siedzi kret.
    Po drodze są zaułki: w jednych stoi skrzynia z dodatkowym pytaniem, w innych leżą jabłka.
    Miejsca to numery 0, 1, 2…; poz[c] – gdzie leżą (x w prawo, z w dół; droga prowadzi w górę), r[c] – pół szerokości ścieżki, kat[c] – dokąd się tam patrzy.
    Wszystko liczy się na liczbach całkowitych (tysięczne części), żeby różne telefony nie rozjechały się przez zaokrąglenia. */
 (function(G,F){if(typeof module==='object'&&module.exports)module.exports=F(require('./labirynt-pytania.js'));else G.LabSilnik=F(G.LabPytania)})(typeof self!=='undefined'?self:this,P=>{
 // pyt – ile pytań; dl – ile kroków między pytaniami; opc – ile furtek do wyboru; trzy – ile pytań musi mieć trzy furtki; skrz – skrzynie z pytaniem; zaul – zaułki z jabłkami; gl – jak głębokie bywają zaułki; wij – jak kręta jest droga
-const POZ={maly:{pyt:5,dl:[6,8],opc:[2,3],trzy:1,skrz:2,zaul:1,gl:[2,2],wij:1},sredni:{pyt:7,dl:[7,10],opc:[3,3],trzy:7,skrz:3,zaul:3,gl:[2,3],wij:2},duzy:{pyt:9,dl:[8,12],opc:[3,3],trzy:9,skrz:4,zaul:5,gl:[3,4],wij:3}};
+const POZ={maly:{pyt:5,dl:[6,8],opc:[2,3],trzy:1,skrz:2,zaul:1,gl:[2,2],wij:1},sredni:{pyt:7,dl:[7,10],opc:[3,3],trzy:7,skrz:3,zaul:3,gl:[2,3],wij:2},duzy:{pyt:9,dl:[8,12],opc:[3,3],trzy:9,skrz:4,zaul:5,gl:[3,4],wij:3}};POZ.dorosly={...POZ.duzy,dl:[9,13],zaul:6};
 const losy=z=>{let a=z>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
 const ST=5,SI=[0,87,174,259,342,423,500,574,643,707,766,819,866,906,940,966,985,996,1000],sinS=k=>{k=((k%72)+72)%72;return k<=18?SI[k]:k<=36?SI[36-k]:k<=54?-SI[k-36]:-SI[72-k]},cosS=k=>sinS(k+18); // kierunki co 5 stopni, 0 = w górę
 const PL=1650,FU=600,SC=800,ZA=680,DOF=2400; // pół szerokości: placyk, furtka, ścieżka, zaułek; odległość od środka placyku do furtki
 function uloz(o){
-  const K=POZ[o.wiek]||POZ.maly,los=losy(o.ziarno),L=n=>Math.floor(los()*n),od_=([a,b])=>a+L(b-a+1),tasuj=a=>{for(let i=a.length-1;i>0;i--){const j=L(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+  const K=POZ[o.wiek]||POZ.maly,wp=P.WIEK[o.wiekP]?o.wiekP:P.WIEK[o.wiek]?o.wiek:'maly',los=losy(o.ziarno),lp=losy(o.ziarno*7+13+Object.keys(P.WIEK).indexOf(wp)*1009),lk=losy(o.ziarno+4243),L=n=>Math.floor(los()*n),od_=([a,b])=>a+L(b-a+1),tasuj=(a,l)=>{for(let i=a.length-1;i>0;i--){const j=Math.floor((l||los)()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}; // los – układ ogrodu, lk – kolory furtek, lp – pytania; osobne kostki, żeby pytania nie zmieniały ogrodu
   for(let proba=0;;proba++){
     const X=[],Z=[],R=[],KA=[],pol=[],droga=[],slepe=[],zaulki=[],Qs=[];
     const dodaj=(od,kier,dl,r)=>{const c=X.length;X.push(od<0?0:X[od]+Math.round(sinS(kier)*dl/1000));Z.push(od<0?0:Z[od]-Math.round(cosS(kier)*dl/1000));R.push(r);KA.push(kier);pol.push([]);if(od>=0){pol[od].push(c);pol[c].push(od)}return c};
@@ -41,17 +42,17 @@ function uloz(o){
     if(!ok||trz<K.trzy)continue;
     const start=0,meta=c,zyje=new Set(X.map((_,i)=>i));for(const z of zaulki)slepe.push(z.l[z.l.length-1]);
     /* pytania */
-    const byly=[...(o.byly||[])],T=P.WIEK[o.wiek]?P.WIEK[o.wiek].t:P.WIEK.maly.t,tem=T.includes(o.temat)?null:tasuj([...T]);
-    const Q=Qs.map((p,q)=>{const temat=tem?tem[q%tem.length]:o.temat,z=P.pytanie(temat,p.ile,los,byly);byly.push(z.id);const zl=z.opcje.filter((x,i)=>i!==z.dobra);let u=0;const ko=tasuj([0,1,2]);
+    const byly=[...(o.byly||[])],T=P.WIEK[wp].t.filter(t=>!o.osob||!P.G[t].dwie),tem=T.includes(o.temat)?null:tasuj([...T],lp);
+    const Q=Qs.map((p,q)=>{const temat=tem?tem[q%tem.length]:o.temat,z=P.pytanie(temat,p.ile,lp,byly);byly.push(z.id);const zl=z.opcje.filter((x,i)=>i!==z.dobra);let u=0;const ko=tasuj([0,1,2],lk);
       return{v:p.v,przed:p.przed,i:p.i,id:z.id,temat,tekst:z.tekst,znak:z.znak,mow:z.mow,po:z.po,drogi:p.fu.map((t,i)=>({c:t[0],kres:i===p.do_?-1:t[t.length-1],dl:i===p.do_?undefined:t.length,dobra:i===p.do_,odp:i===p.do_?z.opcje[z.dobra]:zl[u++]||null,nr:i,kol:ko[i]}))}});
     // pytanie z dwiema odpowiedziami (ortografia): trzecia furtka jest zamurowana żywopłotem
     for(const q of Q){const zb=q.drogi.filter(d=>!d.odp);if(!zb.length)continue;q.drogi=q.drogi.filter(d=>d.odp);for(const d of zb){let a=d.c,pop=q.v;while(a!=null){pol[pop]=pol[pop].filter(x=>x!==a);const n=pol[a].find(x=>x!==pop);pol[a]=[];zyje.delete(a);pop=a;a=n}}q.drogi.forEach((d,i)=>{d.nr=i})}
     if(Q.some(q=>q.drogi.length<2))continue;
     /* skrzynie i jabłka */
-    const l2=losy(o.ziarno+991),T2=T.filter(t=>t!=='ortografia'),ws=zaulki.filter(z=>z.t==='s').map(z=>[z.l[z.l.length-1],z.v]);
-    const skrzynie=ws.map(([c,v])=>{const z=P.pytanie(o.temat!=='mix'&&T.includes(o.temat)?o.temat:T2[Math.floor(l2()*T2.length)],3,l2,byly);byly.push(z.id);const k=[0,1,2];for(let j=2;j>0;j--){const u=Math.floor(l2()*(j+1));[k[j],k[u]]=[k[u],k[j]]}return{c,v,id:z.id,temat:z.temat,tekst:z.tekst,znak:z.znak,mow:z.mow,po:z.po,opcje:z.opcje,dobra:z.dobra,kol:k.slice(0,z.opcje.length)}});
+    const l2=losy(o.ziarno+991),T2=T.filter(t=>!P.G[t].dwie),ws=zaulki.filter(z=>z.t==='s').map(z=>[z.l[z.l.length-1],z.v]);
+    const skrzynie=ws.map(([c,v])=>{const z=P.pytanie(o.temat!=='mix'&&T.includes(o.temat)?o.temat:T2[Math.floor(lp()*T2.length)],3,lp,byly),d=Math.floor(l2()*z.opcje.length),opcje=z.opcje.filter((x,i)=>i!==z.dobra);opcje.splice(d,0,z.opcje[z.dobra]);byly.push(z.id);const k=[0,1,2];for(let j=2;j>0;j--){const u=Math.floor(l2()*(j+1));[k[j],k[u]]=[k[u],k[j]]}return{c,v,id:z.id,temat:z.temat,tekst:z.tekst,znak:z.znak,mow:z.mow,po:z.po,opcje,dobra:d,kol:k.slice(0,opcje.length)}});
     const bez=new Set([start,meta,...Q.flatMap(q=>[q.v,...q.drogi.map(d=>d.c)]),...ws.flat(),...zaulki.map(z=>z.v)]),jab=droga.filter((c,i)=>!bez.has(c)&&i%3===1).concat(zaulki.filter(z=>z.t==='j').flatMap(z=>z.l.slice(-2)));
-    return{start,meta,droga,pol,zyje,poz:X.map((x,i)=>[x/1000,Z[i]/1000]),r:R.map(x=>x/1000),kat:KA.map(k=>k*ST),pyt:Q,jablka:jab,skrzynie,slepe,zaulki,wiek:o.wiek,temat:o.temat,ziarno:o.ziarno,proba};
+    return{start,meta,droga,pol,zyje,poz:X.map((x,i)=>[x/1000,Z[i]/1000]),r:R.map(x=>x/1000),kat:KA.map(k=>k*ST),pyt:Q,jablka:jab,skrzynie,slepe,zaulki,wiek:o.wiek,wiekP:wp,temat:o.temat,osob:!!o.osob,ziarno:o.ziarno,proba};
   }
 }
 /* jedyna droga między dwoma miejscami */

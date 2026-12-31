@@ -81,7 +81,7 @@ const W=require('./wiek.js');
 const onlFind=c=>c.room?{r:c.room,p:c}:null;
 function onMsg(c,m){
   if('lat' in m)c.gr=W.grupa(m.lat); // wiek z profilu: zostaje sama grupa
-  if(m.t==='lat'||m.t==='rowno'){W.obsluga(onlFind,r=>r.state==='lobby',sync)(c,m);for(const G of [MEMO,QUIZ,KAL,WIE,TRA,KRO,BOM,WYS,LAW])G.wiek(c,m);return}
+  if(m.t==='lat'||m.t==='rowno'){W.obsluga(onlFind,r=>r.state==='lobby',sync)(c,m);for(const G of [MEMO,QUIZ,KAL,WIE,TRA,KRO,BOM,LAB,WYS,LAW])G.wiek(c,m);return}
   if(typeof m.t==='string'&&m.t.startsWith('memo:')){MEMO.msg(c,m);return}
   if(typeof m.t==='string'&&m.t.startsWith('quiz:')){QUIZ.msg(c,m);return}
   if(typeof m.t==='string'&&m.t.startsWith('kal:')){KAL.msg(c,m);return}

@@ -26,6 +26,11 @@ test('pytania: jedna dobra odpowiedź, rachunki się zgadzają, nic się nie pow
     const m=p.tekst.match(/(\d+) ([+×]) (\d+)/);if(m)assert.equal(+d.v,m[2]==='+'?+m[1]+ +m[3]:+m[1]*m[3]);if(temat==='gloski'){assert.equal(d.n[0].toUpperCase(),p.znak);assert.ok(p.opcje.every(o=>o===d||o.n[0].toUpperCase()!==p.znak))}if(temat==='ortografia'){const sl=p.id.slice(4);assert.equal(p.znak.replace('…',d.v),sl);assert.notEqual(p.znak.replace('…',p.opcje[1-p.dobra].v),sl)}if(temat==='angielski')assert.equal(d.n,p.znak)}}
 });
 test('każde pytanie ma obrazki i nagrania',()=>{const site=path.join(__dirname,'..','site'),n=P.nagrania(),brak=[];for(const k of[...Object.keys(n.pl),...Object.keys(n.en)])if(!fs.existsSync(path.join(site,'audio/labirynt',P.plik(k)+'.mp3')))brak.push(k);const los=S.losy(3);for(const[,temat]of TEM)if(temat!=='mix')for(let i=0;i<900;i++){const p=P.pytanie(temat,3,los);for(const m of[...p.mow,...p.po])if(!(m in n.pl)&&!(m in n.en))brak.push('spoza spisu '+m);for(const o of p.opcje)if(o.r==='img'&&!fs.existsSync(path.join(site,o.v)))brak.push(o.v)}assert.deepEqual([...new Set(brak)].slice(0,8),[])});
+test('rodzic i dziecko: ten sam ogród, furtki i skrzynie, a pytania na różnych poziomach',()=>{
+  const W=Object.keys(P.WIEK),szkic=m=>JSON.stringify([m.start,m.meta,m.droga,m.pol,m.poz,m.jablka,m.zaulki,m.pyt.map(q=>[q.v,q.drogi.map(d=>[d.c,d.kres,d.dobra,d.nr,d.kol])]),m.skrzynie.map(s=>[s.c,s.v,s.dobra,s.kol,s.opcje.length])]);
+  for(const wiek of W)for(let z=1;z<60;z++){const b=S.uloz({ziarno:z*977,wiek,temat:'mix',osob:true});for(const wiekP of W){const m=S.uloz({ziarno:z*977,wiek,wiekP,temat:z%2?'mix':P.WIEK[wiekP].t[z%3],osob:true,byly:['x'+z]});assert.equal(szkic(m),szkic(b),wiek+' '+wiekP);
+    for(const q of[...m.pyt,...m.skrzynie]){assert.ok(P.WIEK[wiekP].t.includes(q.temat));assert.ok(!P.G[q.temat].dwie)}for(const q of m.pyt){assert.ok(q.drogi.every(d=>d.odp));assert.equal(new Set(q.drogi.map(d=>JSON.stringify(d.odp))).size,q.drogi.length)}}}
+});
 /* ---------- Przewodnik: pokój na serwerze ---------- */
 const LAB=require('./labirynt.js'),wait=ms=>new Promise(r=>setTimeout(r,ms));
 function setup(cfg){

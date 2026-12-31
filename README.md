@@ -43,7 +43,7 @@ Labirynt Jeżyka (`site/labirynt.js`, `site/labirynt-3d.js`, `site/labirynt.css`
 - Przed furtkami jeżyk zawsze staje. Głos czyta pytanie do końca, potem pokazują się odpowiedzi, a furtkę otwiera osobne dotknięcie; samo prowadzenie palcem nigdy nie wybiera. Za złą furtką siedzi kret.
 - Skrzynie w zaułkach mają dodatkowe pytanie i jedną próbę: dobra odpowiedź daje `ZE_SKRZ` jabłek, zła nic. W przewodniku odpowiedź sprawdza serwer (`lab:skrz`).
 - `labirynt-pytania.js`: dziewięć tematów w trzech grupach wieku. Każde pytanie ma nagranie w `site/audio/labirynt/`; nazwę pliku daje `plik(nazwa)`, a spis zdań `nagrania()`. Głos polski: Piper „gosia” (CC0), angielskie słówka: Piper „ljspeech” (domena publiczna).
-- Przewodnik (2–4 telefony): prowadzący widzi na furtkach tylko zwierzątka, przewodnicy mają mapę i pytania. Serwer wysyła numer labiryntu i kroki jeżyka, sprawdza drogę i pilnuje zmiany ról. Testy: `node --test server/labirynt.test.js`.
+- Przewodnik (2–4 telefony): prowadzący widzi na furtkach tylko zwierzątka, przewodnicy mają mapę i pytania. Serwer wysyła numer labiryntu i kroki jeżyka, sprawdza drogę i pilnuje zmiany ról. Gdy ktoś ma w profilu wiek (`osob`), długość ogrodu jest dla prowadzącego, a pytania każdy przewodnik ma dla swojego wieku (`wiekP`); furtki, skrzynie i dobra droga są na wszystkich telefonach te same. Testy: `node --test server/labirynt.test.js server/wiek.test.js`.
 - Tekstury, model jeżyka z ruchami i lista części three.js: `narzedzia/labirynt3d/`.
 
 Podłoga to lawa (`site/lawa.js`, `site/lawa.css`, `site/lawa-silnik.js`, `server/lawa.js`): kamienie zapalają się po kolei i gasną, dziecko z pamięci skacze po nich na wyspę, a z tyłu płynie lawa. Link: `?g=law`, zaproszenie: `?room=KOD&g=law`.
