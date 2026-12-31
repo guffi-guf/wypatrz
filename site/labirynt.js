@@ -1,7 +1,7 @@
 'use strict';
 /* ---------- LABIRYNT JEŻYKA ----------
    Dziecko prowadzi palcem jeżyka do domku. Na rozwidleniu głos zadaje pytanie, a na drogach stoją odpowiedzi; zła droga kończy się u kreta.
-   „Przewodnik” (2–4 telefony): jedno dziecko widzi tylko kawałek labiryntu we mgle, inne widzą całą mapę i mówią, którędy iść.
+   „Przewodnik” (2–4 telefony): jedno dziecko widzi tylko kawałek labiryntu we mgle, inne widzą drogę i pytania i mówią, którędy iść. Reszta labiryntu jest za chmurami, żeby mapa nie zdradzała odpowiedzi.
    Układanie labiryntu i zasady: labirynt-silnik.js, pytania: labirynt-pytania.js, serwer: server/labirynt.js. Otwieranie: Labirynt.wejdz('').
    Korzysta z funkcji z index.html i mapa.js: $, esc, avImg, avSel, wsUrl, lsSet, lsGet, mName, openProf, modal, STATS, commit oraz QR (qr.js). */
 window.Labirynt=(()=>{
@@ -18,8 +18,8 @@ const X_=w=>`<button type="button" class="laz" data-w="${w}" aria-label="Zamknij
 D.body.insertAdjacentHTML('beforeend',`<section id="lab" aria-label="Labirynt Jeżyka"><canvas id="laC"></canvas>
  <div id="laH"><div id="laKr"></div><div id="laJ">${ik.jab}<b>0</b></div><button type="button" id="laM" aria-label="Przerwa">${ik.menu}</button></div>
  <button type="button" id="laPy" data-w="powtorz"><i>${ik.glos}</i><b></b></button><div id="laNa" role="status"></div>
- <div class="lab" id="laW"><div class="kar">${X_('zamknij')}<h2>Labirynt Jeżyka</h2><div id="laOb"><img src="${IMG}jez.webp" alt=""><img src="${IMG}domek.webp" alt=""></div><p>Zaprowadź jeżyka do domku! Drogę wskażą dobre odpowiedzi.</p>${wyb('ja')}<button type="button" class="lag" data-w="graj">Gramy!</button><div class="la2"><button type="button" class="laj" data-w="online">Przewodnik<small>na 2 telefony</small></button><button type="button" class="laj" data-w="zasady">${ik.glos}Zasady</button></div></div></div>
- <div class="lab" id="laO"><div class="kar">${X_('menu')}<h2>Przewodnik</h2><p>Jedno dziecko prowadzi jeżyka we mgle. Drugie widzi całą mapę i mówi, którędy iść. Potem zmiana!</p><button type="button" class="lag" data-w="nowy">Załóż pokój</button><p class="wolub">albo dołącz do znajomych</p><form class="woj"><input id="laKo" maxlength="4" placeholder="KOD" aria-label="Kod pokoju" autocomplete="off" autocapitalize="characters" spellcheck="false"><button disabled>Dołącz</button></form><p class="woe" id="laE" role="alert"></p></div></div>
+ <div class="lab" id="laW"><div class="kar">${X_('zamknij')}<h2>Labirynt Jeżyka</h2><div id="laOb"><img src="${IMG}jez.webp" alt=""><img src="${IMG}domek.webp" alt=""></div><p>Zaprowadź jeżyka do domku! Dobra odpowiedź rozgania chmury.</p>${wyb('ja')}<button type="button" class="lag" data-w="graj">Gramy!</button><div class="la2"><button type="button" class="laj" data-w="online">Przewodnik<small>na 2 telefony</small></button><button type="button" class="laj" data-w="zasady">${ik.glos}Zasady</button></div></div></div>
+ <div class="lab" id="laO"><div class="kar">${X_('menu')}<h2>Przewodnik</h2><p>Jedno dziecko prowadzi jeżyka we mgle. Drugie widzi drogę i pytania i mówi, którędy iść. Potem zmiana!</p><button type="button" class="lag" data-w="nowy">Załóż pokój</button><p class="wolub">albo dołącz do znajomych</p><form class="woj"><input id="laKo" maxlength="4" placeholder="KOD" aria-label="Kod pokoju" autocomplete="off" autocapitalize="characters" spellcheck="false"><button disabled>Dołącz</button></form><p class="woe" id="laE" role="alert"></p></div></div>
  <div class="lab" id="laP"><div class="kar">${X_('wyjdz')}<div id="laKq"><div><p class="wok">Kod pokoju</p><div id="laKod"></div><button type="button" class="laj" data-w="link" id="laLi">Wyślij link</button></div><div id="laQr"></div></div><div id="laPl"></div><div id="laOp">${wyb('pokoj')}</div><p id="laMs"></p><button type="button" class="lag" data-w="start" id="laSt">Start</button></div></div>
  <div class="lab" id="laRo"><div class="kar"><h2></h2><div id="laRi"></div><p></p></div></div>
  <div class="lab" id="laR"><div class="kar"><h2></h2><div id="laGw"></div><div id="laRk"></div><p id="laPk"></p><p id="laRm"></p><button type="button" class="lag" data-w="dalej" id="laDa">Następny labirynt</button><button type="button" class="laj" data-w="zmien" id="laZm">Zmień pytania</button><button type="button" class="laj" data-w="wyjdz">Wyjdź</button></div></div>
@@ -51,8 +51,8 @@ let blok=null;async function czuwaj(on){try{if(!on){if(blok){blok.release().catc
 const kx=c=>c%G.m.W,ky=c=>Math.floor(c/G.m.W),sx=c=>U.x0+(kx(c)+.5)*U.k,sy=c=>U.y0+(ky(c)+.5)*U.k;
 function uklad(){
   vw=R.clientWidth;vh=R.clientHeight;if(!vw)return;dpr=Math.min(2.5,window.devicePixelRatio||1,Math.max(1,Math.sqrt(3e6/(vw*vh))));C.width=Math.round(vw*dpr);C.height=Math.round(vh*dpr);if(!G)return;
-  const {W,H:Hh}=G.m,hud=Q('#laH').offsetHeight||62,mapa=G.rola==='mapa',gora=hud+(mapa?66:0),wol=vh-gora-8;let k=Math.min((vw-14)/(W+.24),104);if(mapa)k=Math.min(k,wol/(Hh+1.75));else if(vw>vh)k=Math.min(k,Math.max(58,vh/7.2));
-  const sw=W*k,wys=(Hh+1.75)*k;U={k,x0:(vw-sw)/2,y0:1.45*k,wys,hud,gora,kw:k*.70,mapa};swiat=null;kamY=null;kamera(1)}
+  const {W,H:Hh}=G.m,hud=Q('#laH').offsetHeight||62,mapa=G.rola==='mapa',gora=hud;let k=Math.min((vw-14)/(W+.24),104);if(vw>vh)k=Math.min(k,Math.max(58,vh/7.2));
+  const sw=W*k,wys=(Hh+1.75)*k;U={k,x0:(vw-sw)/2,y0:1.45*k,wys,hud,gora,kw:k*.70,mapa};swiat=null;pary=null;kamY=null;kamera(1)}
 function kamera(dt){if(!U)return;const min=-U.gora,max=Math.max(min,U.wys+10-vh);let c;if(U.wys<=vh-U.gora)c=-(U.gora+(vh-U.gora-U.wys)/2);else c=ogr((H?H.y:0)-vh*.60,min,max);kamY=kamY==null||dt===1?c:kamY+(c-kamY)*(1-Math.exp(-dt/.22))}
 /* świat rysujemy raz: wyspa, żywopłot i wycięte w nim ścieżki; żywopłot ma wysokość, więc od góry widać jego ścianę */
 function rysSwiat(){
@@ -71,7 +71,32 @@ function rysSwiat(){
   const kwi=(X0,Y0,s,kk)=>{x.fillStyle='rgba(6,46,22,.35)';x.beginPath();x.arc(X0,Y0+s*.4,s*1.1,0,7);x.fill();x.fillStyle=kk;for(let i=0;i<5;i++){const t=i*1.2566;x.beginPath();x.arc(X0+Math.cos(t)*s*.75,Y0+Math.sin(t)*s*.75,s*.55,0,7);x.fill()}x.fillStyle='#ffb52e';x.beginPath();x.arc(X0,Y0,s*.42,0,7);x.fill()};
   const oz=['o_kwiaty','o_grzyby','o_drzewo','o_staw','o_pien','o_kwiaty'];let i=Math.floor(los()*6);for(let q=0;q<m.W*m.H;q++)if(!m.zyje.has(q)){const o=O[oz[i++%6]],s=k*(1.04+los()*.10);if(jest(o))x.drawImage(o,sx(q)-s/2,sy(q)-s*.54,s,s)}
   for(let y=0;y<=m.H;y++)for(let u=0;u<=m.W;u++)if(los()<.30)kwi(U.x0+u*k+(los()-.5)*k*.12,U.y0+y*k+(los()-.5)*k*.12-k*.02,k*(.045+los()*.02),['#ffffff','#ff8fc2','#ffd93b','#c79bff'][Math.floor(los()*4)]);
-  swiat={c,z,ok:jest(L)&&['o_kwiaty','o_grzyby','o_drzewo','o_staw','o_pien'].every(n=>jest(O[n]))}}
+  swiat={c,z,ok:jest(L)&&['o_kwiaty','o_grzyby','o_drzewo','o_staw','o_pien','domek'].every(n=>jest(O[n]))}}
+/* ---------- chmury ---------- zasłaniają wszystko, czego jeżyk jeszcze nie odkrył, żeby z mapy nie dało się odgadnąć odpowiedzi.
+   Widać tylko korytarze do najbliższego pytania; co jest za tabliczkami, okazuje się dopiero po wybraniu drogi. */
+let pary=null,klab=null;
+function odkryj(od){const m=G.m,n=od||teraz(),zap=new Set();m.pyt.forEach((q,i)=>q.drogi.forEach(d=>{if(!(d.dobra&&G.post.Q[i].zrobione))zap.add(d.c)}));let fala=[G.post.c],t=0;const byl=new Set(fala);while(fala.length){const nast=[];for(const c of fala){if(!G.odk.has(c))G.odk.set(c,n+t*70);for(const q of m.pol[c])if(!byl.has(q)&&!zap.has(q)){byl.add(q);nast.push(q)}}fala=nast;t++}G.odkT=n}
+function odkryjDroge(l){const n=teraz();l.forEach((c,i)=>{if(!G.odk.has(c))G.odk.set(c,n+i*90)});G.odkT=n}
+function klebek(){const c=D.createElement('canvas');c.width=c.height=160;const x=c.getContext('2d'),g=x.createLinearGradient(56,6,96,158);g.addColorStop(0,'#ffffff');g.addColorStop(.24,'#f8fcff');g.addColorStop(.52,'#d9eaf8');g.addColorStop(1,'#a8cbe9');x.fillStyle=g;x.beginPath();x.arc(80,80,78,0,7);x.fill();x.globalCompositeOperation='destination-in';const m=x.createRadialGradient(80,80,70,80,80,79);m.addColorStop(0,'#000');m.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=m;x.fillRect(0,0,160,160);return c}
+function ukladChmur(){const m=G.m,k=U.k,los=S.losy(m.ziarno+77),kr=.33*k,P_=[],od=(px,py,a,b)=>{const ax=sx(a),ay=sy(a),bx=sx(b),by=sy(b),dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy,t=l?ogr(((px-ax)*dx+(py-ay)*dy)/l,0,1):0;return Math.hypot(px-ax-dx*t,py-ay-dy*t)};
+  for(let y=U.y0-k*1.50;y<U.y0+(m.H+.12)*k;y+=kr)for(let x=U.x0-k*.34;x<U.x0+(m.W+.38)*k;x+=kr){const X0=x+(los()-.5)*kr*.75,Y0=y+(los()-.5)*kr*.75,rr=k*(.38+los()*los()*.25),za=[];for(const a of m.zyje){if(Math.abs(sx(a)-X0)>2*k||Math.abs(sy(a)-Y0)>2*k)continue;if(od(X0,Y0,a,a)<rr*.86+k*.29)za.push([a,a]);for(const b of m.pol[a])if(b>a&&od(X0,Y0,a,b)<rr*.86+k*.29)za.push([a,b])}
+    if(Math.abs(X0-sx(m.meta))<k*.72+rr*.7&&Y0<sy(m.meta)&&Y0>sy(m.meta)-k*2.2)za.push([m.meta,m.meta]);P_.push({x:X0,y:Y0,r:rr,za,f:los()*6})}
+  P_.sort((a,b)=>a.y+a.r*.5-b.y-b.r*.5);
+  const z=Math.min(dpr,2),c=D.createElement('canvas');c.width=Math.ceil(vw*z);const nad=k*1.5;c.height=Math.ceil((U.wys+k*.5+nad)*z);pary={l:P_,c,z,nad,rys:false,kon:0}}
+// jeden gotowy obrazek: wyspa, domek i na nich obłoki; w spokojnej chwili klatka kosztuje tyle samo co bez chmur
+function rysChmury(n){
+  if(!pary)ukladChmur();klab=klab||klebek();const k=U.k;if(!pary.rys||n<pary.kon||G.odkT!==pary.odkT){
+    // przerysowuje tylko ten kawałek, w którym obłoki właśnie się zmieniają: na słabszym telefonie odsłanianie zostaje płynne
+    const dom=G.domT?G.domT+500:Infinity,B=pary.rys?[1e9,1e9,-1e9,-1e9]:[-k,-pary.nad,vw+k,U.wys+k],m=k*.2,nowe=!pary.rys||G.odkT!==pary.odkT;pary.odkT=G.odkT;pary.rys=true;pary.kon=0;
+    for(const p of pary.l){if(nowe){p.t=dom+p.f*170;for(const[a,b]of p.za){const u=G.odk.get(a),v=G.odk.get(b);if(u!=null&&v!=null)p.t=Math.min(p.t,Math.max(u,v))}}const t=p.t;let s=1;
+      if(t<Infinity){const q=(n-t)/520;if(q<1)pary.kon=Math.max(pary.kon,t+560);s=q<=0?1:q<.25?1+q*.5:Math.max(0,1.125*(1-(q-.25)/.75))}
+      if(s!==p.s){const r=p.r*1.13;B[0]=Math.min(B[0],p.x-r);B[1]=Math.min(B[1],p.y-r);B[2]=Math.max(B[2],p.x+r+m);B[3]=Math.max(B[3],p.y+r+m);p.s=s}}
+    if(B[2]>B[0]){const x=pary.c.getContext('2d'),z=pary.z,L=[];for(let i=0;i<4;i++){const o=i%2?pary.nad:0;B[i]=(i<2?Math.floor:Math.ceil)((B[i]+o)*z)/z-o} // pełne piksele, żeby nie było widać brzegu poprawki
+      for(const p of pary.l){const r=p.r*p.s;if(p.s>.02&&p.x+r+m>B[0]&&p.x-r<B[2]&&p.y+r+m>B[1]&&p.y-r<B[3])L.push([p,r])}
+      x.setTransform(z,0,0,z,0,pary.nad*z);x.save();x.beginPath();x.rect(B[0],B[1],B[2]-B[0],B[3]-B[1]);x.clip();x.clearRect(B[0],B[1],B[2]-B[0],B[3]-B[1]);x.drawImage(swiat.c,0,0,swiat.c.width/swiat.z,swiat.c.height/swiat.z);if(!G.domT)domek(x,1);
+      x.fillStyle='rgba(8,48,78,.20)';x.beginPath();for(const[p,q]of L){x.moveTo(p.x+k*.05+q,p.y+k*.15);x.arc(p.x+k*.05,p.y+k*.15,q,0,7)}x.fill();for(const[p,q]of L)x.drawImage(klab,p.x-q,p.y-q,2*q,2*q);x.restore()}}
+  const c=pary.c,z=pary.z,g0=Math.max(-pary.nad,kamY),wy=Math.min(vh+20,c.height/z-pary.nad-g0);if(wy>0)X.drawImage(c,0,(g0+pary.nad)*z,c.width,wy*z,0,g0,vw,wy)}
+function domek(x,wd){const m=G.m,k=U.k,d=O.domek,ds=k*1.86;if(jest(d)){const w=ds*d.naturalWidth/d.naturalHeight;x.drawImage(d,sx(m.meta)-w*wd/2,sy(m.meta)-k*.02-ds*wd,w*wd,ds*wd)}}
 /* ---------- drobna grafika ---------- */
 const kolo=(x,y,r,k)=>{X.fillStyle=k;X.beginPath();X.arc(x,y,r,0,7);X.fill()};
 function tekst(t,x,y,fs,k,mw,ob){X.font=`900 ${fs}px Nunito,sans-serif`;const z=Math.min(1,(mw||vw-24)/X.measureText(t).width);X.save();X.translate(x,y);X.scale(z,z);X.textAlign='center';X.textBaseline='middle';X.lineJoin='round';if(ob){X.lineWidth=fs*.26;X.strokeStyle=ob;X.strokeText(t,0,0)}X.fillStyle=k;X.fillText(t,0,0);X.restore()}
@@ -87,12 +112,12 @@ function odpowiedz(o,s){
   else tekst(o.v,0,s*.03,s*(o.v.length>2?.42:.58),'#0b1a4a',s*.84)}
 /* tabliczki na drogach */
 function tabliczki(n){
-  const m=G.m,k=U.k;m.pyt.forEach((q,i)=>{const s=G.post.Q[i];if(s.zrobione&&!G.znik[i])return;const zn=G.znik[i]?(n-G.znik[i])/450:0;if(zn>1)return;
-    for(const d of q.drogi){const x=sx(d.c),y=sy(d.c),zam=s.zamk.has(d.nr),akt=s.zadane,t=ogr((n-(G.pok[i]||n))/320,0,1),e=akt?1+.35*Math.sin(t*Math.PI)*(1-t):1,b=k*(akt?(U.mapa?1.0:.86):.50)*e*(zam?.62:1)*(d.dobra&&zn?1+zn*.4:1);if(zn&&!d.dobra)continue;
+  const m=G.m,k=U.k;m.pyt.forEach((q,i)=>{const s=G.post.Q[i];if(s.zrobione&&!G.znik[i]||!G.odk.has(q.v))return;const zn=G.znik[i]?(n-G.znik[i])/450:0;if(zn>1)return;
+    for(const d of q.drogi){const x=sx(d.c),y=sy(d.c),zam=s.zamk.has(d.nr),akt=s.zadane,t=ogr((n-(G.pok[i]||n))/320,0,1),e=akt?1+.35*Math.sin(t*Math.PI)*(1-t):1,b=k*(akt?.86:.50)*e*(zam?.62:1)*(d.dobra&&zn?1+zn*.4:1);if(zn&&!d.dobra)continue;
       X.save();X.translate(x,y-(d.dobra&&zn?zn*k*.9:0)-k*.03+(akt&&!zam?Math.sin(n*.004+d.nr*2)*k*.018:0));if(zn)X.globalAlpha=1-zn;if(zam){X.rotate(.22);X.globalAlpha*=.62}
       X.fillStyle='rgba(60,35,0,.28)';X.beginPath();X.roundRect(-b/2,-b/2+b*.09,b,b,b*.24);X.fill();X.fillStyle=G.rola==='sam'?'#0b1a4a':ZNK[d.kol];X.beginPath();X.roundRect(-b/2,-b/2,b,b,b*.24);X.fill();X.fillStyle='#fff';X.beginPath();X.roundRect(-b/2+b*.06,-b/2+b*.06,b*.88,b*.88,b*.19);X.fill();
       if(G.rola==='idzie'){const g=O['g_'+ZNAK[d.kol]],q_=b*.86;if(jest(g))X.drawImage(g,-q_/2,-q_/2,q_,q_)}
-      else if(akt){X.save();X.beginPath();X.roundRect(-b/2+b*.06,-b/2+b*.06,b*.88,b*.88,b*.19);X.clip();odpowiedz(d.odp,b*(U.mapa?.94:1));X.restore();if(U.mapa){const g=O['g_'+ZNAK[d.kol]],q_=b*.62;kolo(b*.40,b*.40,q_*.56,'#fff');if(jest(g))X.drawImage(g,b*.40-q_/2,b*.40-q_/2,q_,q_)}}
+      else if(akt){X.save();X.beginPath();X.roundRect(-b/2+b*.06,-b/2+b*.06,b*.88,b*.88,b*.19);X.clip();odpowiedz(d.odp,b*(U.mapa?.90:1));X.restore();if(U.mapa){const g=O['g_'+ZNAK[d.kol]],q_=b*.62;kolo(b*.40,b*.40,q_*.56,'#fff');if(jest(g))X.drawImage(g,b*.40-q_/2,b*.40-q_/2,q_,q_)}}
       else tekst('?',0,b*.03,b*.66,'#1769d6');
       if(zam){X.strokeStyle='#e0333f';X.lineWidth=b*.12;X.lineCap='round';X.beginPath();X.moveTo(-b*.28,-b*.28);X.lineTo(b*.28,b*.28);X.moveTo(b*.28,-b*.28);X.lineTo(-b*.28,b*.28);X.stroke()}X.restore()}})}
 /* ---------- cząstki ---------- */
@@ -101,10 +126,12 @@ function sypnij(x,y,n,v,typ,k){for(let i=0;i<n;i++){const a=Math.random()*TAU,q=
 function czastki(dt){for(const p of cz){p.z+=dt;const o=p.t==='k'?1.6:3;p.vx*=Math.exp(-o*dt);p.vy=p.vy*Math.exp(-o*dt)+(p.t==='k'?600:0)*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.r+=p.w*dt}cz=cz.filter(p=>p.z<p.l);for(const p of cz){X.save();X.globalAlpha=Math.min(1,(p.l-p.z)*3);X.translate(p.x,p.y);if(p.t==='k'){X.rotate(p.r);X.scale(1,Math.cos(p.z*7+p.r));X.fillStyle=p.k;X.fillRect(-p.s/2,-p.s*.3,p.s,p.s*.6)}else gwiazda(0,0,p.s*(1-p.z/p.l)+.1,p.k);X.restore()}X.globalAlpha=1}
 /* ---------- jeżyk chodzi po korytarzach ---------- */
 const PRED={maly:4.2,sredni:4.8,duzy:5.4};
-function doKratki(e){const r=C.getBoundingClientRect(),x=(e.clientX-r.left-U.x0)/U.k,y=(e.clientY-r.top+kamY-U.y0)/U.k,m=G.m;let naj=-1,od=.86;for(let dy=-1;dy<2;dy++)for(let dx=-1;dx<2;dx++){const a=Math.floor(x)+dx,b=Math.floor(y)+dy;if(a<0||b<0||a>=m.W||b>=m.H)continue;const c=b*m.W+a;if(!m.zyje.has(c))continue;const q=Math.hypot(x-a-.5,y-b-.5);if(q<od){od=q;naj=c}}return naj}
+const dost=c=>G.odk.has(c)||m_pyt(c); // wejść można na to, co widać, i na tabliczki najbliższego pytania
+const m_pyt=c=>G.m.pyt.some((q,i)=>!G.post.Q[i].zrobione&&G.odk.has(q.v)&&q.drogi.some(d=>d.c===c));
+function doKratki(e){const r=C.getBoundingClientRect(),x=(e.clientX-r.left-U.x0)/U.k,y=(e.clientY-r.top+kamY-U.y0)/U.k,m=G.m;let naj=-1,od=.86;for(let dy=-1;dy<2;dy++)for(let dx=-1;dx<2;dx++){const a=Math.floor(x)+dx,b=Math.floor(y)+dy;if(a<0||b<0||a>=m.W||b>=m.H)continue;const c=b*m.W+a;if(!m.zyje.has(c)||!dost(c))continue;const q=Math.hypot(x-a-.5,y-b-.5);if(q<od){od=q;naj=c}}return naj}
 function idz(cel){ // prowadzi tylko drogą po korytarzach, i tylko gdy jest krótka: przez żywopłot przeskoczyć się nie da
   if(!G||G.stan!=='gra'||G.rola==='mapa'||kret||cel<0||!H)return false;const od=H.b!=null?H.b:H.a;if(cel===od&&!H.tr.length)return true;const t=S.trasa(G.m,od,cel,7);if(!t)return false;const dl=t.length-1,m=G.m,pr=Math.abs(cel%m.W-od%m.W)+Math.abs(Math.floor(cel/m.W)-Math.floor(od/m.W));if(dl>Math.max(3,pr+2))return false;
-  const tr=[];for(const c of t.slice(1)){if(G.post.zamknieta(c)){if(!tr.length){dz('nie')}break}tr.push(c);const i=m.pyt.findIndex(q=>q.drogi.some(d=>d.c===c));if(i>=0&&!G.post.Q[i].zrobione)break} // na tabliczce się zatrzymuje, żeby wybór był świadomy
+  const tr=[];for(const c of t.slice(1)){if(G.post.zamknieta(c)||!dost(c)){if(!tr.length){dz('nie')}break}tr.push(c);const i=m.pyt.findIndex(q=>q.drogi.some(d=>d.c===c));if(i>=0&&!G.post.Q[i].zrobione)break} // na tabliczce się zatrzymuje, żeby wybór był świadomy
   if(!tr.length)return false;if(H.b!=null&&tr[0]===H.a){const a=H.a;H.a=H.b;H.b=a;H.q=1-H.q;tr.shift()}H.tr=tr;return true}
 function ruch(dt){
   if(!H)return;const v=PRED[G.m.wiek]||4.6;if(H.b==null&&H.tr.length)rusz();if(H.b!=null){H.q+=dt*v*(kret?.9:1)*(G.rola==='mapa'?1+H.tr.length*.35:1);H.fr+=dt*11;if(Math.floor(H.fr)%2===0&&H.tp!==Math.floor(H.fr)){H.tp=Math.floor(H.fr);if(G.rola!=='mapa')dz('tup',Math.random())}
@@ -120,11 +147,11 @@ function zdarz(e){
   const n=teraz(),m=G.m,k=U.k;bez=n;
   if(e.z==='jab'){dz('jab');sypnij(sx(e.c),sy(e.c),7,150,'g','#ffe95c');naz.push({t:n,x:sx(e.c),y:sy(e.c)});licznik()}
   else if(e.z==='pyt'){const q=m.pyt[e.q];G.q=e.q;G.pok[e.q]=n;ileP=0;dz('pyt');wibr(20);if(G.rola!=='idzie'){const p=Q('#laPy');Q('#laPy b').textContent=q.znak&&q.temat!=='gloski'?q.znak:q.tekst;p.classList.toggle('dl',!q.znak||q.temat==='gloski');p.classList.add('on');mow(q.mow)}else{Q('#laNa').textContent='Zapytaj, w którą stronę!';mow(['zapytaj'])}}
-  else if(e.z==='dobrze'){const q=m.pyt[e.q],d=q.drogi[e.nr];G.q=-1;G.znik[e.q]=n;Q('#laPy').classList.remove('on');Q('#laNa').textContent='';dz('dobrze');wibr([20,40,20]);sypnij(sx(d.c),sy(d.c),22,300,'g');for(let i=0;i<e.ile;i++)naz.push({t:n+i*130,x:sx(d.c)+(i-1)*k*.2,y:sy(d.c)});licznik();if(G.rola==='idzie')mow([los1(['dobrze1','dobrze2','dobrze3','dobrze4'])]);else mow([los1(['dobrze1','dobrze2','dobrze3','dobrze4']),...q.po])}
-  else if(e.z==='zle'){const q=m.pyt[e.q],d=q.drogi[e.nr],T_=S.trasa(m,d.c,d.kres),stoj=T_.length>1?T_[T_.length-2]:q.v,t=S.trasa(m,d.c,stoj).slice(1),wraca=()=>{const p=S.trasa(m,stoj,q.v).slice(1);kret={...kret,wraca:teraz()};if(G.rola!=='mapa'){H.tr=p;H.auto=()=>{kret=null;bez=teraz();if(G&&G.rola==='sam'&&G.q>=0)setTimeout(()=>{if(G&&G.q>=0&&!mowa)mow(m.pyt[G.q].mow)},500)};if(!p.length)H.auto()}else kret=null};
-    H.tr=t;kret={c:d.kres,t:0,r:1+Math.floor(Math.random()*3)};const buch=()=>{if(!G)return;kret.t=teraz();dz('kret');wibr([60,40,60]);sypnij(sx(d.kres),sy(d.kres),14,220,'g','#b5794a');mow([los1(['kret1','kret2','kret3','kret4','kret5'])]);H.skok=teraz();{const dx=kx(d.kres)-kx(stoj),dy=ky(d.kres)-ky(stoj);H.kier=dx>0?1:dx<0?3:dy>0?2:0}setTimeout(()=>{if(G&&kret)wraca()},1900)};
+  else if(e.z==='dobrze'){const q=m.pyt[e.q],d=q.drogi[e.nr];G.q=-1;G.znik[e.q]=n;odkryj();Q('#laPy').classList.remove('on');Q('#laNa').textContent='';dz('dobrze');wibr([20,40,20]);sypnij(sx(d.c),sy(d.c),22,300,'g');for(let i=0;i<e.ile;i++)naz.push({t:n+i*130,x:sx(d.c)+(i-1)*k*.2,y:sy(d.c)});licznik();if(G.rola==='idzie')mow([los1(['dobrze1','dobrze2','dobrze3','dobrze4'])]);else mow([los1(['dobrze1','dobrze2','dobrze3','dobrze4']),...q.po])}
+  else if(e.z==='zle'){const q=m.pyt[e.q],d=q.drogi[e.nr],T_=S.trasa(m,d.c,d.kres),stoj=T_.length>1?T_[T_.length-2]:q.v,t=S.trasa(m,d.c,stoj).slice(1),wraca=()=>{const p=S.trasa(m,stoj,q.v).slice(1);kret={...kret,wraca:teraz()};if(G.rola!=='mapa'){H.tr=p;H.auto=()=>{kret=null;bez=teraz();if(G&&G.rola==='sam'&&G.q>=0)setTimeout(()=>{if(G&&G.q>=0&&!mowa)mow(m.pyt[G.q].mow)},500)};if(!p.length){const f=H.auto;H.auto=null;f()}}else kret=null};
+    odkryjDroge(T_);H.tr=t;kret={c:d.kres,t:0,r:1+Math.floor(Math.random()*3)};const buch=()=>{if(!G)return;kret.t=teraz();dz('kret');wibr([60,40,60]);sypnij(sx(d.kres),sy(d.kres),14,220,'g','#b5794a');mow([los1(['kret1','kret2','kret3','kret4','kret5'])]);H.skok=teraz();{const dx=kx(d.kres)-kx(stoj),dy=ky(d.kres)-ky(stoj);H.kier=dx>0?1:dx<0?3:dy>0?2:0}setTimeout(()=>{if(G&&kret)wraca()},1900)};
     if(G.rola==='mapa'){setTimeout(()=>{if(G&&kret)buch()},420)}else{H.auto=buch;if(!t.length){H.auto=null;buch()}}}
-  else if(e.z==='dom'){G.stan='dom';G.domT=n;Q('#laPy').classList.remove('on');Q('#laNa').textContent='';H.tr=[];dz('dom');wibr([40,60,40,60,120]);const b=G.post.bledy;setTimeout(()=>{if(G&&G.stan==='dom'){sypnij(sx(m.meta),sy(m.meta)-U.k*.6,90,620,'k');mow(b===0?['dom','super']:['dom'])}},380);if(G.rola==='sam')setTimeout(()=>{if(G&&G.stan==='dom')wynik()},b===0?4300:3000)}
+  else if(e.z==='dom'){G.stan='dom';G.domT=n;G.odkT=n;if(pary)pary.rys=false; /* w domku chmury odpływają i widać cały labirynt */Q('#laPy').classList.remove('on');Q('#laNa').textContent='';H.tr=[];dz('dom');wibr([40,60,40,60,120]);const b=G.post.bledy;setTimeout(()=>{if(G&&G.stan==='dom'){sypnij(sx(m.meta),sy(m.meta)-U.k*.6,90,620,'k');mow(b===0?['dom','super']:['dom'])}},380);if(G.rola==='sam')setTimeout(()=>{if(G&&G.stan==='dom')wynik()},b===0?4300:3000)}
 }
 function licznik(){Q('#laJ b').textContent=G.post.jab;const e=Q('#laJ');e.classList.remove('w');void e.offsetWidth;e.classList.add('w');Q('#laKr').innerHTML=G.m.pyt.map((q,i)=>`<i class="${G.post.Q[i].zrobione?(G.post.Q[i].proby?'tak zl':'tak'):G.q===i?'ak':''}"></i>`).join('')}
 /* ---------- rysowanie ---------- */
@@ -134,13 +161,12 @@ function rysJez(n){
   X.save();X.globalAlpha=.26*al;X.fillStyle='#5a3a00';X.beginPath();X.ellipse(H.x,H.y+k*.27,k*.34*z,k*.10*z,0,0,7);X.fill();X.globalAlpha=al;X.translate(x,y-k*.05+(idzie?0:Math.sin(n*.004)*k*.010));X.scale((H.kier===3||H.kier===0&&H.lew?-1:1)*z,z);if(jest(i))X.drawImage(i,-s/2,-s*.54,s,s);X.restore()}
 function rysuj(dt){
   const n=teraz(),m=G.m,k=U.k;X.setTransform(dpr,0,0,dpr,0,0);const M=O.morze;X.fillStyle='#19b6df';X.fillRect(0,0,vw,vh);if(jest(M)){const z=Math.max(vw/M.naturalWidth,vh/M.naturalHeight);X.drawImage(M,(vw-M.naturalWidth*z)/2,(vh-M.naturalHeight*z)/2,M.naturalWidth*z,M.naturalHeight*z)}
-  if(!swiat||!swiat.ok&&n-scT>300){scT=n;rysSwiat()}X.translate(0,-kamY);const c=swiat.c,z=swiat.z,g0=Math.max(0,kamY),wy=Math.min(vh+20,c.height/z-g0);if(wy>0)X.drawImage(c,0,g0*z,c.width,wy*z,0,g0,vw,wy);
+  if(!swiat||!swiat.ok&&n-scT>300){scT=n;rysSwiat();if(pary)pary.rys=false}X.translate(0,-kamY);const przed=G.stan!=='dom';rysChmury(n);
+  for(const q of m.jablka){const t=G.odk.get(q);if(!G.post.zeb.has(q)&&t<n){const e=ogr((n-t-180)/260,0,1);if(e>0)jablko(sx(q),sy(q)+Math.sin(n*.003+q)*k*.02,k*.40*e*(1+.3*Math.sin(e*Math.PI)))}} // te pod chmurami pojawiają się dopiero po odsłonięciu
+  if(!przed)domek(X,1+.05*Math.sin((n-G.domT)*.012)*Math.exp(-(n-G.domT)/900));
   // ślady łapek podpowiadają, dokąd iść, gdy dziecko długo stoi
-  if(G.rola==='sam'&&G.stan==='gra'&&!kret&&G.q<0&&n-bez>(m.wiek==='maly'?4500:11000)){const i=m.droga.indexOf(H.a);let t=i>=0?m.droga.slice(i+1,i+5):(S.trasa(m,H.a,m.meta)||[]).slice(1,5);t.forEach((q,j)=>{const a=.5+.5*Math.sin(n*.006-j*1.1);X.globalAlpha=.25+.6*a;for(const s of[-1,1]){kolo(sx(q)+s*k*.10,sy(q)+s*k*.07,k*.055,'#a8652f')}});X.globalAlpha=1}
-  for(const q of m.jablka)if(!G.post.zeb.has(q))jablko(sx(q),sy(q)+Math.sin(n*.003+q)*k*.02,k*.40);
-  // domek
-  const d=O.domek,ds=k*1.86,wd=G.stan==='dom'?1+.05*Math.sin((n-G.domT)*.012)*Math.exp(-(n-G.domT)/900):1;if(jest(d)){const w=ds*d.naturalWidth/d.naturalHeight;X.drawImage(d,sx(m.meta)-w*wd/2,sy(m.meta)-k*.02-ds*wd,w*wd,ds*wd)}
-  const przed=G.stan!=='dom';tabliczki(n);
+  if(G.rola==='sam'&&G.stan==='gra'&&!kret&&G.q<0&&n-bez>(m.wiek==='maly'?4500:11000)){const t=(S.trasa(m,H.a,m.meta)||[]).slice(1,5).filter(q=>G.odk.has(q));t.forEach((q,j)=>{const a=.5+.5*Math.sin(n*.006-j*1.1);X.globalAlpha=.25+.6*a;for(const s of[-1,1]){kolo(sx(q)+s*k*.10,sy(q)+s*k*.07,k*.055,'#a8652f')}});X.globalAlpha=1}
+  tabliczki(n);
   if(kret&&kret.t){const t=(n-kret.t)/1000,u=ogr(t*5,0,1),e=1+.25*Math.sin(u*Math.PI),zn=kret.wraca?ogr((n-kret.wraca-250)/260,0,1):0,i=O['k_'+kret.r],s=k*1.36*u*e*(1-zn);if(jest(i)&&s>1)X.drawImage(i,sx(kret.c)-s/2,sy(kret.c)+k*.30-s*.92+Math.sin(n*.02)*k*.012,s,s)}
   if(G.rola==='mapa'&&przed&&H){const q=(n*.0011)%1;X.lineWidth=k*.07;X.strokeStyle='#ffd21f';for(const w of[q,(q+.5)%1]){X.globalAlpha=1-w;X.beginPath();X.ellipse(H.x,H.y+k*.06,k*(.34+.42*w),k*(.28+.36*w),0,0,7);X.stroke()}X.globalAlpha=1} // przewodnik od razu widzi, gdzie jest jeżyk
   if(H)rysJez(n);czastki(dt);
@@ -155,7 +181,7 @@ function petla(t0){raf=requestAnimationFrame(petla);const dt=Math.min(.05,(t0-os
   if(G.stan==='gra'&&G.rola!=='idzie'&&G.q>=0&&!kret&&ileP<2&&n-bez>9000&&!mowa){bez=n;ileP++;mow(G.m.pyt[G.q].mow)}}
 /* ---------- początek i koniec labiryntu ---------- */
 function nowy(o){ // o: {ziarno, wiek, temat, byly, rola, kroki}
-  milcz();const m=S.uloz(o);G={m,post:S.postep(m),rola:o.rola||'sam',stan:'gra',q:-1,pok:{},znik:{},domT:0};if(o.kroki&&o.kroki.length){G.post.odtworz(o.kroki);G.q=m.pyt.findIndex((q,i)=>G.post.Q[i].zadane&&!G.post.Q[i].zrobione);if(G.q>=0)G.pok[G.q]=teraz()-1000}
+  milcz();const m=S.uloz(o);G={m,post:S.postep(m),rola:o.rola||'sam',stan:'gra',q:-1,pok:{},znik:{},domT:0,odk:new Map(),odkT:0};if(o.kroki&&o.kroki.length){G.post.odtworz(o.kroki);G.q=m.pyt.findIndex((q,i)=>G.post.Q[i].zadane&&!G.post.Q[i].zrobione);if(G.q>=0)G.pok[G.q]=teraz()-1000}for(const c of new Set([m.start,...(o.kroki||[])]))G.odk.set(c,1);odkryj(1);
   H={a:G.post.c,b:null,q:0,x:0,y:0,kier:0,tr:[],fr:0,auto:null};kret=null;cz=[];naz=[];palec=null;bez=teraz();wczytaj();for(const q of m.pyt){for(const d of q.drogi)if(d.odp.r==='img')obr(d.odp.v,d.odp.v);if(A)[...q.mow,...q.po].forEach(n=>nagr(n).catch(()=>{}))}
   okno('');R.classList.add('gra');R.classList.toggle('mapa',G.rola==='mapa');R.classList.toggle('idzie',G.rola==='idzie');Q('#laPy').classList.remove('on');Q('#laNa').textContent='';uklad();ruch(0);kamera(1);licznik();if(G.q>=0&&G.rola!=='idzie'){const q=m.pyt[G.q];Q('#laPy b').textContent=q.znak&&q.temat!=='gloski'?q.znak:q.tekst;Q('#laPy').classList.toggle('dl',!q.znak||q.temat==='gloski');Q('#laPy').classList.add('on')}czuwaj(true);if(!raf)raf=requestAnimationFrame(petla)}
 function graj(){lsSet('wypatrz.lab.wiek',wiek);lsSet('wypatrz.lab.temat',temat);closeOnline();closeMemo();closeQz();closeKal();rozlacz();au();dz('klik');nowy({ziarno:1+Math.floor(Math.random()*2**31),wiek,temat,byly:byly.slice(-14)});byly.push(...G.m.pyt.map(q=>q.id));if(!nrLab++)mow(['start']);['kret1','kret2','kret3','kret4','kret5','dobrze1','dobrze2','dobrze3','dobrze4','dom','super'].forEach(n=>nagr(n).catch(()=>{}))}
@@ -180,7 +206,7 @@ let ziar=0;function wiad(m){
     case 'lab:krok':if(G&&G.rola==='mapa'&&H){const e=G.post.krok(m.c);H.tr.push(m.c);if(e)for(const z of e){if(z.z==='zle'||z.z==='dom'||z.z==='dobrze'||z.z==='jab')setTimeout(()=>{if(G){if(z.z==='zle'){const tr=H.tr;zdarz(z);H.tr=tr}else zdarz(z)}},240);else zdarz(z)}}break;
     case 'lab:room':{const st=N.room&&N.room.state,wr=N.tries>0;N.room=m;N.you=m.you;N.code=m.code;N.tries=0;const ja=m.kto===m.you,r=ja?'idzie':'mapa';if(m.state==='lobby'){G=null;R.classList.remove('gra');if(st!=='lobby')okno('#laP');pokoj();break}
       if(m.state==='rola'||m.state==='gra'){const nw=m.ziarno!==ziar||!G||G.rola!==r;if(nw||wr||(m.state==='gra'&&G.rola==='idzie'&&m.kroki.length&&m.kroki[m.kroki.length-1]!==G.post.c&&!H.auto&&!H.b)){ziar=m.ziarno;nowy({ziarno:m.ziarno,wiek:m.wiek,temat:m.temat,byly:m.byly,rola:r,kroki:m.kroki})}
-        if(m.state==='rola'){if(nw){const k=m.players.find(p=>p.id===m.kto);Q('#laRo h2').textContent=ja?'Prowadzisz jeżyka!':'Jesteś przewodnikiem!';Q('#laRi').className=ja?'mg':'';Q('#laRi').innerHTML=ja?`<img src="${IMG}jez.webp" alt="">`:`<img src="${IMG}domek.webp" alt=""><img src="${IMG}jez.webp" alt="">`;Q('#laRo p').textContent=ja?'Jesteś we mgle. Pytaj i słuchaj, którędy iść.':`Widzisz całą mapę. Mów, którędy ma iść ${k?k.name:'kolega'}.`;okno('#laRo');mow([...(m.runda?['zamiana']:[]),ja?'mgla':'przewodnik'])}}else{okno('');bez=teraz()}
+        if(m.state==='rola'){if(nw){const k=m.players.find(p=>p.id===m.kto);Q('#laRo h2').textContent=ja?'Prowadzisz jeżyka!':'Jesteś przewodnikiem!';Q('#laRi').className=ja?'mg':'';Q('#laRi').innerHTML=ja?`<img src="${IMG}jez.webp" alt="">`:`<img src="${IMG}domek.webp" alt=""><img src="${IMG}jez.webp" alt="">`;Q('#laRo p').textContent=ja?'Jesteś we mgle. Pytaj i słuchaj, którędy iść.':`Ty widzisz pytania. Mów, którędy ma iść ${k?k.name:'kolega'}.`;okno('#laRo');mow([...(m.runda?['zamiana']:[]),ja?'mgla':'przewodnik'])}}else{okno('');bez=teraz()}
         const pr=m.players.find(p=>p.id===m.kto);Q('#laNa').textContent=pr&&!pr.on?'Czekamy na: '+pr.name:G.rola==='idzie'&&G.q>=0?'Zapytaj, w którą stronę!':'';break}
       if(m.state==='dom'){if(!G||G.stan==='gra'&&G.rola==='idzie'&&!G.post.dom)nowy({ziarno:m.ziarno,wiek:m.wiek,temat:m.temat,byly:m.byly,rola:r,kroki:m.kroki});break}
       if(m.state==='wynik'){if(st!=='wynik')wynikO(m);else gospUi(m)}break}
@@ -213,6 +239,6 @@ Q('#laKo').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCas
 let ot=0;addEventListener('resize',()=>{clearTimeout(ot);ot=setTimeout(()=>{if(R.classList.contains('on'))uklad()},80)});
 function zamknij(){rozlacz();G=null;cancelAnimationFrame(raf);raf=0;czuwaj(false);R.classList.remove('on','gra');okno('')}
 function otworz(){R.classList.add('on');tematy('ja',wiek,temat);okno('#laW');wczytaj()}
-return{otworz,wejdz,zamknij,idz,get N(){return N},get G(){return G},get U(){return U},get H(){return H},get kret(){return kret},get kamera(){return kamY},sx:c=>sx(c),sy:c=>sy(c),nowy};
+return{otworz,wejdz,zamknij,idz,get N(){return N},get G(){return G},get U(){return U},get H(){return H},get kret(){return kret},get kamera(){return kamY},sx:c=>sx(c),sy:c=>sy(c),nowy,odkryj,maluj:()=>{rysSwiat();rysChmury(1e12)},get pary(){return pary}};
 })();
 if(window.__lab!=null){mapa(true);Labirynt.wejdz(window.__lab)} // link z zaproszeniem

@@ -18,7 +18,8 @@ function uloz(o){
     const na=new Set(sc),dz=Array.from({length:N},()=>[]);for(let c=0;c<N;c++)if(rod[c]>=0)dz[rod[c]].push(c);
     /* 2. rozwidlenia z pytaniami: sąsiednie kratki spoza drogi przepinamy tak, żeby wychodziły właśnie stąd */
     const uz=new Set(),pyt=[],mozliwe=[];for(let i=2;i<sc.length-2;i++){const v=sc[i],w=[0,1,2,3].map(d=>sas(v,d)).filter(n=>n>=0&&!na.has(n));if(w.length)mozliwe.push({i,v,w})}
-    let ost=-9;const co=(sc.length-4)/K.pyt;for(let q=0;q<K.pyt;q++){const chce=K.opc[0]===K.opc[1]?K.opc[0]:q<1?2:K.opc[L(2)],od=Math.max(ost+4,2+q*co-1),kan=mozliwe.filter(m=>m.i>=od&&m.i<=2+(q+1)*co&&m.w.filter(n=>!uz.has(n)).length>=chce-1);if(!kan.length)break;const m=kan[L(kan.length)],w=tasuj(m.w.filter(n=>!uz.has(n))).slice(0,chce-1);w.forEach(n=>uz.add(n));pyt.push({i:m.i,v:m.v,zle:w});ost=m.i}
+    let ost=-9;const co=(sc.length-4)/K.pyt;for(let q=0;q<K.pyt;q++){const chce=K.opc[0]===K.opc[1]?K.opc[0]:q<1?2:K.opc[L(2)],od=Math.max(ost+4,2+q*co-1),kan=mozliwe.filter(m=>m.i>=od&&m.i<=2+(q+1)*co&&m.w.filter(n=>!uz.has(n)).length>=chce-1);if(!kan.length)break;// sam kierunek nie może podpowiadać: domek jest na górze, więc częściej wybieramy miejsca, gdzie dobra droga idzie w dół, a rzadziej te, gdzie w dół idzie zła
+      const war=kan.map(m=>{const w=tasuj(m.w.filter(n=>!uz.has(n))).sort((a,b)=>(a===m.v+W)-(b===m.v+W)).slice(0,chce-1),d=sc[m.i+1]-m.v;return{m,w,s:d===W?9:(w.includes(m.v+W)?.08:1)*(d===-W?.45:1)}});let u=los()*war.reduce((a,x)=>a+x.s,0),x=war[0];for(const y of war){x=y;u-=y.s;if(u<=0)break}const m=x.m,w=x.w;w.forEach(n=>uz.add(n));pyt.push({i:m.i,v:m.v,zle:w});ost=m.i}
     if(pyt.length<K.pyt)continue;
     const zakaz=new Set(pyt.map(p=>p.v));
     const pod=(c,s)=>{for(const n of dz[c])if(!uz.has(n)&&!na.has(n)&&!s.has(n)){s.add(n);pod(n,s)}return s};
