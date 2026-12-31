@@ -206,7 +206,7 @@ function api(req,res){
   out(404,{err:'Nie ma takiej akcji.'});
 }
 /* ---------- HTTP (pliki statyczne tylko do testów lokalnych) ---------- */
-const MIME={'.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.wasm':'application/wasm','.task':'application/octet-stream','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
+const MIME={'.json':'application/json','.html':'text/html; charset=utf-8','.js':'text/javascript','.mjs':'text/javascript','.wasm':'application/wasm','.task':'application/octet-stream','.css':'text/css','.webp':'image/webp','.png':'image/png','.jpg':'image/jpeg'};
 const server=http.createServer((req,res)=>{
   if(req.url==='/health'){res.end('ok');return}
   if(req.url.startsWith('/api/')){api(req,res);return}

@@ -44,7 +44,7 @@ function closeProf(){if(!$('#n1').readOnly)lsSet('wypatrz.name',mName());$('#pro
 $('#mProf').onclick=()=>openProf();
 $('#prX').onclick=closeProf;$('#prof').addEventListener('click',e=>{if(e.target.id==='prof')closeProf()});
 $('#prOk').onclick=()=>{const f=mPotem;closeProf();if(f)f()};
-$('#prK').onclick=()=>{closeProf();openAcc()};
+$('#prK').onclick=()=>{const f=mPotem;closeProf();openAcc(f)}; // po zalogowaniu wracamy do gry, która pytała o imię
 $('#n1').addEventListener('input',mProfUi);
 $('#n1').addEventListener('keydown',e=>{if(e.key==='Enter')$('#prOk').click()});
 const mPaint=paintAv;paintAv=function(){mPaint();mProfUi()};
@@ -67,7 +67,7 @@ async function openRank(g){
    ${ACC?'':'<button type="button" class="rkon" id="rKon">Załóż konto i dołącz do rankingu</button>'}
    <details class="rza"><summary>Za co są punkty?</summary><ul><li>Szukaj: 1 za znalezioną rzecz, 2 za wygraną rundę Online</li><li>Pary: 2 za każdą parę</li><li>Quiz: 3 za dobrą odpowiedź, a Online 6 dla najszybszego</li><li>Kalambury: 5 za każdy punkt, liczone na koniec gry</li><li>Puzzle: 1 za każdy kawałek, gdy ułożysz cały obrazek</li><li>Wieża: 1 za każde 2 piętra i 1 za idealne trafienie, a Online jeszcze 5 za wygraną</li><li>Tratwa: za gwiazdkę 1 na Łatwym, 2 na Średnim, 3 na Trudnym, a Online tyle, ile punktów w rejsie, i jeszcze 5 za wygraną</li><li>Króliki: 1 za każde 5 punktów w grze, a Online jeszcze 5 za wygraną</li><li>Mozaika: 2 za każdą gwiazdkę, dla całej drużyny</li><li>Misiek: 2, gdy wybuchnie u kogoś innego, i 1 za zrobione zadanie</li></ul></details>`);
   document.querySelectorAll('.rtab button').forEach(b=>{b.classList.toggle('on',b.dataset.g===g);b.onclick=()=>openRank(b.dataset.g)});
-  if($('#rKon'))$('#rKon').onclick=openAcc;
+  if($('#rKon'))$('#rKon').onclick=()=>{$('#modal').classList.remove('on');openAcc(null,'nowe')};
   const L=$('#rLst');L.innerHTML='<p>Wczytuję…</p>';
   try{
     clearTimeout(syncT);await doSync(); // najświeższe punkty tego gracza

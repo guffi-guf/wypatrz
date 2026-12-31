@@ -2,9 +2,18 @@
 <html lang="pl">
 <head>
 <meta charset="utf-8">
-<title>Wypatrz! – gra w szukanie</title>
-<link rel="icon" type="image/png" href="img/icon.png">
-<link rel="apple-touch-icon" href="img/icon.png">
+<title>Wypatrz!</title>
+<meta name="description" content="Wypatrz! – gry dla dzieci: szukanie, puzzle, quiz, kalambury i zabawy na kilka telefonów.">
+<link rel="icon" type="image/png" sizes="48x48" href="img/ikona-48.png">
+<link rel="icon" type="image/png" sizes="192x192" href="img/ikona-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="img/ikona-180.png">
+<link rel="manifest" href="manifest.json">
+<meta name="application-name" content="Wypatrz!">
+<meta name="apple-mobile-web-app-title" content="Wypatrz!">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#04b0d8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Ultra&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -482,6 +491,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 <link rel="stylesheet" href="misiek.css">
 <link rel="stylesheet" href="balon.css">
 <link rel="stylesheet" href="mapa.css">
+<link rel="stylesheet" href="konto.css">
 </head>
 <body>
 
@@ -1357,25 +1367,12 @@ function scheduleSync(){if(!ACC)return;clearTimeout(syncT);syncT=setTimeout(doSy
 function dropSession(){ACC=null;lsSet('wypatrz.acc',null);lockName()}
 async function doSync(){if(!ACC)return;try{const j=await apiCall('sync',{stats:STATS,ach:ACH,best:BEST,av:avSel},ACC.token);adopt(j.data)}catch(e){if(e.status===401)dropSession()}}
 function lockName(){const n=$('#n1');if(ACC){n.value=ACC.name;n.readOnly=true;n.title='Zalogowano jako '+ACC.name;lsSet('wypatrz.name',ACC.name)}else{n.readOnly=false;n.title=''}syncAva();$('#ava').title=ACC?'Konto: '+ACC.name:'Konto i osiągnięcia'}
-async function authDo(kind){
-  const name=$('#aN').value.trim(),pass=$('#aP').value,er=$('#aErr');er.textContent='';
-  if(!name||!pass){er.textContent='Wpisz nick i hasło.';return}
-  const bt=[...document.querySelectorAll('#aF button')];bt.forEach(b=>b.disabled=true);
-  try{const j=await apiCall(kind,{name,pass,data:{stats:STATS,ach:ACH,best:BEST}});
-    ACC={name:j.name,token:j.token};lsSet('wypatrz.acc',ACC);adopt(j.data);checkAch();lockName();scheduleSync();openAcc()}
-  catch(e){er.textContent=e.message||'Nie udało się połączyć.';bt.forEach(b=>b.disabled=false)}}
 async function logout(){
   const t=ACC&&ACC.token;ACC=null;lsSet('wypatrz.acc',null);STATS=STAT0();ACH={};lsSet('wypatrz.stats',STATS);lsSet('wypatrz.ach',ACH);
   try{if(t)await apiCall('logout',{},t)}catch(e){}
   $('#n1').value='';lsSet('wypatrz.name','');lockName();openAcc()}
-function openAcc(){
-  const top=ACC?`<p>Zalogowano jako <b>${esc(ACC.name)}</b>. Osiągnięcia, rekordy i punkty zapisują się na koncie. Twój nick widać w rankingu.</p><button type="button" id="aOut">Wyloguj</button>`
-   :`<p>Zaloguj się lub załóż konto – osiągnięcia, rekordy i punkty będą dostępne na każdym urządzeniu. Nick widać w rankingu, więc nie wpisuj nazwiska.</p><form id="aF"><input id="aN" placeholder="Nick" maxlength="14" autocomplete="username" autocapitalize="off"><input id="aP" type="password" placeholder="Hasło (min. 4 znaki)" autocomplete="current-password"><div class="arow"><button type="submit">Zaloguj</button><button type="button" id="aReg" class="g">Załóż konto</button></div><div class="aerr" id="aErr"></div></form>`;
-  const done=ACHS.filter(a=>ACH[a.id]).length;
-  modal('Konto',top+`<div class="astat">Osiągnięcia: <b>${done}</b> z ${ACHS.length} – zobaczysz je w Rekordach na mapie.</div>`);
-  const f=$('#aF');if(f){f.onsubmit=e=>{e.preventDefault();authDo('login')};$('#aReg').onclick=()=>authDo('register')}
-  const o=$('#aOut');if(o)o.onclick=logout}
-$('#ava').onclick=openAcc;
+// ekran logowania i konta (openAcc) jest w konto.js
+$('#ava').onclick=()=>openAcc();
 if(ACC){lockName();apiCall('me',undefined,ACC.token).then(j=>{adopt(j.data);checkAch();scheduleSync()}).catch(e=>{if(e.status===401)dropSession()})}else lockName();
 
 try{const q=new URLSearchParams(location.search).get('room');if(q&&/^[A-Za-z]{4}$/.test(q)){if(new URLSearchParams(location.search).get('g')==='pary'){openPw(q.toUpperCase())}else if(new URLSearchParams(location.search).get('g')==='quiz'){window.__quiz=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='kal'){window.__kal=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='wie'){window.__wie=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='tra'){window.__tra=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='kro'){window.__kro=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='moz'){window.__moz=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='mis'){window.__mis=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='bal'){window.__bal=q.toUpperCase()}else{ST.mode='online';RC.value=q.toUpperCase()}}else if(new URLSearchParams(location.search).get('g')==='moz')window.__moz='';else if(new URLSearchParams(location.search).get('g')==='mis')window.__mis='';else if(new URLSearchParams(location.search).get('g')==='bal')window.__bal=''}catch(e){}
@@ -1615,6 +1612,7 @@ if(window.__quiz)qOpen('on',window.__quiz);
 <script src="tratwa.js"></script>
 <script src="kroliki.js"></script>
 <script src="mapa.js"></script>
+<script src="konto.js"></script>
 <script src="wieza-online.js"></script>
 <script src="tratwa-online.js"></script>
 <script src="kroliki-online.js"></script>
