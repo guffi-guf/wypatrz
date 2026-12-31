@@ -32,6 +32,13 @@ Balonowy wyścig (`site/balon.js`, `site/balon.css`, `site/balon-ruch.js`, `serv
 - `balon-ruch.js` to same reguły ćwiczeń (przysiad, podskok, pajacyk, klaśnięcie, kolana), sprawdzane w `server/balon-ruch.test.js`.
 - `site/mp/`: MediaPipe 0.10.21 i model sylwetki; przed podmianą wersji przeczytaj `site/mp/README.md`.
 
+Odbij bombę! (`site/bomba.js`, `site/bomba.css`, `site/bomba-silnik.js`, `server/bomba.js`): 2–8 telefonów, bomby wpadają do bramki na jednym i wylatują z bramki na drugim. Link: `?g=bom`, zaproszenie: `?room=KOD&g=bom`, a w pokoju także kod QR (`site/qr.js`).
+- `bomba-silnik.js` to wspólne zasady: tory lotu, bramki, serca, bonusy, boty. Na serwerze prowadzi mecz online, w telefonie mecz z botami, a testy puszczają go z udawanym zegarem. Tempo i szerokość paletki są w `TRYBY`.
+- Loty są policzone z góry i mają czas serwera, dlatego bomba znika z jednego telefonu i pojawia się na drugim w tej samej chwili. Telefon wysyła tylko, gdzie była paletka; o trafieniu, sercach i wyniku decyduje serwer.
+- Obrazki: `site/img/bomba/`, nagrania: `site/audio/bomba/`. Testy: `node --test server/bomba.test.js`.
+
+Ekran startowy z logo jest na początku `<body>` w `site/index.html`; czas ustawia `ILE`.
+
 Mapa jest dłuższa niż ekran i się przewija. Nowa wyspa to kolejny przycisk w `site/index.html` z miejscem `--x --y` (pion) i `--X --Y` (poziom), kształt dotyku i większe `--H` w `site/mapa.css`.
 
-Ranking graczy: `GET /api/ranking?g=razem|szukaj|pary|quiz|kal|puz|wie|tra|kro|moz|mis`, punkty liczone ze statystyk konta (`PTS` w `server/server.js`).
+Ranking graczy: `GET /api/ranking?g=razem|szukaj|pary|quiz|kal|puz|wie|tra|kro|moz|mis|bom`, punkty liczone ze statystyk konta (`PTS` w `server/server.js`).
