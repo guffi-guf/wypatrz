@@ -492,8 +492,20 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 <link rel="stylesheet" href="balon.css">
 <link rel="stylesheet" href="mapa.css">
 <link rel="stylesheet" href="konto.css">
+<link rel="preload" as="image" href="img/logo.webp">
+<style>/* ekran startowy: całe logo przy otwieraniu gry; tło jak na ikonie i w manifest.json */
+#otw{position:fixed;inset:0;z-index:99;overflow:hidden;display:grid;place-items:center;background:linear-gradient(#1f9bff,#78e0ff);transition:opacity .45s;touch-action:none}#otw.dosc{opacity:0;pointer-events:none}
+#otw::before{content:"";position:absolute;left:50%;top:100%;width:260vmax;height:260vmax;margin:-130vmax;background:repeating-conic-gradient(#ffffff3d 0 12.86deg,#fff0 12.86deg 25.72deg)}
+#otw .laka{position:absolute;left:50%;top:64%;width:max(100%,100vh,760px);transform:translateX(-50%)}
+#otw div{position:relative;width:min(92vw,560px,118vh);margin-top:-6vh}#otw .lo{display:block;position:relative;width:100%;height:auto;filter:drop-shadow(0 8px 12px #00325a66);animation:otwL .6s cubic-bezier(.3,1.5,.5,1) both}
+#otw .kr{position:absolute;left:39%;bottom:58%;width:28%;height:auto;animation:otwK .55s .55s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes otwL{from{transform:scale(.7);opacity:0}}@keyframes otwK{from{transform:translateY(75%)}}@media (prefers-reduced-motion:reduce){#otw .lo,#otw .kr{animation:none}}</style>
 </head>
 <body>
+<div id="otw" role="img" aria-label="Wypatrz!"><img class="laka" src="img/start-laka.webp" alt=""><div><img class="kr" src="img/kroliki/bialy_norm.webp" alt=""><img class="lo" src="img/logo.webp" alt="" width="720" height="245"></div></div>
+<script>(()=>{const ILE=2600,o=document.getElementById('otw'),l=o.querySelector('.lo');let juz=0; // ILE – jak długo (ms) widać logo, liczone od chwili, gdy obrazek jest na ekranie
+const licz=()=>{if(juz)return;juz=1;setTimeout(()=>{o.classList.add('dosc');setTimeout(()=>o.remove(),500)},ILE)};
+const gdy=()=>requestAnimationFrame(()=>requestAnimationFrame(licz));l.complete?gdy():l.onload=l.onerror=gdy;setTimeout(licz,3000)})()</script>
 
 <!-- ================= MENU ================= -->
 <section id="menu" class="screen on">
