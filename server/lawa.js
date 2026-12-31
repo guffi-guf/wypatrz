@@ -1,6 +1,6 @@
 'use strict';
 // Podłoga to lawa na 2–6 telefonach. Wszyscy mają tę samą drogę i ten sam początek pokazu; każde dziecko skacze na swoim telefonie.
-// Serwer zna drogę, więc sam sprawdza każdy skok, liczy pomyłki i kolejność na wyspie. Lawę liczy telefon i mówi tylko, że dogoniła.
+// Serwer zna drogę, więc sam sprawdza każdy skok, liczy pomyłki, życia (trzy na planszę) i kolejność na wyspie. Lawę liczy telefon i mówi tylko, że dogoniła.
 const crypto=require('crypto'),W=require('./wiek.js'),S=require('../site/lawa-silnik.js');
 const MAXP=6,MIEJSCA=[3,2,1];
 module.exports=function(H,cfg){
@@ -8,11 +8,12 @@ module.exports=function(H,cfg){
   const rooms=new Map(),teraz=()=>Date.now();
   function code(){const A='ABCDEFGHJKLMNPRSTUWXYZ';for(;;){let s='';for(let i=0;i<4;i++)s+=A[crypto.randomInt(A.length)];if(!rooms.has(s))return s}}
   const bc=(r,o)=>r.players.forEach(p=>{if(p.c)send(p.c,o)});
-  const stan=p=>({id:p.id,w:p.b?p.b.w:-1,bl:p.b?p.b.bl:0,meta:p.meta,pkt:p.pkt,zysk:p.zysk});
+  const stan=p=>({id:p.id,w:p.b?p.b.w:-1,bl:p.b?p.b.bl:0,zy:p.b?p.b.zy:S.ZYCIA,meta:p.meta,pkt:p.pkt,zysk:p.zysk});
   const wg=(r,p)=>W.gr(r,p)||r.wiek; // na jakim poziomie skacze ta osoba
   const pub=r=>({t:'law:room',code:r.code,host:r.host,state:r.state,wiek:r.wiek,rowno:r.rowno!==false,ziarno:r.ziarno,nr:r.nr,od:r.od,teraz:teraz(),wyn:r.wyn,players:r.players.map(p=>({id:p.id,name:p.name,av:p.av,gr:p.gr||'',wiek:wg(r,p),zw:p.zw,on:!!p.c,...stan(p)}))});
   const sync=r=>{const o=pub(r);r.players.forEach(p=>{if(p.c)send(p.c,{...o,you:p.id,zle:p.b?[...p.b.zle]:[]})})};
   const find=c=>{const r=c.lawroom;if(!r)return null;const p=r.players.find(p=>p.c===c);return p?{r,p}:null};
+  const gotowy=p=>p.meta!=null||p.b.odpadl; // już na wyspie albo bez żyć: na tej planszy nic więcej nie zrobi
   const trwa=r=>r.state==='gra'||r.state==='tablica';
   function sprzatnij(r){clearTimeout(r.timer);r.players.forEach(q=>clearTimeout(q.t));rooms.delete(r.code)}
   function drop(r,p){
@@ -35,7 +36,7 @@ module.exports=function(H,cfg){
   const skacze=(r,p)=>r.od+S.czasPokazu(p.b.p,wg(r,p));
   function idz(r){
     clearTimeout(r.timer);if(r.state!=='gra')return;const n=teraz(),z=r.players.filter(p=>p.c);
-    if(!r.koniec){if(z.length&&z.every(p=>p.meta!=null))r.koniec=n+T.oklaski;else if(r.pierw&&n>=r.pierw+T.ostatni)r.koniec=n}
+    if(!r.koniec){if(z.length&&z.every(gotowy))r.koniec=n+T.oklaski;else if(r.pierw&&n>=r.pierw+T.ostatni)r.koniec=n}
     if(r.koniec&&n>=r.koniec)return podlicz(r);
     r.timer=setTimeout(()=>idz(r),Math.max(20,r.koniec?r.koniec-n:r.pierw?r.pierw+T.ostatni-n:5000));
   }
@@ -63,14 +64,14 @@ module.exports=function(H,cfg){
       if(c.lawroom&&c.lawroom!==r)leave(c,true);
       if(!r){r={code:code(),host:null,state:'lobby',players:[],wiek:wiekOk(m.wiek)?m.wiek:'maly',ziarno:0,nr:0,od:0,pl:{},wyn:[],pierw:0,koniec:0,timer:0};rooms.set(r.code,r)}
       return join(r,c,m)}
-    const f=find(c);if(!f)return;const {r,p}=f,host=r.host===p.id,gra=r.state==='gra'&&m.nr===r.nr&&p.b&&p.meta==null;
+    const f=find(c);if(!f)return;const {r,p}=f,host=r.host===p.id,gra=r.state==='gra'&&m.nr===r.nr&&p.b&&!gotowy(p);
     switch(m.t){
       case 'law:opcje':if(host&&!trwa(r)&&wiekOk(m.wiek)){r.wiek=m.wiek;sync(r)}break;
       case 'law:zw':if(!trwa(r)&&wolne(r,p).includes(m.zw)){p.zw=m.zw;sync(r)}break;
       case 'law:start':if(!host||trwa(r))break;if(r.players.filter(q=>q.c).length<2){send(c,{t:'law:err',msg:'Potrzeba dwóch telefonów.'});break}start(r);break;
       case 'law:skok':{if(!gra)break;if(teraz()<skacze(r,p)-T.zapas){send(c,{t:'law:nie',nr:r.nr,...stan(p),zle:[...p.b.zle]});break}
-        const e=m.w===p.b.w+1?p.b.skok(m.c):null;if(!e){send(c,{t:'law:nie',nr:r.nr,...stan(p),zle:[...p.b.zle]});break}if(e.meta){p.b.dom();p.meta=teraz()-r.od;r.pierw=r.pierw||teraz()}bc(r,{t:'law:st',nr:r.nr,...stan(p)});if(e.meta)idz(r);break}
-      case 'law:zlap':if(gra&&S.WIEK[wg(r,p)].lapie&&p.b.zlapany())bc(r,{t:'law:st',nr:r.nr,...stan(p)});break;
+        const e=m.w===p.b.w+1?p.b.skok(m.c):null;if(!e){send(c,{t:'law:nie',nr:r.nr,...stan(p),zle:[...p.b.zle]});break}if(e.meta){p.b.dom();p.meta=teraz()-r.od;r.pierw=r.pierw||teraz()}bc(r,{t:'law:st',nr:r.nr,...stan(p)});if(gotowy(p))idz(r);break}
+      case 'law:zlap':if(gra&&S.WIEK[wg(r,p)].lapie&&p.b.zlapany()){bc(r,{t:'law:st',nr:r.nr,...stan(p)});if(gotowy(p))idz(r)}break;
       case 'law:lobby':if(host&&r.state==='wynik'){r.state='lobby';sync(r)}break;
       case 'law:leave':leave(c,true);break;
     }

@@ -44,6 +44,8 @@ Labirynt Jeżyka (`site/labirynt.js`, `site/labirynt.css`, `site/labirynt-silnik
 - Przewodnik (2–4 telefony): serwer wysyła numer labiryntu i kroki jeżyka, sprawdza drogę i pilnuje zmiany ról. Testy: `node --test server/labirynt.test.js`.
 
 Podłoga to lawa (`site/lawa.js`, `site/lawa.css`, `site/lawa-silnik.js`, `server/lawa.js`): kamienie zapalają się po kolei i gasną, dziecko z pamięci skacze po nich na wyspę, a z tyłu płynie lawa. Link: `?g=law`, zaproszenie: `?room=KOD&g=law`.
+- Trzy życia (`ZYCIA`): każdy zły kamień i każde złapanie przez lawę zabiera jedno i rozpędza lawę (`TEMPO`). W grze solo życia są na całą grę, na kilku telefonach trzy na każdą planszę.
+- Płynącą lawę rysuje na karcie graficznej `site/lawa-ogien.js` (WebGL 2); bez niej gra używa `lawa1.webp` i `lawa2.webp`. Kamienie, wyspy i skarb to rendery z Blendera, skrypty są w `narzedzia/lawa/`.
 - Drogi, wielkość plansz, tempo świecenia i prędkość lawy dla każdego wieku są w `WIEK` w `lawa-silnik.js`. Telefon i serwer liczą drogę z tego samego ziarna.
 - Na kilku telefonach (2–6) serwer sprawdza każdy skok; lawę liczy telefon. Nagrania: `site/audio/lawa/`. Testy: `node --test server/lawa.test.js`.
 
