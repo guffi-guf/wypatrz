@@ -69,7 +69,7 @@ Wiek gracza (`site/wiek.js`, `server/wiek.js`): wpisuje się go w profilu, zosta
 | Wyścig | pytania dla swojej grupy i trochę mocniejszy rozpęd młodszych |
 | Lawa | długość drogi i czas pokazu |
 
-Na górze mapy stoi królik (`#mKrol`): model 3D zrobiony w Higgsfield, zamieniony na arkusz 80 klatek `site/img/mapa/krolik_ruch.webp` (stoi, macha, skacze). Po dotknięciu podskakuje i wita się głosem z `site/audio/mapa/`. Ten sam model jest królikiem w Lawie, Wyścigu i Odbij bombę!; model, miny (smutna i zamknięte oczy) i skrypty do robienia póz leżą w `narzedzia/krolik/`.
+Królik, który do 31.12.2026 witał dzieci na mapie wysp, jest zdjęty ze strony; jego klatki i głosy czekają w `narzedzia/krolik/mapa/`, a kod jest w historii (commit 6501d01). Ten sam model 3D jest królikiem w grach; model, miny i skrypty do robienia póz leżą w `narzedzia/krolik/`.
 
 Mapa jest dłuższa niż ekran i się przewija. Nowa wyspa to kolejny przycisk w `site/index.html` z miejscem `--x --y` (pion) i `--X --Y` (poziom), kształt dotyku i większe `--H` w `site/mapa.css`.
 
@@ -78,3 +78,5 @@ Ranking graczy: `GET /api/ranking?g=razem|szukaj|pary|quiz|kal|puz|wie|tra|kro|m
 ## Zwierzaki 3D w grach
 
 Wszystkie osiem zwierzaków w Wyścigu, Lawie i Odbij bombę! to modele 3D z Higgsfield zamienione na arkusze klatek. Królik jest w `narzedzia/krolik/`, reszta (lis, miś, panda, żaba, kot, pingwin, jeż) w `narzedzia/zwierzaki/`: modele `.glb`, zdziwione miny `oj_*.webp`, `ogony.py` (poprawki ogonów), `pozy7.py` z `pozy.html` (wszystkie pozy) i `wstaw7.py` (wstawienie obrazków do gier oraz położenia głów `GLZ` do `site/wyscig.js`). Skrypty mają ścieżki z komputera, na którym powstały.
+
+Te same modele są też w Królikach (`kro8.py`: pięć maści królika, garnek, marchewka, jeżyk ze słonecznikiem), Labiryncie (jeżyk idący w trzy strony), Miśku (miś z bombą), Tratwie, oknach i czajniku w Wieży oraz na wyspach mapy (`biust8.py`, `okna8.py`, `statek8.py`, `tr8.py`). Kret, ośmiorniczka, rekin, krab, rybka i lawowy stworek to obrazki w tym samym stylu 3D z Higgsfield (`postacie/`), wycięte przez `maska8.py`. `inst8.py` wstawia wszystko do gier.

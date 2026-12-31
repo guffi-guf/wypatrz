@@ -12,18 +12,19 @@ CFG={
 'zaba':dict(X,szyja=['#6fa838',.12,.09],f=[775,640,620,440],u=[779,797,307,154],gy=.19,uszy=.5),
 'kot':dict(X,szyja=['#a9a4c4',.10,.09],stopy=['#d98f9f',.22,-.44],f=[724,823,440,350],u=[735,1042,154,92],gy=.19,uszy=.37),
 'pingwin':dict(X,szyja=['#c4c4cc',.11,.09],stopy=['#e8801c',.10,-.44],f=[775,786,420,330],gy=.20,uszy=.45),
+'krolik':dict(cy=.17,hs=.33,szyja=['#d9c3a5',.10,.09],f=[775,935,445,365],u=[808,1165,175,120],gy=.055,uszy=.14,klap=[[.21,-.12,.94,-.34,1.80]],rek={k:f'rek_{k}.png' for k in('marchewka','garnek','slonecznik','bomba','bomba_cz')}),
 'jez':dict(X,szyja=['#b89468',.12,.10],kolce=[.16,.02],stopy=['#c79a6c',.10,-.44],f=[775,896,400,310],u=[775,1068,154,92],gy=.18,uszy=.40,zawsze='rad',S=258)}
 class Q(http.server.SimpleHTTPRequestHandler):
     def __init__(s,*a,**k): super().__init__(*a,directory=D,**k)
     def log_message(s,*a): pass
 class Sc:
-    def __init__(s,z): s.z=z
+    def __init__(s,z,dod={},rek={},strona='pozy.html',**kw): s.z=z; s.dod=dod; s.rek=rek; s.str=strona; s.kw=kw
     def __enter__(s):
         s.s=http.server.ThreadingHTTPServer(('127.0.0.1',0),Q); threading.Thread(target=s.s.serve_forever,daemon=True).start(); s.p=sync_playwright().start()
         s.b=s.p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']); g=s.g=s.b.new_page(); g.on('pageerror',lambda e:print('BLAD',e)); g.on('console',lambda m:print('K',m.text[:600]) if m.type=='error' else None)
         g.route('**/three@0.147.0/**',lambda r:r.fulfill(path='/tmp/tri/node_modules/three/'+r.request.url.split('three@0.147.0/')[1],content_type='text/javascript'))
-        m={'oj':f'oj_{s.z}.png'}; m.update({'rad':'rad_jez.png'} if s.z=='jez' else {}); c=dict(CFG[s.z],glb=s.z+'_p.glb',miny=m)
-        g.goto(f'http://127.0.0.1:{s.s.server_port}/pozy.html#'+urllib.parse.quote(json.dumps(c))); print(s.z,g.evaluate('gotowe')); return s
+        m={'oj':f'oj_{s.z}.png'}; m.update({'rad':'rad_jez.png'} if s.z=='jez' else {}); m.update(s.dod); c=dict(CFG[s.z],glb=s.z+'_p.glb',miny=m,**s.kw); c.setdefault('rek',{k:f'rek_{k}.png' for k in s.rek})
+        g.goto(f'http://127.0.0.1:{s.s.server_port}/'+s.str+'#'+urllib.parse.quote(json.dumps(c))); print(s.z,g.evaluate('gotowe')); return s
     def __exit__(s,*a): s.b.close(); s.p.stop()
     def r(s,**o): d=s.g.evaluate('o=>poza(o)',o); return zm(ob(d['png']),o['w'],o['h']),d['g']
 def rob(z):
@@ -54,4 +55,5 @@ def rob(z):
     for i in range(4): m=L.crop((i*300,0,i*300+300,440)).resize((150,220),Image.LANCZOS); R.paste(m,(1440+i%2*150,i//2*220),m)
     for i in range(2): m=T[i].resize((150,150),Image.LANCZOS); R.paste(m,(1440+i*150,520),m)
     R.save(f'{D}/{z}_pod.png')
-for z in sys.argv[1:]: rob(z)
+if __name__=='__main__':
+    for z in sys.argv[1:]: rob(z)

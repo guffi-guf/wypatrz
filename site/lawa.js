@@ -105,9 +105,9 @@ function fala(U,o,n){ // goniąca lawa z Lawkiem na czele
   else{G.mx+=(G.ax-G.mx)*.03;for(let i=0;i<=k;i++){const x=vw*i/k;gor.push([x,e+Math.sin(x*.021+n*.0031)*7+Math.sin(x*.05-n*.0024)*4])}}
   const sc=()=>{X.beginPath();gor.forEach((p,i)=>i?X.lineTo(p[0],p[1]):X.moveTo(p[0],p[1]))};
   const gl=U.poz?X.createLinearGradient(e+46,0,e,0):X.createLinearGradient(0,e-46,0,e);gl.addColorStop(0,'rgba(255,214,70,0)');gl.addColorStop(1,'rgba(255,214,70,.75)');X.fillStyle=gl;if(U.poz)X.fillRect(e-4,0,50,vh);else X.fillRect(0,e-46,vw,50);
-  if(jest(M)&&!U.poz)X.drawImage(M,ogr(G.mx,mw*.42,vw-mw*.42)-mw/2,e-mw*.47+b+zn*mw*.75,mw,mw*340/480);
+  if(jest(M)&&!U.poz)X.drawImage(M,ogr(G.mx,mw*.42,vw-mw*.42)-mw/2,e-mw*.50+b+zn*mw*.78,mw,mw*430/480);
   sc();if(U.poz){X.lineTo(-90,vh);X.lineTo(-90,0)}else{X.lineTo(vw,vh+90);X.lineTo(0,vh+90)}X.closePath();lawaTlo(1,.62,U.poz?e+Math.sin(n*.0007)*14:n*.012,U.poz?n*.012:e+Math.sin(n*.0007)*14);X.fill();
-  if(jest(M)&&U.poz)X.drawImage(M,e-mw*.80-zn*mw*.8,ogr(G.my,g_(U)-vh*.30,vh-mw*.30)-mw*.44+b,mw,mw*340/480);
+  if(jest(M)&&U.poz)X.drawImage(M,e-mw*.80-zn*mw*.8,ogr(G.my,g_(U)-vh*.30,vh-mw*.30)-mw*.52+b,mw,mw*430/480);
   sc();X.lineJoin='round';X.strokeStyle='#ff7a14';X.lineWidth=11;X.stroke();X.strokeStyle='#fff3a0';X.lineWidth=5;X.stroke();X.restore();
 }
 function gdzieZw(U,n){ // {x, y, poza, h, kat, sx, cx, cy – punkt na ziemi}

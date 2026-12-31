@@ -4,7 +4,7 @@
    U kogo wybuchnie, temu telefon czyta na głos śmieszne zadanie (misiek-zadania.js, nagrania w audio/misiek/). Serwer: server/misiek.js.
    Otwieranie: Misiek.wejdz(''). Korzysta z funkcji z index.html i mapa.js: $, esc, avImg, avSel, wsUrl, lsSet, mName, openProf, modal, STATS, commit. */
 window.Misiek=(()=>{
-const D=document,Q=s=>D.querySelector(s),ZAD=window.MISIEK_ZADANIA,IMG='img/misiek/',LONT=26,MW=580,MH=640,LX=352/580,LY=293/640; // LX, LY – koniec lontu na obrazku
+const D=document,Q=s=>D.querySelector(s),ZAD=window.MISIEK_ZADANIA,IMG='img/misiek/',LONT=26,MW=580,MH=640,LX=342/580,LY=408/640; // LX, LY – koniec lontu na obrazku
 const ik={glos:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L13 19V5L7.500 9.500z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round"/></svg>',
   ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 12.500l5 5L19.500 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   inne:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.500 12a7.500 7.500 0 1 1-2.300-5.400M19.500 3v4.500H15" fill="none" stroke="currentColor" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/></svg>'};

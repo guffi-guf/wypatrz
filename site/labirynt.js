@@ -171,9 +171,9 @@ function rysuj(dt){
   // ślady łapek podpowiadają, dokąd iść, gdy dziecko długo stoi
   if(G.rola==='sam'&&G.stan==='gra'&&!kret&&G.q<0&&n-bez>(m.wiek==='maly'?4500:11000)){const t=(S.trasa(m,H.a,m.meta)||[]).slice(1,5).filter(q=>G.odk.has(q));t.forEach((q,j)=>{const a=.5+.5*Math.sin(n*.006-j*1.1);X.globalAlpha=.25+.6*a;for(const s of[-1,1]){kolo(sx(q)+s*k*.10,sy(q)+s*k*.07,k*.055,'#a8652f')}});X.globalAlpha=1}
   tabliczki(n);
-  if(kret&&kret.t){const t=(n-kret.t)/1000,u=ogr(t*5,0,1),e=1+.25*Math.sin(u*Math.PI),zn=kret.wraca?ogr((n-kret.wraca-250)/260,0,1):0,i=O['k_'+kret.r],s=k*1.36*u*e*(1-zn);if(jest(i)&&s>1)X.drawImage(i,sx(kret.c)-s/2,sy(kret.c)+k*.30-s*.92+Math.sin(n*.02)*k*.012,s,s)}
+  const rysKr=()=>{if(kret&&kret.t){const t=(n-kret.t)/1000,u=ogr(t*5,0,1),e=1+.25*Math.sin(u*Math.PI),zn=kret.wraca?ogr((n-kret.wraca-250)/260,0,1):0,i=O['k_'+kret.r],s=k*1.36*u*e*(1-zn);if(jest(i)&&s>1)X.drawImage(i,sx(kret.c)-s/2,sy(kret.c)+k*.30-s*.92+Math.sin(n*.02)*k*.012,s,s)}},krPrzod=!!(H&&kret&&sy(kret.c)>H.y+1);if(!krPrzod)rysKr(); // kret poniżej jeżyka wychodzi przed niego, żeby było widać jego minę
   if(G.rola==='mapa'&&przed&&H){const q=(n*.0011)%1;X.lineWidth=k*.07;X.strokeStyle='#ffd21f';for(const w of[q,(q+.5)%1]){X.globalAlpha=1-w;X.beginPath();X.ellipse(H.x,H.y+k*.06,k*(.34+.42*w),k*(.28+.36*w),0,0,7);X.stroke()}X.globalAlpha=1} // przewodnik od razu widzi, gdzie jest jeżyk
-  if(H)rysJez(n);czastki(dt);
+  if(H)rysJez(n);if(krPrzod)rysKr();czastki(dt);
   if(G.rola==='idzie'&&G.stan==='gra')mgla(n);
   // jabłka lecą do licznika
   X.setTransform(dpr,0,0,dpr,0,0);const cj=Q('#laJ').getBoundingClientRect(),cx=cj.left-R.getBoundingClientRect().left+22,cy=cj.top+cj.height/2;naz=naz.filter(o=>{const q=(n-o.t)/620;if(q<0)return true;if(q>=1)return false;const e=q*q*(3-2*q),x=(o.x-kamX)+(cx-(o.x-kamX))*e,y=(o.y-kamY)+(cy-(o.y-kamY))*e-Math.sin(q*Math.PI)*46;jablko(x,y,k*.42*(1-.35*q));return true});}
