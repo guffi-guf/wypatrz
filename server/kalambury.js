@@ -7,7 +7,7 @@ const WORDS=require('./kalambury-hasla.js');
 const W=require('./wiek.js');
 /* gdy każdy gra według wieku: ile obrazków do wyboru i ile z nich bardzo podobnych */
 const WYB={maly:{n:4,pod:0},sredni:{n:6,pod:2},duzy:{n:8,pod:7},dorosly:{n:12,pod:11}};
-const MAXP=6,OPTS=8,SIZE=1000,COLORS=20,WIDTHS=3,BRUSHES=8,PATTERNS=8,MAX_FILLS=60,MAX_STROKES=600,MAX_COORDS=80000;
+const MAXP=6,OPTS=8,SIZE=1000,COLORS=20,WIDTHS=3,BRUSHES=16,KSZT=[24,31],PATTERNS=8,MAX_FILLS=60,MAX_STROKES=600,MAX_COORDS=80000;
 const TIMES={pick:15000,draw:60000,hint:30000,show:7000,lock:5000,away:12000,empty:25000,gone:180000};
 
 /* ---------- sprawdzanie odpowiedzi ---------- */
@@ -135,6 +135,9 @@ module.exports=function(H,cfg){
     }else if(m.t==='kal:w'){ // wiaderko ze wzorem u
       const x=num(m.x),y=num(m.y);if(x===null||y===null||!ile(m.c,COLORS)||!ile(m.u,PATTERNS)||r.ops.length>=MAX_STROKES||r.ops.filter(o=>o.t==='w').length>=MAX_FILLS)return;
       const o={t:'w',c:m.c,u:m.u,x,y};r.ops.push(o);bc(r,{t:'kal:o',o},p);
+    }else if(m.t==='kal:z'){ // kształt nr n (stworek-naklejki.js, ST) w rozmiarze g; obrazkowych stempli tu nie ma, bo byłyby gotową odpowiedzią
+      const x=num(m.x),y=num(m.y);if(x===null||y===null||!ile(m.c,COLORS)||!ile(m.g,WIDTHS)||!Number.isInteger(m.n)||m.n<KSZT[0]||m.n>KSZT[1]||r.ops.length>=MAX_STROKES)return;
+      const o={t:'s',n:m.n,c:m.c,g:m.g,x,y,r:0};r.ops.push(o);bc(r,{t:'kal:o',o},p);
     }else if(m.t==='kal:p'){
       if(!last||!last.p||!Array.isArray(m.p)||m.p.length%2||m.p.length>400||r.coords>MAX_COORDS)return;
       const q=m.p.map(num);if(!q.length||q.includes(null))return;
@@ -187,7 +190,7 @@ module.exports=function(H,cfg){
       case 'kal:start':if(p&&r.host===p.id&&r.state==='lobby'){if(here(r).length<2)send(c,{t:'err',msg:'Potrzeba przynajmniej dwóch graczy.'});else start(r)}break;
       case 'kal:pick':if(p&&r.phase==='pick'&&p.id===r.drawer&&Number.isInteger(m.k)&&r.choices[m.k])pick(r,m.k);break;
       case 'kal:guess':if(p)guess(r,p,m);break;
-      case 'kal:s':case 'kal:w':case 'kal:p':case 'kal:u':case 'kal:x':if(p)paint(r,p,m);break;
+      case 'kal:s':case 'kal:w':case 'kal:z':case 'kal:p':case 'kal:u':case 'kal:x':if(p)paint(r,p,m);break;
       case 'kal:leave':drop(c,true);break;
     }
   }

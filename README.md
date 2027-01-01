@@ -7,7 +7,7 @@ Kalambury online (`server/kalambury.js`, `site/kalambury.js`, `site/kalambury.cs
 zgadywanie obrazkami albo pisaniem. Hasła to 324 obrazki z `site/img/kal`,
 opisanych w `server/kalambury-hasla.js` (hasło, obrazek, inne odpowiedzi, obrazki o podobnym kształcie).
 Podobieństwo kształtów liczy `python3 narzedzia/podobne.py`; uruchom go po dodaniu obrazków. Gra daje do wyboru hasło i 7 najbardziej podobnych. Trzy trudniejsze zestawy po 8 obrazków (kto na czym jedzie, co robi miś, domki różniące się szczegółem; obrazki z Canva) mają odpowiedzi ułożone ręcznie i trafiają się co trzecią turę. Testy: `node --test server/kalambury.test.js`.
-- Rysowanie: ten sam silnik co w „Śmiesznym stworku” (`site/stworek-rys.js`, `zrobRys(1000,1000,…)`): 8 pędzli, 8 wzorów wiaderka, 20 kolorów, gumka. Każdy ruch to jedna pozycja na liście (kreska, gumka, wiaderko, czysta kartka), serwer tylko je sprawdza i przekazuje, a każdy telefon rysuje sam.
+- Rysowanie: ten sam silnik co w „Śmiesznym stworku” (`site/stworek-rys.js`, `zrobRys(1000,1000,…)`): 16 pędzli, 8 wzorów wiaderka, 20 kolorów, 8 kształtów (koło, kwadrat, serce…), gumka. Obrazkowych stempli ze Stworka tu nie ma, bo byłyby gotową odpowiedzią. Każdy ruch to jedna pozycja na liście (kreska, gumka, wiaderko, czysta kartka), serwer tylko je sprawdza i przekazuje, a każdy telefon rysuje sam.
 - Głos: `site/audio/kal/<numer obrazka>.mp3` i zdania obok. Hasło czytamy dopiero po turze, żeby nikt w pokoju go nie podsłuchał. Po dodaniu obrazków uruchom `narzedzia/kalambury/nagraj_kal.py`.
 - Galeria rysunków na koniec gry jest tylko w pamięci telefonu i znika po wyjściu.
 
@@ -99,7 +99,7 @@ Te same modele są też w Królikach (`kro8.py`: pięć maści królika, garnek,
 Śmieszny stworek (`site/stworek.js`, `site/stworek-rys.js`, `site/stworek-naklejki.js`, `site/stworek-nazwy.js`, `site/stworek.css`, `server/stworek.js`): każdy rysuje jedną część stworka (głowa, brzuch, nogi) i widzi tylko brzeg poprzedniej, a na końcu części się sklejają. Link: `?g=stw`, zaproszenie: `?room=KOD&g=stw`.
 - `stworek-rys.js`: kartka 900×720, kreski, wiaderko, naklejki, wycinanie z białym brzegiem (`zloz`) i taniec (`stwor`). Kropki na zgięciu (`styk`) pokazują, gdzie ma się zacząć następna część.
 - Na kilku telefonach (2–6) powstaje tyle stworków, ile jest dzieci. Serwer trzyma rysunki tylko w pamięci i tylko do końca gry; przyjmuje wyłącznie obrazki webp, png albo jpeg z maską png (tak wysyła iPhone) do 110 000 znaków.
-- Malowanie: 8 pędzli (`PEDZLE`) i 8 wzorów do wiaderka (`WZORY`) w `stworek-rys.js`, 20 kolorów (`KOL`), 90 nakładek na półkach `KAT` w `stworek-naklejki.js`; nakładkę można przemalować na dowolny kolor.
+- Malowanie: 16 pędzli (`PEDZLE`) i 8 wzorów do wiaderka (`WZORY`) w `stworek-rys.js`, 20 kolorów (`KOL`), 148 nakładek na półkach `KAT` i 32 stemple `ST` (24 obrazki, 8 konturów) w `stworek-naklejki.js`; nakładkę można przemalować na dowolny kolor. Numery pędzli i stempli są zapisane w ruchach, więc nowe dopisuj na końcu, a ich liczbę popraw też w `server/kalambury.js`.
 - „Znana postać”: `stworek-postacie.js` ma listę imion, które losuje gospodarz. Gra podaje samo imię i nie pokazuje obrazka postaci. Nową postać dopisz na końcu i nagraj `p{numer}.mp3` oraz `w{numer}.mp3` (`narzedzia/stworek/nagraj_pos.py`).
 - Nagrania: `site/audio/stworek/` (40 imion `n{numer}.mp3`). Testy: `node --test server/stworek.test.js`.
 
