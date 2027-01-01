@@ -3,7 +3,7 @@ const test=require('node:test'),assert=require('node:assert/strict'),fs=require(
 const S=path.join(__dirname,'../site/'),znak=c=>JSON.stringify([c.obr,c.txt,c.ile,c.plama,c.cien,c.pol,c.s,c.ksz,c.zeg]);
 test('każda plansza ma tyle par, ile trzeba, i żadna karta się nie powtarza',()=>{
   for(const w of Object.keys(P.ILEK))for(const[k,R]of Object.entries(P.ROD))if(R.poz.includes(w))for(let z=1;z<150;z++){const n=3+z%4;if(w==='maly'&&n>4||w==='sredni'&&n>5)continue;const p=P.plansza(k,w,n,z*7919);assert.equal(p.pary.length,n,`${k} ${w} ${n}`);
-    const L=new Set(p.pary.map(x=>znak(x[0]))),Q=new Set(p.pary.map(x=>znak(x[1])));assert.equal(L.size,n,k);assert.equal(Q.size,n,k);assert.deepEqual([...p.prawe].sort(),[...Array(n).keys()])}});
+    const L=new Set(p.pary.map(x=>znak(x[0]))),Q=new Set(p.pary.map(x=>znak(x[1])));assert.equal(L.size,n,k);assert.equal(Q.size,n,k);assert.deepEqual([...p.prawe].sort(),[...Array(n).keys()]);assert.ok(p.prawe.filter((x,i)=>x===i).length<2,'za dużo par naprzeciwko siebie')}});
 test('działania i liczenie się zgadzają, a wynik jest tylko jeden',()=>{
   for(const w of['sredni','duzy'])for(let z=1;z<300;z++)for(const[a,b]of P.plansza('dod',w,5,z).pary){const[x,o,y]=a.txt.split(' ');assert.equal(o==='+'?+x+ +y:o==='·'?x*y:x-y,b.txt);assert.ok(b.txt>0)}
   for(let z=1;z<200;z++)for(const[a,b]of P.plansza('ile','sredni',5,z).pary)assert.equal(a.txt,b.ile)});
