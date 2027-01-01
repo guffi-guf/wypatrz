@@ -10,8 +10,6 @@ $('#mSzukaj').onclick=()=>mapa(false);
 $('#mPary').onclick=()=>openPw('');
 $('#mQuiz').onclick=()=>qOpen('solo');
 $('#mKal').onclick=()=>openKw('');
-$('#mPuz').onclick=()=>Puzzle.otworz();
-Puzzle.naKoniec=n=>{STATS.puzPts+=n;commit();return '+'+n+' pkt'}; // 1 punkt za kawałek, dopiero po ułożeniu całości
 $('#mWie').onclick=()=>Wieza.otworz();
 Wieza.naKoniec=(pkt,pietra,idealne)=>{const p=Math.floor(pietra/2)+idealne;STATS.wiePts+=p;commit();return '+'+p+' pkt'}; // 1 punkt za 2 piętra i 1 za idealne trafienie
 $('#mTra').onclick=()=>Tratwa.otworz();
@@ -63,9 +61,9 @@ const mBuild=buildMenu;buildMenu=function(){const b=$('#boards'),x=b.scrollLeft;
 mapa(!(ST.mode==='online'&&RC.value));
 
 /* ranking graczy: wszystkie gry razem albo każda osobno */
-const RTAB={razem:'Razem',szukaj:'Szukaj',pary:'Pary',quiz:'Quiz',kal:'Kalambury',puz:'Puzzle',wie:'Wieża',tra:'Tratwa',kro:'Króliki',mis:'Misiek',bom:'Odbij bombę!',lab:'Labirynt',wys:'Wyścig',law:'Lawa',lac:'Połącz',stw:'Stworek',ska:'Skarb',lin:'Lina'};
+const RTAB={razem:'Razem',szukaj:'Szukaj',pary:'Pary',quiz:'Quiz',kal:'Kalambury',wie:'Wieża',tra:'Tratwa',kro:'Króliki',mis:'Misiek',bom:'Odbij bombę!',lab:'Labirynt',wys:'Wyścig',law:'Lawa',lac:'Połącz',stw:'Stworek',ska:'Skarb',lin:'Lina'};
 // miniatury do wyboru gry w rankingu: te same wyspy co na mapie, więc dziecko wybiera po obrazku
-const RMIN={szukaj:'szukaj',pary:'pary',quiz:'quiz',kal:'kalambury',puz:'puzzle',wie:'wieza',tra:'tratwa',kro:'kroliki',mis:'misiek',bom:'bomba',lab:'labirynt',wys:'wyscig',law:'lawa',lac:'polacz',stw:'stworek',ska:'skarb',lin:'lina'};
+const RMIN={szukaj:'szukaj',pary:'pary',quiz:'quiz',kal:'kalambury',wie:'wieza',tra:'tratwa',kro:'kroliki',mis:'misiek',bom:'bomba',lab:'labirynt',wys:'wyscig',law:'lawa',lac:'polacz',stw:'stworek',ska:'skarb',lin:'lina'};
 const rMin=k=>`<span class="rmin">${RMIN[k]?`<img src="img/mapa/${RMIN[k]}.webp" alt="">`:$('#mRan svg').outerHTML}</span>`;
 const rRow=r=>`<div class="rrow m${r.m}${r.ja?' ja':''}"><i>${r.m}</i>${avImg(r.av)}<span>${esc(r.n)}${r.ja?' (Ty)':''}</span><b>${r.p} pkt</b></div>`;
 let rTok=0;
@@ -73,7 +71,7 @@ async function openRank(g){
   const tok=++rTok;
   if(!$('#modal').classList.contains('on')||!$('#rLst'))modal('Ranking',`<button type="button" class="rwyb" id="rWyb" aria-expanded="false" aria-controls="rPol"></button><div class="rpol" id="rPol"><div class="rtab">${Object.entries(RTAB).map(([k,n])=>`<button type="button" data-g="${k}">${rMin(k)}<b>${n}</b></button>`).join('')}</div></div><div id="rLst"></div>
    ${ACC?'':'<button type="button" class="rkon" id="rKon">Załóż konto i dołącz do rankingu</button>'}
-   <details class="rza"><summary>Za co są punkty?</summary><ul><li>Szukaj: 1 za znalezioną rzecz, 2 za wygraną rundę Online</li><li>Pary: 2 za każdą parę</li><li>Quiz: 3 za dobrą odpowiedź, a Online 6 dla najszybszego</li><li>Kalambury: 5 za każdy punkt, liczone na koniec gry</li><li>Puzzle: 1 za każdy kawałek, gdy ułożysz cały obrazek</li><li>Wieża: 1 za każde 2 piętra i 1 za idealne trafienie, a Online jeszcze 5 za wygraną</li><li>Tratwa: za gwiazdkę 1 na Łatwym, 2 na Średnim, 3 na Trudnym, a Online tyle, ile punktów w rejsie, i jeszcze 5 za wygraną</li><li>Króliki: 1 za każde 5 punktów w grze, a Online jeszcze 5 za wygraną</li><li>Misiek: 2, gdy wybuchnie u kogoś innego, i 1 za zrobione zadanie</li><li>Odbij bombę!: 1 za każde 2 odbicia w grze z innymi, 10 za wygraną i 5 za drugie miejsce</li><li>Labirynt: 1 za każde 2 jabłka</li><li>Wyścig: 1 za dobrą odpowiedź (najwyżej 15) i jeszcze 6, 4 albo 2 za miejsce na podium</li><li>Lawa: 1 za każdą gwiazdkę, a na kilku telefonach jeszcze 6, 4 albo 2 za pierwsze trzy miejsca</li><li>Połącz: 1 za każdą gwiazdkę</li><li>Stworek: na kilku telefonach 5 za grę i 3 za każde serduszko dla stworka, którego rysujesz</li><li>Skarb: 1 za każdy znaleziony skarb, a na kilku telefonach 2 za każdy skarb w Twojej skrzyni</li><li>Lina: 1 za dobrą odpowiedź (najwyżej 15) i 5 za wygraną drużyny</li></ul></details>`);
+   <details class="rza"><summary>Za co są punkty?</summary><ul><li>Szukaj: 1 za znalezioną rzecz, 2 za wygraną rundę Online</li><li>Pary: 2 za każdą parę</li><li>Quiz: 3 za dobrą odpowiedź, a Online 6 dla najszybszego</li><li>Kalambury: 5 za każdy punkt, liczone na koniec gry</li><li>Wieża: 1 za każde 2 piętra i 1 za idealne trafienie, a Online jeszcze 5 za wygraną</li><li>Tratwa: za gwiazdkę 1 na Łatwym, 2 na Średnim, 3 na Trudnym, a Online tyle, ile punktów w rejsie, i jeszcze 5 za wygraną</li><li>Króliki: 1 za każde 5 punktów w grze, a Online jeszcze 5 za wygraną</li><li>Misiek: 2, gdy wybuchnie u kogoś innego, i 1 za zrobione zadanie</li><li>Odbij bombę!: 1 za każde 2 odbicia w grze z innymi, 10 za wygraną i 5 za drugie miejsce</li><li>Labirynt: 1 za każde 2 jabłka</li><li>Wyścig: 1 za dobrą odpowiedź (najwyżej 15) i jeszcze 6, 4 albo 2 za miejsce na podium</li><li>Lawa: 1 za każdą gwiazdkę, a na kilku telefonach jeszcze 6, 4 albo 2 za pierwsze trzy miejsca</li><li>Połącz: 1 za każdą gwiazdkę</li><li>Stworek: na kilku telefonach 5 za grę i 3 za każde serduszko dla stworka, którego rysujesz</li><li>Skarb: 1 za każdy znaleziony skarb, a na kilku telefonach 2 za każdy skarb w Twojej skrzyni</li><li>Lina: 1 za dobrą odpowiedź (najwyżej 15) i 5 za wygraną drużyny</li></ul></details>`);
   const W=$('#rWyb'),pol=o=>{$('#rPol').classList.toggle('on',o);W.setAttribute('aria-expanded',o)};
   W.innerHTML=`${rMin(g)}<b>${RTAB[g]}</b><span class="rstr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></span>`;
   W.setAttribute('aria-label',RTAB[g]+', wybierz inną grę');W.onclick=()=>pol(W.getAttribute('aria-expanded')!=='true');

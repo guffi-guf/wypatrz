@@ -16,7 +16,7 @@ Quiz (`site/quiz.js`, `server/quizdata.js`): 300 pytań o bajki. Malowane obrazk
 
 Dźwięk (`site/dzwiek.js`): jeden wspólny AudioContext dla wszystkich gier, budzony przy każdym dotknięciu (iPhone sam go wstrzymuje), i typ „playback”, żeby głos było słychać także w trybie cichym iPhone’a. Gry dalej piszą `new AudioContext()` i dostają ten wspólny; nie wolno go zamykać.
 
-Puzzle (`site/puzzle.js`, `site/puzzle.css`): obrazek 3:4 (1200×1600) pocięty na 24, 48 albo 96 kawałków. Nowy obrazek: plik w `site/img/puzzle/`
+Puzzle (`site/puzzle.js`, `site/puzzle.css`) – **od 1.01.2027 zdjęte ze strony, ale zachowane** (pliki, obrazki, wyspa `site/img/mapa/puzzle.webp` i zdobyte punkty; ostatnia wersja z wyspą na mapie: `30f4d32`. Żeby wróciły: `<link>` i `<script>` puzzli oraz przycisk `mPuz` w `index.html`, obsługa i `naKoniec` w `mapa.js`, `puz` w `RTAB` i `RMIN`, punkt w „Za co są punkty?”. Mozaika bierze z nich listę obrazków): obrazek 3:4 (1200×1600) pocięty na 24, 48 albo 96 kawałków. Nowy obrazek: plik w `site/img/puzzle/`
 i wiersz w `OBR`. Postęp zapisuje się w przeglądarce; po ułożeniu całości 1 punkt za kawałek idzie do rankingu.
 
 Wieża (`site/wieza.js`, `site/wieza.css`, obrazki w `site/img/wieza/`): cegły spadają ze sznura, a krzywa wieża się przewraca.
