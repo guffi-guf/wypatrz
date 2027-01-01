@@ -15,6 +15,8 @@ const norm=s=>String(s==null?'':s).toLowerCase().replace(/ł/g,'l').normalize('N
 const answers=w=>[w[0],...(w[2]||[])].map(norm);
 const BY=new Map(WORDS.map(w=>[w[0],w])),alike=w=>w[3].map(x=>BY.get(x)); // od najbardziej podobnego kształtem (liczy narzedzia/podobne.py)
 const KNOWN=new Set(WORDS.flatMap(answers));
+/* trudniejsze zestawy: kto na czym jedzie, co robi miś, domki różniące się szczegółem. Co trzecia tura jest z nich, a maluch ich nie rysuje. Domków nie da się odgadnąć z pisania */
+const BAZA=WORDS.filter(w=>!w[4]),ZESTAWY=[...new Set(WORDS.map(w=>w[4]).filter(Boolean))],TYLKO_OBRAZKI=['domek'];
 function dist(a,b){ // liczba literówek (też zamiana sąsiednich liter)
   const d=[...Array(a.length+1)].map((_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;
   for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){
@@ -26,7 +28,7 @@ function check(word,guess){
   const g=norm(guess).slice(0,40);if(!g)return 'nie';
   const all=answers(word),flat=s=>s.replace(/ /g,'');
   if(all.some(t=>flat(t)===flat(g)))return 'ok';
-  if(all.some(t=>t.includes(' ')&&t.split(' ').some(x=>x.length>3&&x===g)))return 'blisko';
+  if(all.some(t=>t.includes(' ')&&t.split(' ').some(x=>x.length>2&&x===g)))return 'blisko';
   if(KNOWN.has(g))return 'nie';
   let r='nie';
   for(const t of all){const n=dist(t,g),tol=t.length>=8?2:t.length>=5?1:0;if(n<=tol)return 'ok';if(t.length>=3&&n<=tol+1)r='blisko'}
@@ -68,7 +70,7 @@ module.exports=function(H,cfg){
   function opcje(r,p){
     const g=W.gr(r,p),o=r.opts[g];if(o)return o;if(!g)return r.opts['']=shuffle([r.word,...alike(r.word).slice(0,OPTS-1)]);
     const {n,pod}=WYB[g],a=alike(r.word),bl=new Set([r.word,...a]),l=[r.word,...a.slice(0,pod)];
-    while(l.length<n){const w=WORDS[rnd(WORDS.length)];if(!l.includes(w)&&(!bl.has(w)||pod))l.push(w)}
+    while(l.length<n){const w=BAZA[rnd(BAZA.length)];if(!l.includes(w)&&(!bl.has(w)||pod))l.push(w)}
     return r.opts[g]=shuffle(l);
   }
   function start(r){
@@ -76,9 +78,14 @@ module.exports=function(H,cfg){
     const order=shuffle(r.players.map(p=>p.id));r.queue=[];for(let k=0;k<r.laps;k++)r.queue.push(...order);
     sync(r);turn(r);
   }
+  function trudne(r){ // hasło z zestawu, w którym zostały jeszcze przynajmniej trzy nieużyte; w jednej grze najpierw każdy zestaw po razie
+    const d=drawer(r);if(rnd(3)||d&&W.gr(r,d)==='maly')return null;
+    const l=ZESTAWY.filter(z=>!(r.guess==='pisanie'&&TYLKO_OBRAZKI.includes(z))).map(z=>WORDS.filter(w=>w[4]===z&&!r.used.has(w[0]))).filter(w=>w.length>2),naj=Math.max(0,...l.map(w=>w.length)),k=l.filter(w=>w.length===naj);
+    if(!k.length)return null;const z=k[rnd(k.length)];return z[rnd(z.length)];
+  }
   function draft(r){ // trzy hasła o podobnym kształcie, np. trzy bałwany
-    let free=WORDS.filter(w=>!r.used.has(w[0]));if(free.length<60){r.used.clear();free=WORDS}
-    const w=free[rnd(free.length)],a=alike(w),fresh=a.filter(x=>!r.used.has(x[0])),c=[w,...shuffle((fresh.length>1?fresh:a).slice(0,3)).slice(0,2)];
+    let free=BAZA.filter(w=>!r.used.has(w[0]));if(free.length<60){r.used.clear();free=BAZA}
+    const w=trudne(r)||free[rnd(free.length)],a=alike(w),fresh=a.filter(x=>!r.used.has(x[0])),c=[w,...shuffle((fresh.length>1?fresh:a).slice(0,3)).slice(0,2)];
     c.forEach(x=>r.used.add(x[0]));return shuffle(c);
   }
   function turn(r){

@@ -17,9 +17,9 @@ function setup(cfg){
   const word=dr=>last(dr,'kal:phase').word.w;
   return {k,con,last,join,me,split,word};
 }
-test('hasła: 300 obrazków, każdy istnieje i jest użyty raz',()=>{
+test('hasła: 324 obrazki, każdy istnieje i jest użyty raz',()=>{
   const pics=WORDS.map(w=>w[1]),dir=path.join(__dirname,'..','site');
-  assert.equal(WORDS.length,300);assert.equal(new Set(WORDS.map(w=>w[0])).size,300);
+  assert.equal(WORDS.length,324);assert.equal(new Set(WORDS.map(w=>w[0])).size,324);
   assert.deepEqual([...pics].sort(),fs.readdirSync(path.join(dir,'img/kal')).map(f=>'img/kal/'+f).sort());
   assert.ok(WORDS.every(w=>w[3]));
 });
@@ -43,6 +43,15 @@ test('odpowiedzi to siedem najbardziej podobnych, hasła do wyboru też są podo
     const ch=last(dr,'kal:phase').choices.map(x=>x.w);assert.equal(new Set(ch).size,3);assert.ok(ch.some(w=>ch.every(x=>x===w||near(w).slice(0,3).includes(x))));
     k.msg(dr,{t:'kal:pick',k:0});assert.deepEqual(last(gs[0],'kal:phase').opts.map(x=>x.w).sort(),[ch[0],...near(ch[0]).slice(0,7)].sort())}
   k.stop();
+});
+test('trudniejsze zestawy: osiem obrazków, złe odpowiedzi to reszta zestawu',()=>{
+  const Z={};WORDS.filter(w=>w[4]).forEach(w=>(Z[w[4]]=Z[w[4]]||[]).push(w));assert.deepEqual(Object.keys(Z).sort(),['domek','jazda','mis']);
+  for(const l of Object.values(Z)){assert.equal(l.length,8);for(const w of l){assert.deepEqual([w[0],...w[3].slice(0,7)].sort(),l.map(x=>x[0]).sort());assert.ok(w[3].length>=11,'starczy dla dorosłych')}}
+  const jaki=x=>WORDS.find(w=>w[0]===x)[4]||'';WORDS.filter(w=>!w[4]).forEach(w=>assert.ok(!w[3].some(jaki),'zwykłe hasła mają odpowiedzi jak dawniej'));
+  for(const[guess,gr,zle]of[['obrazki','',null],['pisanie','','domek'],['obrazki','maly','*']]){const ile={};let tur=0;
+    for(let n=0;n<60;n++){const{k,join,split,last}=setup({pick:60000,draw:60000,show:60000}),cs=join(2,{guess});const r=[...k.rooms.values()][0];if(gr)r.players.forEach(p=>{p.gr=gr});k.msg(cs[0],{t:'kal:start'});const z=[...new Set(last(split(cs).dr,'kal:phase').choices.map(c=>jaki(c.w)))];assert.equal(z.length,1,'cały wybór z jednego zestawu');ile[z[0]]=(ile[z[0]]||0)+1;tur++;k.stop()}
+    const t=tur-(ile['']||0);if(zle==='*')assert.equal(t,0,'maluch rysuje łatwiejsze');else{assert.ok(t>=8&&t<=34,'mniej więcej co trzecia tura: '+t);if(zle)assert.ok(!ile[zle],'domków nie da się odgadnąć z pisania')}}
+  const c=(w,g)=>KAL.check(WORDS.find(x=>x[0]===w),g);assert.equal(c('kot na rowerze','kot'),'blisko');assert.equal(c('kot na rowerze','rower'),'blisko');assert.equal(c('kot na rowerze','pies na rowerze'),'nie');assert.equal(c('miś śpi','miś'),'blisko');assert.equal(c('miś śpi','spiacy mis'),'ok');assert.equal(c('kot w samochodzie','kot w aucie'),'ok');
 });
 test('w jednej grze to samo hasło nie wraca do wyboru',()=>{
   const {k,join,split,last}=setup({pick:60000,draw:60000,show:60000}),cs=join(2);k.msg(cs[0],{t:'kal:start'});

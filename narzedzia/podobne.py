@@ -99,12 +99,13 @@ def podobienstwo(pliki, puste=(), premia=1):
 def main():
     tekst = open(LISTA, encoding='utf8').read()
     glowa = tekst[:tekst.index('module.exports=[')]
-    wiersze = [json.loads(l.rstrip(',')) for l in tekst.split('\n') if l.startswith('["')]
+    wszystkie = [json.loads(l.rstrip(',')) for l in tekst.split('\n') if l.startswith('["')]
+    wiersze = [w for w in wszystkie if len(w) < 5]  # trudniejsze zestawy (piąte pole) mają odpowiedzi ułożone ręcznie
     p = podobienstwo([os.path.join(ROOT, 'site', w[1]) for w in wiersze], {i for i, w in enumerate(wiersze) if w[0] in PUSTE})
     for i, w in enumerate(wiersze):
         w[3:] = [[wiersze[j][0] for j in np.argsort(-p[i], kind='stable')[:ILE]]]
     with open(LISTA, 'w', encoding='utf8') as f:
-        f.write(glowa + 'module.exports=[\n' + ',\n'.join(json.dumps(w, ensure_ascii=False, separators=(',', ':')) for w in wiersze) + '\n];\n')
+        f.write(glowa + 'module.exports=[\n' + ',\n'.join(json.dumps(w, ensure_ascii=False, separators=(',', ':')) for w in wszystkie) + '\n];\n')
     print(len(wiersze), 'haseł; podobieństwo siódmego sąsiada: średnio', round(float(np.sort(p, axis=1)[:, -7].mean()), 2),
           'najgorzej', wiersze[int(np.sort(p, axis=1)[:, -7].argmin())][0], round(float(np.sort(p, axis=1)[:, -7].min()), 2))
 

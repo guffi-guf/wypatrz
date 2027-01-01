@@ -4,9 +4,9 @@ Gra w szukanie przedmiotów na obrazku (mapy: Targ na wyspie, Farma w dzień tar
 Statyczna strona: `site/index.html` + `site/data.js` + `site/img/`.
 
 Kalambury online (`server/kalambury.js`, `site/kalambury.js`, `site/kalambury.css`): 2–6 graczy, 2 minuty na rysunek,
-zgadywanie obrazkami albo pisaniem. Hasła to 300 obrazków z `site/img/kal`,
+zgadywanie obrazkami albo pisaniem. Hasła to 324 obrazki z `site/img/kal`,
 opisanych w `server/kalambury-hasla.js` (hasło, obrazek, inne odpowiedzi, obrazki o podobnym kształcie).
-Podobieństwo kształtów liczy `python3 narzedzia/podobne.py`; uruchom go po dodaniu obrazków. Gra daje do wyboru hasło i 7 najbardziej podobnych. Testy: `node --test server/kalambury.test.js`.
+Podobieństwo kształtów liczy `python3 narzedzia/podobne.py`; uruchom go po dodaniu obrazków. Gra daje do wyboru hasło i 7 najbardziej podobnych. Trzy trudniejsze zestawy po 8 obrazków (kto na czym jedzie, co robi miś, domki różniące się szczegółem; obrazki z Canva) mają odpowiedzi ułożone ręcznie i trafiają się co trzecią turę. Testy: `node --test server/kalambury.test.js`.
 
 Quiz (`site/quiz.js`, `server/quizdata.js`): 300 pytań o bajki. Malowane obrazki są w `site/img/quiz/`, a `site/quiz-obrazki.js` przypisuje je do numerów pytań (jeden obrazek może pasować do kilku). Obrazek pokazuje scenę, nie odpowiedź. Pytania bez obrazka dostają emoji z `site/hints.js`. Obrazki powstały w Higgsfield.
 
