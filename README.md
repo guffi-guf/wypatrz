@@ -100,3 +100,11 @@ Ukryty skarb (`site/skarb.js`, `site/skarb.css`, `site/skarb-silnik.js`, `server
 - Na kilku telefonach (2–6) schowki zna tylko serwer. Rund jest najwyżej trzy, a każdą wyspę przekopuje tyle samo osób. Nieznaleziony skarb wraca do właściciela.
 - Obrazki `site/img/skarb/` to rendery z Blendera: `narzedzia/skarb/wyspa.py` (wyspa i dołek), `rzeczy.py` (skarby, rzeczy na piasku, łopatka), `obrobka.py` (piana, przycięcie, webp). Korzystają z `narzedzia/lawa/wsp.py`.
 - Nagrania: `site/audio/skarb/`. Testy: `node --test server/skarb.test.js`.
+
+Przeciąganie liny (`site/lina.js`, `site/lina.css`, `site/lina-silnik.js`, `server/lina.js`): dwie drużyny, jedna lina z kokardą. Dobra odpowiedź ciągnie linę w swoją stronę, po złej zwierzak się ślizga. Kto wygra 2 z 3 rund, wygrywa mecz. Link: `?g=lin`, zaproszenie: `?room=KOD&g=lin`.
+- `lina-silnik.js`: wspólne zasady telefonu i serwera. Pytania biorą się z `labirynt-pytania.js`, siła dzieli się przez liczbę osób w drużynie, a młodsi ciągną trochę mocniej (`FORY`).
+- Gra: kilka telefonów (drużyny układa serwer, puste miejsce zajmuje komputer), dwie osoby na jednym telefonie albo solo.
+- Obrazki `site/img/lina/`: `narzedzia/lina/boisko.py` (łąka z kałużą, Blender), `lina8.py` (zwierzaki w pozach z modeli 3D), `doweb.py` (przycięcie, webp).
+- Nagrania: `site/audio/lina/`. Testy: `node --test server/lina.test.js`.
+
+Ranking (`openRank` w `site/mapa.js`): grę wybiera się z wysuwanej półki z miniaturami wysp. Nowa gra potrzebuje wpisu w `RTAB` i nazwy obrazka w `RMIN`.
