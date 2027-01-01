@@ -6,11 +6,11 @@
    Nowa gra = przycisk .mgra w index.html i jeden wpis w `gry`.
    x, y, w: miejsce w pionie (ekran projektu 864 × 1500; na wyższym telefonie wyspa zjeżdża o e i rośnie o d wolnej wysokości), X, Y, W: w poziomie (1600 × 900). */
 const WYSPY=[
- {id:'tropiciele',n:'Tropiciele',d:'Wyspa Tropicieli',h:'Znajdź i dopasuj',gry:['mSzukaj','mPary','mSka'],x:262,y:490,e:.05,w:452,d:.20,X:318,Y:322,W:500},
- {id:'lamiglowki',n:'Łamigłówki',d:'Wyspa Łamigłówek',h:'Ułóż i znajdź drogę',gry:['mTra','mLab','mPol'],x:598,y:668,e:.27,w:462,d:.19,X:1284,Y:318,W:520},
- {id:'mistrzowie',n:'Mistrzowie',d:'Wyspa Mistrzów',h:'Odpowiadaj i wygrywaj',gry:['mQuiz','mWys','mLin'],x:408,y:934,e:.46,w:560,d:.32,X:800,Y:424,W:520},
- {id:'refleks',n:'Refleks',d:'Wyspa Refleksu',h:'Złap dobry moment',gry:['mKro','mWie','mLaw'],x:254,y:1216,e:.60,w:440,d:.19,X:470,Y:690,W:490},
- {id:'wyglupy',n:'Wygłupy',d:'Wyspa Wygłupów',h:'Bawcie się razem',gry:['mKal','mStw','mMis','mBom'],x:602,y:1346,e:.86,w:450,d:.20,X:1142,Y:694,W:500}];
+ {id:'tropiciele',n:'Tropiciele',nazwa:'Wyspa Tropicieli',h:'Znajdź i dopasuj',gry:['mSzukaj','mPary','mSka'],x:262,y:490,e:.05,w:452,d:.20,X:318,Y:322,W:500},
+ {id:'lamiglowki',n:'Łamigłówki',nazwa:'Wyspa Łamigłówek',h:'Ułóż i znajdź drogę',gry:['mTra','mLab','mPol'],x:598,y:668,e:.27,w:462,d:.19,X:1284,Y:318,W:520},
+ {id:'mistrzowie',n:'Mistrzowie',nazwa:'Wyspa Mistrzów',h:'Odpowiadaj i wygrywaj',gry:['mQuiz','mWys','mLin'],x:408,y:934,e:.46,w:560,d:.32,X:800,Y:424,W:520},
+ {id:'refleks',n:'Refleks',nazwa:'Wyspa Refleksu',h:'Złap dobry moment',gry:['mKro','mWie','mLaw'],x:254,y:1216,e:.60,w:440,d:.19,X:470,Y:690,W:490},
+ {id:'wyglupy',n:'Wygłupy',nazwa:'Wyspa Wygłupów',h:'Bawcie się razem',gry:['mKal','mStw','mMis','mBom'],x:602,y:1346,e:.86,w:450,d:.20,X:1142,Y:694,W:500}];
 /* miejsca na wyspie w procentach obrazka: [x, y, szerokość]; p: telefon pionowo (środki polan na ilustracji), s: ekran szeroki (rząd z przodu wyspy).
    Ilustracje mają 3 albo 4 polany; układy na 5 i 6 gier działają bez nowej ilustracji, tylko ciaśniej */
 const MIEJSCA={
@@ -28,7 +28,7 @@ for(const w of WYSPY){
   for(const g of w.gry)$('#wnB').append(document.getElementById(g)); // klawisz Tab idzie w kolejności ze spisu
   const b=document.createElement('button');b.type='button';b.className='m wyspa';b.id='w_'+w.id;
   for(const k of'xyewdXYW')b.style.setProperty('--'+k,w[k]);
-  b.setAttribute('aria-label',`${w.d}, ${ileGier(w.gry.length)}. ${w.h}`);
+  b.setAttribute('aria-label',`${w.nazwa}, ${ileGier(w.gry.length)}. ${w.h}`);
   b.innerHTML=`<img src="img/mapa/wyspy/${w.id}.webp" alt=""><span class="dotyk"></span><span class="szyld"><b>${w.n}</b><i>${w.gry.length}</i></span>`;
   b.onclick=()=>naWyspe(w);w.b=b;$('#mapW').append(b);
 }
@@ -59,11 +59,11 @@ mTel.addEventListener('change',ulozWyspe);
 const ruch=(el,kl,tok)=>mCicho.matches||!el.animate?Promise.resolve():el.animate(kl,{duration:300,easing:'cubic-bezier(.35,.1,.25,1)'}).finished.catch(()=>{});
 const skup=b=>{if(b)b.focus({preventScroll:true})};
 function widok(w){ // który z dwóch widoków jest czynny; drugi jest ukryty, więc nie bierze dotyku ani fokusu
-  $('#mapW').hidden=!!w;$('#wn').hidden=!w;$('#map').classList.toggle('wnetrze',!!w);$('#map').setAttribute('aria-label',w?w.d:'Wybierz wyspę');
+  $('#mapW').hidden=!!w;$('#wn').hidden=!w;$('#map').classList.toggle('wnetrze',!!w);$('#map').setAttribute('aria-label',w?w.nazwa:'Wybierz wyspę');
 }
 function naWyspe(w,cicho){
   if(wysp===w&&!$('#wn').hidden)return;const tok=++mRuch,M=$('#mapW'),S=$('#wn');wysp=w;lsSet('wypatrz.wyspa',w.id);lodz(w);
-  S.dataset.w=w.id;$('#wnT b').textContent=w.n;$('#wnT small').textContent=w.h;$('#wnT').setAttribute('aria-label',w.d);ulozWyspe();
+  S.dataset.w=w.id;$('#wnT b').textContent=w.n;$('#wnT small').textContent=w.h;$('#wnT').setAttribute('aria-label',w.nazwa);ulozWyspe();
   const cel=w.gry.includes(mOst)?mOst:w.gry[0];if(!w.gry.includes(mOst))mOst=null;
   if(cicho){widok(w);return}
   const r=w.b.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;S.hidden=false;M.inert=true;
