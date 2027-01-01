@@ -566,41 +566,39 @@ const gdy=()=>requestAnimationFrame(()=>requestAnimationFrame(licz));l.complete?
 </div></div>
 
 <!-- ================= MAPA WYSP (ekran startowy) ================= -->
-<main id="map" aria-label="Wybierz grę">
+<main id="map" aria-label="Wybierz wyspę">
 <div id="mapW">
- <svg class="szlak wys" viewBox="0 0 864 4184" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M392 418C480 398 560 440 566 532"/><path d="M462 642C370 642 300 668 286 730"/><path d="M330 824C430 816 520 848 552 918"/><path d="M345 1084C270 1076 215 1102 196 1146"/><path d="M400 1274C470 1270 520 1286 552 1362"/><path d="M446 1512C390 1506 346 1528 330 1590"/><path d="M444 1700C524 1676 592 1706 614 1772"/><path d="M452 2064C420 2056 390 2066 368 2092"/><path d="M430 2196C500 2184 546 2204 566 2262"/><path d="M452 2558C420 2550 390 2560 368 2586"/><path d="M430 2692C500 2680 546 2700 566 2758"/><path d="M452 3056C420 3048 390 3058 368 3084"/><path d="M430 3188C500 3176 546 3196 566 3254"/><path d="M452 3552C420 3544 390 3554 368 3580"/><path d="M430 3684C500 3672 546 3692 566 3750"/>
-  <g class="fale"><path class="fala" d="M756 372q22 4 36-6 14 12 38 6M26 640q30 8 52-10 20 16 52 8M770 862q22 4 34-8 14 12 40 6M24 1062q26 6 48-12 18 16 54 8M772 1290q26 4 40-8 14 12 38 6M330 2010q26 6 44-8 16 14 46 6M724 2206q26 6 48-12 18 16 54 8M36 2064q26 6 44-8 16 14 46 6M40 2466q26 6 44-8 16 14 46 6M700 2690q26 6 44-8 16 14 46 6M40 2960q26 6 48-12 18 16 54 8M700 3186q26 6 44-8 16 14 46 6M60 3436q26 6 48-12 18 16 54 8M700 3682q26 6 44-8 16 14 46 6M60 3932q26 6 48-12 18 16 54 8M330 4140q26 6 48-12 18 16 54 8M740 1722q20 4 32-8 14 12 34 6"/></g>
- </svg>
- <svg class="szlak szer" viewBox="0 0 1600 2806" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M476 410C520 392 570 400 606 430"/><path d="M990 440C1040 412 1080 404 1120 412"/><path d="M1440 540C1486 590 1480 650 1420 706"/><path d="M1036 852C1010 876 984 876 960 862"/><path d="M590 842C556 872 526 872 494 854"/><path d="M150 1010C116 1050 110 1100 124 1150"/><path d="M524 1300C548 1282 570 1280 596 1292"/><path d="M1008 1300C1036 1282 1062 1282 1092 1296"/><path d="M1330 1512C1340 1546 1326 1576 1290 1596"/><path d="M920 1742C900 1726 880 1726 860 1740"/><path d="M432 1742C424 1732 416 1732 408 1742"/><path d="M178 1952C166 1990 176 2028 208 2058"/><path d="M606 2182C630 2166 652 2166 674 2180"/><path d="M1086 2182C1110 2166 1132 2166 1154 2180"/><path d="M1370 2372C1380 2406 1366 2436 1330 2456"/>
-  <path class="fala" d="M60 230q30 8 52-10 20 16 52 8M520 640q30 8 52-10 20 16 52 8M1000 620q30 8 52-10 20 16 52 8M560 1120q30 8 52-10 20 16 52 8M1010 1100q30 8 52-10 20 16 52 8M1450 1060q30 8 52-10 20 16 52 8M520 1500q30 8 52-10 20 16 52 8M60 1560q30 8 52-10 20 16 52 8M430 1920q30 8 52-10 20 16 52 8M900 1900q30 8 52-10 20 16 52 8M1440 1640q30 8 52-10 20 16 52 8M800 1600q30 8 52-10 20 16 52 8M760 2120q30 8 52-10 20 16 52 8M1100 2320q30 8 52-10 20 16 52 8M1490 1930q30 8 52-10 20 16 52 8M700 2330q30 8 52-10 20 16 52 8M180 2460q30 8 52-10 20 16 52 8M560 2590q30 8 52-10 20 16 52 8M1420 2640q30 8 52-10 20 16 52 8M300 2740q30 8 52-10 20 16 52 8"/>
- </svg>
- <h1 class="m" style="--x:431;--y:102;--w:548;--X:800;--Y:98;--W:470;margin:0"><img src="img/logo.webp" alt="Wypatrz!" width="720" height="245"></h1>
- <span class="m lodz" style="--x:210;--y:4040;--w:170;--X:1476;--Y:1770;--W:150"><img src="img/mapa/lodka.webp" alt="" width="196" height="144"></span>
- <button type="button" class="m wyspa" id="mSzukaj" style="--x:226;--y:430;--w:424;--X:290;--Y:415;--W:420"><img src="img/mapa/szukaj.webp" alt="Szukaj" width="489" height="458"></button>
- <button type="button" class="m wyspa" id="mPary" style="--x:628;--y:636;--w:458;--X:800;--Y:440;--W:440"><img src="img/mapa/pary.webp" alt="Pary" width="534" height="506"></button>
- <button type="button" class="m wyspa" id="mQuiz" style="--x:214;--y:852;--w:404;--X:1300;--Y:415;--W:400"><img src="img/mapa/quiz.webp" alt="Quiz" width="467" height="445"></button>
- <button type="button" class="m wyspa" id="mKal" style="--x:594;--y:1064;--w:528;--X:1270;--Y:822;--W:500"><img src="img/mapa/kalambury.webp" alt="Kalambury" width="699" height="573"></button>
- <button type="button" class="m wyspa" id="mLin" style="--x:222;--y:1280;--w:424;--X:770;--Y:824;--W:420"><img src="img/mapa/lina.webp" alt="Przeciąganie liny" width="700" height="667"></button>
- <button type="button" class="m wyspa" id="mWie" style="--x:634;--y:1488;--w:440;--X:290;--Y:818;--W:430"><img src="img/mapa/wieza.webp" alt="Wieża" width="700" height="667"></button>
- <button type="button" class="m wyspa" id="mTra" style="--x:248;--y:1734;--w:500;--X:300;--Y:1296;--W:460"><img src="img/mapa/tratwa.webp" alt="Tratwa" width="700" height="740"></button>
- <button type="button" class="m wyspa" id="mKro" style="--x:634;--y:1952;--w:448;--X:800;--Y:1310;--W:420"><img src="img/mapa/kroliki.webp" alt="Króliki" width="700" height="667"></button>
- <button type="button" class="m wyspa" id="mMis" style="--x:228;--y:2226;--w:444;--X:1300;--Y:1300;--W:430"><img src="img/mapa/misiek.webp" alt="Misiek" width="700" height="667"></button>
- <button type="button" class="m wyspa" id="mBom" style="--x:636;--y:2446;--w:440;--X:1140;--Y:1744;--W:430"><img src="img/mapa/bomba.webp" alt="Odbij bombę!" width="700" height="667"></button>
- <button type="button" class="m wyspa" id="mLab" style="--x:228;--y:2720;--w:440;--X:640;--Y:1744;--W:420"><img src="img/mapa/labirynt.webp" alt="Labirynt Jeżyka" width="700" height="667"></button>
- <button type="button" class="m wyspa" id="mWys" style="--x:636;--y:2944;--w:440;--X:205;--Y:1744;--W:400"><img src="img/mapa/wyscig.webp" alt="Wyścig zwierzaków" width="700" height="667"></button>
- <button type="button" class="m wyspa" id="mLaw" style="--x:228;--y:3216;--w:440;--X:400;--Y:2160;--W:430"><img src="img/mapa/lawa.webp" alt="Podłoga to lawa" width="700" height="667"></button>
- <button type="button" class="m wyspa" id="mPol" style="--x:636;--y:3440;--w:440;--X:880;--Y:2160;--W:430"><img src="img/mapa/polacz.webp" alt="Połącz w pary" width="700" height="667"></button>
- <button type="button" class="m wyspa" id="mStw" style="--x:228;--y:3712;--w:440;--X:1360;--Y:2160;--W:430"><img src="img/mapa/stworek.webp" alt="Śmieszny stworek" width="700" height="667"></button>
- <button type="button" class="m wyspa" id="mSka" style="--x:636;--y:3936;--w:440;--X:1130;--Y:2576;--W:430"><img src="img/mapa/skarb.webp" alt="Ukryty skarb" width="700" height="667"></button>
- <button type="button" class="m mb" id="mProf" style="--x:88;--y:98;--w:112"><span class="kolo"></span><b>Profil</b></button>
- <button type="button" class="m mb" id="mSnd" aria-label="Dźwięk" aria-pressed="true" style="--x:791;--y:81;--w:104"><span class="kolo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 9.500v5h3.500L12 19V5L7 9.500z" fill="currentColor"/><path class="w" d="M15.500 9a4.500 4.500 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></span></button>
- <button type="button" class="m mb" id="mRan" style="--x:776;--y:284;--w:112"><span class="kolo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 21V9.500h7V21z" fill="#ffd21f"/><path d="M8.500 21h-6v-7h6zM15.500 21h6v-5h-6zM12 2.500v3M10.500 4h3"/></svg></span><b>Ranking</b></button>
- <button type="button" class="m mb" id="mRek" style="--x:622;--y:284;--w:112"><span class="kolo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8M9.500 18h5v3h-5z"/><path d="M7 3.500h10V9a5 5 0 0 1-10 0z" fill="#ffd21f"/></svg></span><b>Rekordy</b></button>
- <button type="button" class="m mb" id="mPom" style="--x:468;--y:284;--w:112"><span class="kolo"><svg viewBox="0 0 24 24" fill="none" stroke="#7a35d0" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8.500a4 4 0 1 1 6 3.500c-1.300.8-2 1.500-2 3M12 19.500v.01"/></svg></span><b>Pomoc</b></button>
+ <svg id="mSzl" aria-hidden="true"></svg>
+ <h1 class="m" style="--x:432;--y:102;--w:500;--X:800;--Y:84;--W:380;margin:0"><img src="img/logo.webp" alt="Wypatrz!" width="720" height="245"></h1>
+ <span class="m lodz" hidden><img src="img/mapa/lodka.webp" alt="" width="196" height="144"></span>
+ <button type="button" class="m mb" id="mProf" style="--x:84;--y:98;--w:112"><span class="kolo"></span><b>Profil</b></button>
+ <button type="button" class="m mb" id="mRan" style="--x:262;--y:272;--w:112"><span class="kolo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.500 21V9.500h7V21z" fill="#ffd21f"/><path d="M8.500 21h-6v-7h6zM15.500 21h6v-5h-6zM12 2.500v3M10.500 4h3"/></svg></span><b>Ranking</b></button>
+ <button type="button" class="m mb" id="mRek" style="--x:432;--y:272;--w:112"><span class="kolo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 6H4v2a3 3 0 0 0 3 3M17 6h3v2a3 3 0 0 1-3 3M12 14v4M8 21h8M9.500 18h5v3h-5z"/><path d="M7 3.500h10V9a5 5 0 0 1-10 0z" fill="#ffd21f"/></svg></span><b>Rekordy</b></button>
+ <button type="button" class="m mb" id="mPom" style="--x:602;--y:272;--w:112"><span class="kolo"><svg viewBox="0 0 24 24" fill="none" stroke="#7a35d0" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8.500a4 4 0 1 1 6 3.500c-1.300.8-2 1.500-2 3M12 19.500v.01"/></svg></span><b>Pomoc</b></button>
 </div>
- <button type="button" id="mDol" class="nie" aria-label="Zjedź niżej"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+<section id="wn" aria-labelledby="wnT" hidden>
+ <button type="button" class="mb" id="wnX"><span class="kolo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.500 5l-7 7 7 7"/></svg></span><b>Mapa wysp</b></button>
+ <h2 class="szyld" id="wnT"><b></b><small></small></h2>
+ <div id="wnB"><img id="wnO" alt="">
+  <button type="button" class="mgra" id="mSzukaj" hidden><img src="img/mapa/bez/szukaj.webp" alt="" width="700" height="667" loading="lazy" decoding="async"><b>Szukaj</b></button>
+  <button type="button" class="mgra" id="mPary" data-g="pary" hidden><img src="img/mapa/bez/pary.webp" alt="" width="700" height="667" loading="lazy" decoding="async"><b>Pary</b></button>
+  <button type="button" class="mgra" id="mQuiz" data-g="quiz" hidden><img src="img/mapa/bez/quiz.webp" alt="" width="700" height="667" loading="lazy" decoding="async"><b>Quiz</b></button>
+  <button type="button" class="mgra" id="mKal" data-g="kal" hidden><img src="img/mapa/bez/kalambury.webp" alt="" width="700" height="667" loading="lazy" decoding="async"><b>Kalambury</b></button>
+  <button type="button" class="mgra" id="mLin" data-g="lin" hidden><img src="img/mapa/bez/lina.webp" alt="" width="700" height="667" loading="lazy" decoding="async"><b>Przeciąganie liny</b></button>
+  <button type="button" class="mgra" id="mWie" data-g="wie" hidden><img src="img/mapa/bez/wieza.webp" alt="" width="700" height="667" loading="lazy" decoding="async"><b>Wieża</b></button>
+  <button type="button" class="mgra" id="mTra" data-g="tra" hidden><img src="img/mapa/bez/tratwa.webp" alt="" width="700" height="667" loading="lazy" decoding="async"><b>Tratwa</b></button>
+  <button type="button" class="mgra" id="mKro" data-g="kro" hidden><img src="img/mapa/bez/kroliki.webp" alt="" width="700" height="667" loading="lazy" decoding="async"><b>Króliki</b></button>
+  <button type="button" class="mgra" id="mMis" data-g="mis" hidden><img src="img/mapa/bez/misiek.webp" alt="" width="700" height="667" loading="lazy" decoding="async"><b>Misiek</b></button>
+  <button type="button" class="mgra" id="mBom" data-g="bom" hidden><img src="img/mapa/bez/bomba.webp" alt="" width="700" height="667" loading="lazy" decoding="async"><b>Odbij bombę!</b></button>
+  <button type="button" class="mgra" id="mLab" data-g="lab" hidden><img src="img/mapa/bez/labirynt.webp" alt="" width="700" height="667" loading="lazy" decoding="async"><b>Labirynt Jeżyka</b></button>
+  <button type="button" class="mgra" id="mWys" data-g="wys" hidden><img src="img/mapa/bez/wyscig.webp" alt="" width="700" height="667" loading="lazy" decoding="async"><b>Wyścig zwierzaków</b></button>
+  <button type="button" class="mgra" id="mLaw" data-g="law" hidden><img src="img/mapa/bez/lawa.webp" alt="" width="700" height="667" loading="lazy" decoding="async"><b>Podłoga to lawa</b></button>
+  <button type="button" class="mgra" id="mPol" hidden><img src="img/mapa/bez/polacz.webp" alt="" width="700" height="667" loading="lazy" decoding="async"><b>Połącz w pary</b></button>
+  <button type="button" class="mgra" id="mStw" data-g="stw" hidden><img src="img/mapa/bez/stworek.webp" alt="" width="700" height="667" loading="lazy" decoding="async"><b>Śmieszny stworek</b></button>
+  <button type="button" class="mgra" id="mSka" data-g="ska" hidden><img src="img/mapa/bez/skarb.webp" alt="" width="700" height="667" loading="lazy" decoding="async"><b>Ukryty skarb</b></button>
+ </div>
+</section>
+ <button type="button" class="m mb" id="mSnd" aria-label="Dźwięk" aria-pressed="true" style="--x:780;--y:86;--w:112"><span class="kolo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 9.500v5h3.500L12 19V5L7 9.500z" fill="currentColor"/><path class="w" d="M15.500 9a4.500 4.500 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></span><b>Dźwięk</b></button>
 </main>
 
 <div id="toast" role="status"></div>

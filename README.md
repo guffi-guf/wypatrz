@@ -86,7 +86,10 @@ Wiek gracza (`site/wiek.js`, `server/wiek.js`): wpisuje się go w profilu, zosta
 
 Królik, który do 31.12.2026 witał dzieci na mapie wysp, jest zdjęty ze strony; jego klatki i głosy czekają w `narzedzia/krolik/mapa/`, a kod jest w historii (commit 6501d01). Ten sam model 3D jest królikiem w grach; model, miny i skrypty do robienia póz leżą w `narzedzia/krolik/`.
 
-Mapa jest dłuższa niż ekran i się przewija. Nowa wyspa to kolejny przycisk w `site/index.html` z miejscem `--x --y` (pion) i `--X --Y` (poziom), kształt dotyku i większe `--H` w `site/mapa.css`.
+Mapa (`site/mapa.js`, `site/mapa.css`) ma dwa poziomy: archipelag pięciu wysp i wnętrze wyspy z 3–4 grami. Spis `WYSPY` na początku `mapa.js` mówi, która gra leży na której wyspie; z niego liczy się liczba na szyldzie. Nowa gra: przycisk `.mgra` w `index.html` (`data-g` to jej nazwa w linku `?g=`), obrazek `site/img/mapa/bez/` (720 × 720, bez wody) i jeden wpis w `gry`.
+- Obrazki: `site/img/mapa/wyspy/NAZWA.webp` to wyspa na mapie (i wnętrze na szerokim ekranie), `NAZWA-pion.webp` to wnętrze na telefonie z pustymi polanami. Miejsca gier na polanach podaje `MIEJSCA`. Wyspy narysowała Canva, wnętrza ChatGPT; tło wycina i kształt dotyku liczy `narzedzia/mapa5/doweb.py`, wodę z miniatur usuwa `bez.py`, szyld to render `szyld.py`.
+- Przycisk Wstecz zamyka po jednej warstwie: okno, grę (najpierw „Przerwa”), Szukaj, wyspę. Naciska te same przyciski co dziecko (`ZAMYKA`), więc pokoje rozłącza tylko sama gra.
+- Gra otwarta z linku pokazuje po zamknięciu swoją wyspę.
 
 Ranking graczy: `GET /api/ranking?g=razem|szukaj|pary|quiz|kal|puz|wie|tra|kro|moz|mis|bom|lab|wys|law`, punkty liczone ze statystyk konta (`PTS` w `server/server.js`).
 
