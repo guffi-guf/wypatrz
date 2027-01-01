@@ -9,6 +9,9 @@ opisanych w `server/kalambury-hasla.js` (hasło, obrazek, inne odpowiedzi, obraz
 Podobieństwo kształtów liczy `python3 narzedzia/podobne.py`; uruchom go po dodaniu obrazków. Gra daje do wyboru hasło i 7 najbardziej podobnych. Trzy trudniejsze zestawy po 8 obrazków (kto na czym jedzie, co robi miś, domki różniące się szczegółem; obrazki z Canva) mają odpowiedzi ułożone ręcznie i trafiają się co trzecią turę. Testy: `node --test server/kalambury.test.js`.
 
 Quiz (`site/quiz.js`, `server/quizdata.js`): 300 pytań o bajki. Malowane obrazki są w `site/img/quiz/`, a `site/quiz-obrazki.js` przypisuje je do numerów pytań (jeden obrazek może pasować do kilku). Obrazek pokazuje scenę, nie odpowiedź. Pytania bez obrazka dostają emoji z `site/hints.js`. Obrazki powstały w Higgsfield.
+- Głos: pytania i odpowiedzi czytają nagrania `site/audio/quiz/<numer>.mp3` (jedno pytanie w pliku, długości kawałków w `site/quiz-glos.js`), a zdania wspólne są obok (`zle.mp3`, `koniec.mp3`…). Pytania tylko dla dorosłych mają numery od 301. Po dodaniu albo zmianie pytania trzeba uruchomić `narzedzia/quiz/nagraj_quiz.py` i `zloz_quiz.py`; bez nagrania pytanie czyta głos telefonu, który na iPhonie często milczy.
+
+Dźwięk (`site/dzwiek.js`): jeden wspólny AudioContext dla wszystkich gier, budzony przy każdym dotknięciu (iPhone sam go wstrzymuje), i typ „playback”, żeby głos było słychać także w trybie cichym iPhone’a. Gry dalej piszą `new AudioContext()` i dostają ten wspólny; nie wolno go zamykać.
 
 Puzzle (`site/puzzle.js`, `site/puzzle.css`): obrazek 3:4 (1200×1600) pocięty na 24, 48 albo 96 kawałków. Nowy obrazek: plik w `site/img/puzzle/`
 i wiersz w `OBR`. Postęp zapisuje się w przeglądarce; po ułożeniu całości 1 punkt za kawałek idzie do rankingu.
@@ -92,7 +95,9 @@ Te same modele są też w Królikach (`kro8.py`: pięć maści królika, garnek,
 
 Śmieszny stworek (`site/stworek.js`, `site/stworek-rys.js`, `site/stworek-naklejki.js`, `site/stworek-nazwy.js`, `site/stworek.css`, `server/stworek.js`): każdy rysuje jedną część stworka (głowa, brzuch, nogi) i widzi tylko brzeg poprzedniej, a na końcu części się sklejają. Link: `?g=stw`, zaproszenie: `?room=KOD&g=stw`.
 - `stworek-rys.js`: kartka 900×720, kreski, wiaderko, naklejki, wycinanie z białym brzegiem (`zloz`) i taniec (`stwor`). Kropki na zgięciu (`styk`) pokazują, gdzie ma się zacząć następna część.
-- Na kilku telefonach (2–6) powstaje tyle stworków, ile jest dzieci. Serwer trzyma rysunki tylko w pamięci i tylko do końca gry; przyjmuje wyłącznie obrazki webp albo png do 62 000 znaków.
+- Na kilku telefonach (2–6) powstaje tyle stworków, ile jest dzieci. Serwer trzyma rysunki tylko w pamięci i tylko do końca gry; przyjmuje wyłącznie obrazki webp, png albo jpeg z maską png (tak wysyła iPhone) do 110 000 znaków.
+- Malowanie: 8 pędzli (`PEDZLE`) i 8 wzorów do wiaderka (`WZORY`) w `stworek-rys.js`, 20 kolorów (`KOL`), 90 nakładek na półkach `KAT` w `stworek-naklejki.js`; nakładkę można przemalować na dowolny kolor.
+- „Znana postać”: `stworek-postacie.js` ma listę imion, które losuje gospodarz. Gra podaje samo imię i nie pokazuje obrazka postaci. Nową postać dopisz na końcu i nagraj `p{numer}.mp3` oraz `w{numer}.mp3` (`narzedzia/stworek/nagraj_pos.py`).
 - Nagrania: `site/audio/stworek/` (40 imion `n{numer}.mp3`). Testy: `node --test server/stworek.test.js`.
 
 Ukryty skarb (`site/skarb.js`, `site/skarb.css`, `site/skarb-silnik.js`, `server/skarb.js`): każdy chowa na swojej wyspie (5 × 6 kopczyków) cztery skarby i dwa kraby, a potem wszyscy naraz kopią na cudzych wyspach, kierując się podpowiedziami „zimno”, „ciepło”, „gorąco”. Link: `?g=ska`, zaproszenie: `?room=KOD&g=ska`.

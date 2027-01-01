@@ -21,7 +21,7 @@ test('zegar: kto nie zdążył, zostawia pustą część, a gra idzie dalej; „
   s.S.msg(s.C[1],{t:'stw:czesc',etap:1,img:IMG('x')});s.S.msg(s.C[0],{t:'stw:czesc',etap:1,img:IMG('y')});s.S.msg(s.C[1],{t:'stw:wroc',etap:1});await cz(60);assert.equal(s.r(s.C[0]).etap,1,'cofnięcie w ostatniej chwili zatrzymuje zmianę etapu');clearTimeout([...s.S.rooms.values()][0].timer)});
 test('serwer bierze tylko małe obrazki webp i png, we właściwym etapie',()=>{
   const s=stol(2);s.start();const K=()=>[...s.S.rooms.values()][0].K.flat().filter(Boolean).length;
-  for(const img of['data:image/svg+xml;base64,AAAA','javascript:alert(1)','data:image/png;base64,AA"onload=',{a:1},'data:image/png;base64,'+'A'.repeat(62000)]){s.S.msg(s.C[0],{t:'stw:czesc',etap:0,img});assert.equal(K(),0)}
+  for(const img of['data:image/svg+xml;base64,AAAA','javascript:alert(1)','data:image/png;base64,AA"onload=',{a:1},'data:image/png;base64,'+'A'.repeat(110000)]){s.S.msg(s.C[0],{t:'stw:czesc',etap:0,img});assert.equal(K(),0)}
   s.S.msg(s.C[1],{t:'stw:czesc',etap:2,img:IMG('z')});assert.equal(K(),0);s.S.msg(s.C[1],{t:'stw:czesc',etap:0,img:IMG('ok')});assert.equal(K(),1);clearTimeout([...s.S.rooms.values()][0].timer)});
 test('serduszka: punkty za stworki, przy których się rysowało, i wspólny koniec po głosach wszystkich',async()=>{
   const s=stol(3);s.start();for(let e=0;e<3;e++){rysuj(s,e);await cz(30)}await cz(60);assert.equal(s.r(s.C[0]).state,'glos');s.S.msg(s.C[0],{t:'stw:glos',i:9});assert.equal(s.r(s.C[0]).glosy.length,0);s.C.forEach((c,i)=>s.S.msg(c,{t:'stw:glos',i:i?1:0}));assert.equal(s.r(s.C[1]).moj,1);await cz(40);
@@ -32,3 +32,9 @@ test('zerwane połączenie: powrót oddaje kartkę, wyjście nie zatrzymuje gry,
   s.S.msg(s.C[1],{t:'stw:leave'});assert.equal(s.ost(s.C[0],'stw:end').aborted,true);s.S.msg(s.C[0],{t:'stw:leave'});assert.equal(s.S.rooms.size,0)});
 test('pokój: najwyżej sześć osób, start tylko od gospodarza i najmniej dwie osoby',()=>{
   const s=stol(7);assert.match(s.ost(s.C[6],'stw:err').msg,/pełny/);s.S.msg(s.C[1],{t:'stw:start'});assert.equal(s.r(s.C[0]).state,'lobby');const j=stol(1);j.start();assert.match(j.ost(j.C[0],'stw:err').msg,/dwóch/)});
+test('kogo rysujemy: postać wybiera tylko gospodarz i tylko przed startem, a widzą ją wszyscy',()=>{
+  const s=stol(3);assert.equal(s.r(s.C[1]).post,-1);s.S.msg(s.C[1],{t:'stw:co',p:4});assert.equal(s.r(s.C[1]).post,-1,'nie gospodarz');s.S.msg(s.C[0],{t:'stw:co',p:7});assert.equal(s.r(s.C[2]).post,7);
+  for(const p of['3',1.5,-2,500,null])s.S.msg(s.C[0],{t:'stw:co',p});assert.equal(s.r(s.C[2]).post,7);s.start();assert.equal(s.r(s.C[1]).post,7);s.S.msg(s.C[0],{t:'stw:co',p:9});assert.equal(s.r(s.C[1]).post,7,'w trakcie gry już nie');clearTimeout([...s.S.rooms.values()][0].timer)});
+test('obrazek z iPhone’a: jpeg razem z maską png przechodzi, sam jpeg albo coś po kresce nie',()=>{
+  const s=stol(2);s.start();const K=()=>[...s.S.rooms.values()][0].K.flat().filter(Boolean).length,J='data:image/jpeg;base64,/9j/4AAQ',M='data:image/png;base64,iVBORw0KGgo=';
+  for(const img of[J,J+'|',J+'|'+J,M+'|'+J,J+'|'+M+'|'+M,J+'|javascript:1',J+'|'+M+'"x']){s.S.msg(s.C[0],{t:'stw:czesc',etap:0,img});assert.equal(K(),0,img)}s.S.msg(s.C[0],{t:'stw:czesc',etap:0,img:J+'|'+M});assert.equal(K(),1);clearTimeout([...s.S.rooms.values()][0].timer)});

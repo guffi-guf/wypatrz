@@ -1,14 +1,14 @@
 'use strict';
 // Śmieszny stworek – każde dziecko rysuje głowę, potem kartki krążą: kto inny dorysowuje brzuch, a kto inny nogi. Nikt nie widzi, co jest wyżej, aż do wspólnego składania.
-// Rysunki są tylko w pamięci pokoju i znikają razem z nim; nic nie trafia na dysk. Każdy kawałek to obrazek do 62 kB.
+// Rysunki są tylko w pamięci pokoju i znikają razem z nim; nic nie trafia na dysk. Każdy kawałek to obrazek do 110 kB.
 const crypto=require('crypto');
-const MAXP=6,OBR=/^data:image\/(?:webp|png);base64,[A-Za-z0-9+/]+={0,2}$/,MAXL=62000;
+const MAXP=6,B='[A-Za-z0-9+/]+={0,2}',OBR=new RegExp(`^data:image/(?:webp;base64,${B}|png;base64,${B}|jpeg;base64,${B}\\|data:image/png;base64,${B})$`),MAXL=110000; // jpeg przychodzi razem z maską png (iPhone nie robi webp)
 module.exports=function(H,cfg){
   const {send,clean}=H,T={rysuj:60000,zapas:3500,zmiana:900,wstep:2600,stworek:11000,glos:30000,poglos:1300,away:45000,...cfg};
   const rooms=new Map(),los=n=>crypto.randomInt(n);
   function code(){const A='ABCDEFGHJKLMNPRSTUWXYZ';for(;;){let s='';for(let i=0;i<4;i++)s+=A[los(A.length)];if(!rooms.has(s))return s}}
   const miesz=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=los(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
-  const pub=r=>({t:'stw:room',code:r.code,host:r.host,state:r.state,etap:r.etap,od:r.od,teraz:Date.now(),czas:r.state==='rysuj'?T.rysuj:r.state==='glos'?T.glos:0,wstep:T.wstep,stworek:T.stworek,L:r.L.map(({id,name,av})=>({id,name,av})),got:[...r.got],nazwy:r.nazwy,glosy:Object.keys(r.glosy),players:r.players.map(p=>({id:p.id,name:p.name,av:p.av,on:!!p.c}))});
+  const pub=r=>({t:'stw:room',code:r.code,host:r.host,state:r.state,etap:r.etap,od:r.od,teraz:Date.now(),czas:r.state==='rysuj'?T.rysuj:r.state==='glos'?T.glos:0,wstep:T.wstep,stworek:T.stworek,L:r.L.map(({id,name,av})=>({id,name,av})),got:[...r.got],nazwy:r.nazwy,post:r.post,glosy:Object.keys(r.glosy),players:r.players.map(p=>({id:p.id,name:p.name,av:p.av,on:!!p.c}))});
   const sync=r=>{const o=pub(r);r.players.forEach(p=>{if(p.c)send(p.c,{...o,you:p.id,moj:r.glosy[p.id]??-1})})};
   const find=c=>{const r=c.stwroom;if(!r)return null;const p=r.players.find(p=>p.c===c);return p?{r,p}:null};
   const zegar=(r,f,ms)=>{clearTimeout(r.timer);r.timer=setTimeout(f,ms)};
@@ -57,12 +57,13 @@ module.exports=function(H,cfg){
     if(m.t==='stw:create'||m.t==='stw:join'){
       let r;if(m.t==='stw:join'){r=rooms.get(String(m.code||'').toUpperCase().trim());if(!r)return send(c,{t:'stw:err',msg:'Nie ma takiego pokoju. Sprawdź kod.',brak:1})}
       if(c.stwroom&&c.stwroom!==r)leave(c,true);
-      if(!r){r={code:code(),host:null,state:'lobby',players:[],etap:0,od:0,L:[],K:[],got:new Set(),nazwy:[],glosy:{},przed:false,timer:0};rooms.set(r.code,r)}
+      if(!r){r={code:code(),host:null,state:'lobby',players:[],etap:0,od:0,L:[],K:[],got:new Set(),nazwy:[],post:-1,glosy:{},przed:false,timer:0};rooms.set(r.code,r)}
       return join(r,c,m)}
     const f=find(c);if(!f)return;const {r,p}=f;
     switch(m.t){
       case 'stw:start':{if(r.host!==p.id||r.state!=='lobby')break;const o=r.players.filter(q=>q.c);if(o.length<2){send(c,{t:'stw:err',msg:'Potrzeba przynajmniej dwóch telefonów.'});break}
         r.L=miesz(o).map(({id,name,av})=>({id,name,av}));r.K=r.L.map(()=>[null,null,null]);r.glosy={};const ile=Number.isInteger(m.ile)&&m.ile>=MAXP&&m.ile<=500?m.ile:MAXP;r.nazwy=miesz([...Array(ile).keys()]).slice(0,r.L.length);etap(r,0);break}
+      case 'stw:co':if(r.host===p.id&&r.state==='lobby'&&Number.isInteger(m.p)&&m.p>=-1&&m.p<500){r.post=m.p;sync(r)}break; // kogo rysujemy: -1 to wymyślony stworek, reszta to numer z stworek-postacie.js
       case 'stw:czesc':{if(r.state!=='rysuj'||m.etap!==r.etap)break;const i=kartka(r,p.id,r.etap);if(i<0)break;if(typeof m.img==='string'&&m.img.length<=MAXL&&OBR.test(m.img))r.K[i][r.etap]=m.img;r.got.add(p.id);sync(r);wszyscy(r);break}
       case 'stw:wroc':if(r.state==='rysuj'&&m.etap===r.etap&&r.got.delete(p.id)){sync(r);wszyscy(r)}break; // „jeszcze rysuję”
       case 'stw:glos':if(r.state==='glos'&&Number.isInteger(m.i)&&m.i>=0&&m.i<r.K.length){r.glosy[p.id]=m.i;sync(r);wszyscy(r)}break;

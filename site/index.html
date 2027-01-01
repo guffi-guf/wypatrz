@@ -689,6 +689,7 @@ const gdy=()=>requestAnimationFrame(()=>requestAnimationFrame(licz));l.complete?
 </section>
 
 <script src="data.js"></script>
+<script src="dzwiek.js"></script>
 <script src="przerwa.js"></script>
 <script>
 'use strict';
@@ -1428,21 +1429,41 @@ addEventListener('resize',fitModes);if(document.fonts&&document.fonts.ready)docu
 <script src="quiz.js"></script>
 <script src="hints.js"></script>
 <script src="quiz-obrazki.js"></script>
+<script src="quiz-glos.js"></script>
 <script>
 /* ===== QUIZ: czytanie pytań na głos ===== */
-const TONES={normal:{l:'Normalny',pitch:1.05,rate:.92},wesoly:{l:'Wesoły',pitch:1.4,rate:1.03},spokojny:{l:'Spokojny',pitch:.85,rate:.82}};
+const TONES={normal:{l:'Normalny',pitch:1.05,rate:.92,r:1},wesoly:{l:'Wesoły',pitch:1.4,rate:1.03,r:1.12},spokojny:{l:'Spokojny',pitch:.85,rate:.82,r:.91}};
 const QZ={tone:lsGet('wypatrz.qtone','normal'),n:10,list:[],i:0,score:0,locked:true,cur:null,tok:0,voice:lsGet('wypatrz.qvoice',true),best:lsGet('wypatrz.qbest',{})};
-const TTS={ok:'speechSynthesis' in window,v:null,
+/* Pytania czytają nagrania z audio/quiz, tak samo na każdym telefonie. Głos wbudowany w telefon zostaje na wypadek, gdy nagranie się nie wczyta: na iPhonie często milczy.
+   kl – lista kawałków: nazwa wspólnego zdania ('zle') albo [numer pytania, 0 pytanie / 1–3 odpowiedź jak w quiz.js]; w quiz-glos.js są długości kawałków w setnych sekundy, a między nimi jest 0,3 s ciszy. */
+const TTS={ok:'speechSynthesis' in window,v:null,nr:0,zr:null,fin:null,buf:new Map(),
   pick(){if(!this.ok)return;const l=speechSynthesis.getVoices();this.v=l.find(x=>/^pl/i.test(x.lang)&&x.localService)||l.find(x=>/^pl/i.test(x.lang))||null},
-  say(txt,cb,onStart){
-    if(!this.ok||!QZ.voice){setTimeout(()=>cb&&cb(),0);return}
+  wez(n){const B=this.buf;if(B.has(n))return B.get(n);
+    if(B.size>60)for(const k of B.keys())if(typeof k==='number'){B.delete(k);break}
+    const p=fetch('audio/quiz/'+n+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(b=>new Promise((ok,zl)=>new AudioContext().decodeAudioData(b,ok,zl)));
+    B.set(n,p);p.catch(()=>B.delete(n));return p},
+  async graj(kl,ja){
+    const A=new AudioContext();if(A.state!=='running'){const r=A.resume();if(r&&r.catch)r.catch(()=>{})}
+    const b=await Promise.race([Promise.all(kl.map(k=>this.wez(Array.isArray(k)?k[0]:k))),new Promise((_,zl)=>setTimeout(zl,7000))]);
+    for(let i=0;i<kl.length;i++){if(ja!==this.nr)return;
+      let od=0,ile=b[i].duration;if(Array.isArray(kl[i])){const D=window.QGLOS[kl[i][0]-1];od=.05;for(let j=0;j<kl[i][1];j++)od+=D[j]/100+.3;ile=D[kl[i][1]]/100+.15}
+      const s=A.createBufferSource(),r=(TONES[QZ.tone]||TONES.normal).r;s.buffer=b[i];s.playbackRate.value=r;s.connect(A.destination);this.zr=s;
+      await new Promise(ok=>{s.onended=ok;s.start(0,od,ile);setTimeout(ok,ile/r*1000+400)})}},
+  say(txt,cb,kl){
+    if(!QZ.voice){setTimeout(()=>cb&&cb(),0);return}
+    const ja=++this.nr;let done=false;const fin=()=>{if(done)return;done=true;if(this.fin===fin)this.fin=null;cb&&cb()};this.fin=fin;
+    if(!kl||!window.QGLOS)return this.mow(txt,fin);
+    this.graj(kl,ja).then(()=>{if(ja===this.nr)fin()},()=>{if(ja===this.nr)this.mow(txt,fin)})},
+  mow(txt,fin){
+    if(!this.ok)return setTimeout(fin,0);
     const u=new SpeechSynthesisUtterance(txt.replace(/[„”"]/g,'').replace(/WALL-E/g,'Wolli').replace(/\bEVE\b/g,'Ewa'));
     const T=TONES[QZ.tone]||TONES.normal;u.lang='pl-PL';if(this.v)u.voice=this.v;u.rate=T.rate;u.pitch=T.pitch;
-    let done=false,t;const fin=()=>{if(done)return;done=true;clearTimeout(t);cb&&cb()};
-    u.onstart=()=>onStart&&onStart();u.onend=fin;u.onerror=fin;
-    t=setTimeout(fin,Math.max(5000,txt.length*140));
+    u.onend=u.onerror=fin;setTimeout(fin,Math.max(5000,txt.length*140));
     speechSynthesis.speak(u)},
-  stop(){if(this.ok)try{speechSynthesis.cancel()}catch(e){}}};
+  stop(){this.nr++;const f=this.fin,s=this.zr;this.fin=this.zr=null;if(s)try{s.stop()}catch(e){}if(f)setTimeout(f,0);
+    if(this.ok)try{if(speechSynthesis.speaking||speechSynthesis.pending)speechSynthesis.cancel()}catch(e){}}};
+// który to kawałek nagrania: pytanie (0) albo odpowiedź o tej treści
+const qKl=(c,t)=>{const r=window.QUIZ[c.id-1],nr=r?c.id:(window.QGLOSD||{})[c.q],i=!nr?-1:(r||[c.q,...c.a.map(x=>x.t).sort()]).indexOf(t);return i<0?null:[nr,i]};
 if(TTS.ok){TTS.pick();speechSynthesis.onvoiceschanged=()=>TTS.pick()}
 function qShuf(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const QL=['A','B','C'];
@@ -1477,7 +1498,7 @@ function qOpen(tab,code){
   QZ.online=false;$('#qPl').style.display='none';$('#qNx').style.display='none';
   $('#qEnd').classList.remove('on');$('#qStart').classList.add('on');qVoiceBtn();qTab(tab||'solo');
   if(code){$('#qCode').value=code;$('#qJoin').disabled=code.length!==4}
-  $('#qHint').textContent=TTS.ok?(TTS.v?'':'Na tym urządzeniu może nie być polskiego głosu – wtedy pytania będą tylko na ekranie.'):'Ta przeglądarka nie umie czytać na głos – pytania będą tylko na ekranie.';
+  $('#qHint').textContent='';if(QZ.voice)['a','b','c'].forEach(k=>TTS.wez(k).catch(()=>{}));
 }
 function qClose(){TTS.stop();QZ.tok++;closeQz();$('#quiz').classList.remove('on');$('#menu').classList.add('on')}
 function qBegin(){
@@ -1490,7 +1511,7 @@ function qShow(){
   const tok=++QZ.tok;QZ.cur=QZ.list[QZ.i];QZ.locked=true;TTS.stop();
   $('#qNo').textContent='Pytanie '+(QZ.i+1)+' z '+QZ.list.length;
   $('#qSc').textContent=QZ.score+' pkt';$('#qBar').style.width=(QZ.i/QZ.list.length*100)+'%';
-  $('#qQ').textContent=QZ.cur.q;qImg(QZ.cur.id);qDol(0);{const n=QZ.list[QZ.i+1],f=n&&qPlik(n.id);if(f)new Image().src=f}$('#qFb').textContent='';$('#qFb').className='';
+  $('#qQ').textContent=QZ.cur.q;qImg(QZ.cur.id);qDol(0);{const n=QZ.list[QZ.i+1],f=n&&qPlik(n.id);if(f)new Image().src=f;if(n&&QZ.voice)TTS.wez(n.id).catch(()=>{})}$('#qFb').textContent='';$('#qFb').className='';
   $('#qNx').style.display='none';$('#qRe').style.display='';
   $('#qAns').innerHTML=QZ.cur.a.map((x,k)=>`<button type="button" class="qa" data-k="${k}"><i>${QL[k]}</i><span>${esc(x.t)}</span></button>`).join('');
   qRead(tok);
@@ -1499,11 +1520,11 @@ function qRead(tok){
   const c=QZ.cur,btns=[...document.querySelectorAll('#qAns .qa')];
   btns.forEach(b=>b.classList.remove('say'));
   QZ.locked=false;                       // odpowiedź można stuknąć od razu, także w trakcie czytania
-  const seq=[[c.q,-1],...c.a.map((x,k)=>['Odpowiedź '+QL[k]+': '+x.t,k])];
+  const kl=(t,...p)=>{const k=qKl(c,t);return k&&[...p,k]},seq=[[c.q,-1,kl(c.q)],...c.a.map((x,k)=>['Odpowiedź '+QL[k]+': '+x.t,k,kl(x.t,'abc'[k])])];
   let n=0;
   const next=()=>{if(tok!==QZ.tok||QZ.locked)return;if(n>=seq.length){btns.forEach(b=>b.classList.remove('say'));return}
-    const [txt,k]=seq[n++];btns.forEach((b,j)=>b.classList.toggle('say',j===k));
-    TTS.say(txt,()=>setTimeout(next,k<0?350:150))};
+    const [txt,k,g]=seq[n++];btns.forEach((b,j)=>b.classList.toggle('say',j===k));
+    TTS.say(txt,()=>setTimeout(next,k<0?350:150),g)};
   next();
 }
 function qPick(k){
@@ -1518,8 +1539,8 @@ function qPick(k){
   if(ok){QZ.score++;STATS.quizPts++;commit();$('#qSc').textContent=QZ.score+' pkt';fb.textContent='Dobrze! +1 punkt';fb.className='ok';sDing();confetti(18)}
   else{fb.textContent='Niestety, źle. Dobra odpowiedź: '+c.a[good].t;fb.className='bad';sBonk()}
   $('#qRe').style.display='none';$('#qNx').style.display='';qDol(1);
-  const say=ok?['Dobrze!','Świetnie!','Brawo, to poprawna odpowiedź!','Tak jest!'][Math.floor(Math.random()*4)]:'Niestety, to zła odpowiedź. Poprawna odpowiedź to: '+c.a[good].t;
-  TTS.say(say,()=>{if(tok===QZ.tok)setTimeout(()=>{if(tok===QZ.tok)qNext()},ok?900:1600)});
+  const los=Math.floor(Math.random()*4),dk=qKl(c,c.a[good].t),say=ok?['Dobrze!','Świetnie!','Brawo, to poprawna odpowiedź!','Tak jest!'][los]:'Niestety, to zła odpowiedź. Poprawna odpowiedź to: '+c.a[good].t;
+  TTS.say(say,()=>{if(tok===QZ.tok)setTimeout(()=>{if(tok===QZ.tok)qNext()},ok?900:1600)},ok?['ok'+los]:dk&&['zle',dk]);
 }
 function qNext(){
   TTS.stop();QZ.tok++;QZ.i++;
@@ -1535,7 +1556,7 @@ function qFinish(){
   $('#qEm').textContent=msg+(rec&&s>0?' Nowy rekord!':prev?' Twój rekord: '+prev+' / '+n+'.':'');
   $('#qEnd').classList.add('on');
   if(r>=.5){sWin();confetti(30)}
-  TTS.say('Koniec quizu. Twój wynik to '+s+' na '+n+'. '+msg);
+  TTS.say('Koniec quizu. Twój wynik to '+s+' na '+n+'. '+msg,null,['koniec','n'+s,'z'+n,'m'+(r===1?0:r>=.8?1:r>=.5?2:3)]);
 }
 $('#nQuiz').onclick=()=>qOpen('solo');
 $('#qEm2').onclick=qClose;
@@ -1555,7 +1576,7 @@ document.querySelectorAll('.qm').forEach(b=>b.onclick=()=>{const r=$('#'+b.datas
 $('#qAns').addEventListener('click',e=>{const b=e.target.closest('.qa');if(b)qPick(+b.dataset.k)});
 $('#qNx').onclick=qNext;
 $('#qRe').onclick=()=>{if(QZ.locked)return;TTS.stop();qRead(++QZ.tok)};
-$('#qTone').onclick=()=>{const k=Object.keys(TONES);QZ.tone=k[(k.indexOf(QZ.tone)+1)%k.length];lsSet('wypatrz.qtone',QZ.tone);qToneBtn();TTS.stop();if(QZ.cur&&!QZ.locked&&!$('#qStart').classList.contains('on'))qRead(++QZ.tok);else TTS.say('Cześć! Tak teraz brzmię.')};
+$('#qTone').onclick=()=>{const k=Object.keys(TONES);QZ.tone=k[(k.indexOf(QZ.tone)+1)%k.length];lsSet('wypatrz.qtone',QZ.tone);qToneBtn();TTS.stop();if(QZ.cur&&!QZ.locked&&!$('#qStart').classList.contains('on'))qRead(++QZ.tok);else TTS.say('Cześć! Tak teraz brzmię.',null,['glos'])};
 $('#qVoice').onclick=()=>{QZ.voice=!QZ.voice;lsSet('wypatrz.qvoice',QZ.voice);qVoiceBtn();if(!QZ.voice)TTS.stop()};
 
 /* ---------- QUIZ online ---------- */
@@ -1623,11 +1644,11 @@ function qzMsg(m){
         const who=QS.room.players.filter(p=>m.picks[p.id]===j);
         if(who.length){const d=document.createElement('span');d.className='pk';d.innerHTML=who.map(p=>avImg(p.av)).join('');b.appendChild(d)}});
       const goodT=QZ.cur.a[m.good].t,fb=$('#qFb');
-      let say;
-      if(mine==null){fb.textContent='Czas minął. Dobra odpowiedź: '+goodT;fb.className='bad';say='Czas minął. Poprawna odpowiedź to: '+goodT;sBonk()}
-      else if(ok){fb.textContent='Dobrze! +'+g+(g>1?' pkt (najszybciej!)':' pkt');fb.className='ok';say=g>1?'Dobrze! Byłeś najszybszy!':'Dobrze!';sDing();confetti(14)}
-      else{fb.textContent='Niestety, źle. Dobra odpowiedź: '+goodT;fb.className='bad';say='Niestety, to zła odpowiedź. Poprawna odpowiedź to: '+goodT;sBonk()}
-      $('#qRe').style.display='none';qDol(1);TTS.say(say);break}
+      let say,g2;const dk=qKl(QZ.cur,goodT);
+      if(mine==null){fb.textContent='Czas minął. Dobra odpowiedź: '+goodT;fb.className='bad';say='Czas minął. Poprawna odpowiedź to: '+goodT;g2=dk&&['czas',dk];sBonk()}
+      else if(ok){fb.textContent='Dobrze! +'+g+(g>1?' pkt (najszybciej!)':' pkt');fb.className='ok';say=g>1?'Dobrze! To najszybsza odpowiedź!':'Dobrze!';g2=[g>1?'szybki':'ok0'];sDing();confetti(14)}
+      else{fb.textContent='Niestety, źle. Dobra odpowiedź: '+goodT;fb.className='bad';say='Niestety, to zła odpowiedź. Poprawna odpowiedź to: '+goodT;g2=dk&&['zle',dk];sBonk()}
+      $('#qRe').style.display='none';qDol(1);TTS.say(say,null,g2);break}
     case 'quiz:end':{
       QS.in=false;QS.ended=true;QZ.online=true;TTS.stop();QZ.tok++;
       const rk=m.rank||[],top=rk.length?rk[0].score:0,winners=rk.filter(x=>x.score===top),mine=winners.some(x=>x.id===QS.you);
@@ -1636,7 +1657,7 @@ function qzMsg(m){
       $('#qEm').innerHTML=(m.aborted?'Zostało za mało graczy.<br>':'')+rk.map((p,i)=>`${i+1}. ${esc(p.name)} – ${p.score} pkt`).join('<br>');
       $('#qEa').textContent='Do pokoju';$('#qBar').style.transition='none';$('#qBar').style.width='100%';
       setTimeout(()=>{$('#qEnd').classList.add('on');if(mine&&!m.aborted){sWin();confetti(30)}},m.aborted?0:600);
-      if(!m.aborted)TTS.say(winners.length>1?'Remis!':'Wygrywa '+winners[0].name);break}
+      if(!m.aborted)TTS.say(winners.length>1?'Koniec quizu. Jest po równo!':'Wygrywa '+winners[0].name,null,[winners.length>1?'remis':mine?'ja':'ktos']);break}
   }
 }
 $('#qName').oninput=()=>{if(!$('#n1').readOnly){$('#n1').value=$('#qName').value;try{syncAva()}catch(e){}}};
@@ -1688,6 +1709,7 @@ if(window.__quiz)qOpen('on',window.__quiz);
 <script src="polacz-klocki.js"></script>
 <script src="polacz.js"></script>
 <script src="stworek-nazwy.js"></script>
+<script src="stworek-postacie.js"></script>
 <script src="stworek-naklejki.js"></script>
 <script src="stworek-rys.js"></script>
 <script src="stworek.js"></script>

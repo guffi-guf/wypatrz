@@ -25,7 +25,7 @@ function attach(socket,onMsg,onClose){
       const b=c.buf,op=b[0]&15,masked=!!(b[1]&128);let len=b[1]&127,off=2;
       if(len===126){if(b.length<4)return;len=b.readUInt16BE(2);off=4}
       else if(len===127){if(b.length<10)return;len=Number(b.readBigUInt64BE(2));off=10}
-      if(len>65536){close();return}
+      if(len>131072){close();return}
       const need=off+(masked?4:0)+len;if(b.length<need)return;
       let p=b.subarray(off+(masked?4:0),need);
       if(masked){const m=b.subarray(off,off+4);p=Buffer.from(p);for(let i=0;i<p.length;i++)p[i]^=m[i&3]}
