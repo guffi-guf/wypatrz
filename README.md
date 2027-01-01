@@ -94,3 +94,9 @@ Te same modele są też w Królikach (`kro8.py`: pięć maści królika, garnek,
 - `stworek-rys.js`: kartka 900×720, kreski, wiaderko, naklejki, wycinanie z białym brzegiem (`zloz`) i taniec (`stwor`). Kropki na zgięciu (`styk`) pokazują, gdzie ma się zacząć następna część.
 - Na kilku telefonach (2–6) powstaje tyle stworków, ile jest dzieci. Serwer trzyma rysunki tylko w pamięci i tylko do końca gry; przyjmuje wyłącznie obrazki webp albo png do 62 000 znaków.
 - Nagrania: `site/audio/stworek/` (40 imion `n{numer}.mp3`). Testy: `node --test server/stworek.test.js`.
+
+Ukryty skarb (`site/skarb.js`, `site/skarb.css`, `site/skarb-silnik.js`, `server/skarb.js`): każdy chowa na swojej wyspie (5 × 6 kopczyków) cztery skarby i dwa kraby, a potem wszyscy naraz kopią na cudzych wyspach, kierując się podpowiedziami „zimno”, „ciepło”, „gorąco”. Link: `?g=ska`, zaproszenie: `?room=KOD&g=ska`.
+- `skarb-silnik.js`: wspólne zasady telefonu i serwera; liczba łopatek według wieku jest w `LOP`, odległość liczą kroki w bok i w górę (`ile`).
+- Na kilku telefonach (2–6) schowki zna tylko serwer. Rund jest najwyżej trzy, a każdą wyspę przekopuje tyle samo osób. Nieznaleziony skarb wraca do właściciela.
+- Obrazki `site/img/skarb/` to rendery z Blendera: `narzedzia/skarb/wyspa.py` (wyspa i dołek), `rzeczy.py` (skarby, rzeczy na piasku, łopatka), `obrobka.py` (piana, przycięcie, webp). Korzystają z `narzedzia/lawa/wsp.py`.
+- Nagrania: `site/audio/skarb/`. Testy: `node --test server/skarb.test.js`.
