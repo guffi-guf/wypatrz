@@ -7,6 +7,9 @@ Kalambury online (`server/kalambury.js`, `site/kalambury.js`, `site/kalambury.cs
 zgadywanie obrazkami albo pisaniem. Hasła to 324 obrazki z `site/img/kal`,
 opisanych w `server/kalambury-hasla.js` (hasło, obrazek, inne odpowiedzi, obrazki o podobnym kształcie).
 Podobieństwo kształtów liczy `python3 narzedzia/podobne.py`; uruchom go po dodaniu obrazków. Gra daje do wyboru hasło i 7 najbardziej podobnych. Trzy trudniejsze zestawy po 8 obrazków (kto na czym jedzie, co robi miś, domki różniące się szczegółem; obrazki z Canva) mają odpowiedzi ułożone ręcznie i trafiają się co trzecią turę. Testy: `node --test server/kalambury.test.js`.
+- Rysowanie: ten sam silnik co w „Śmiesznym stworku” (`site/stworek-rys.js`, `zrobRys(1000,1000,…)`): 8 pędzli, 8 wzorów wiaderka, 20 kolorów, gumka. Każdy ruch to jedna pozycja na liście (kreska, gumka, wiaderko, czysta kartka), serwer tylko je sprawdza i przekazuje, a każdy telefon rysuje sam.
+- Głos: `site/audio/kal/<numer obrazka>.mp3` i zdania obok. Hasło czytamy dopiero po turze, żeby nikt w pokoju go nie podsłuchał. Po dodaniu obrazków uruchom `narzedzia/kalambury/nagraj_kal.py`.
+- Galeria rysunków na koniec gry jest tylko w pamięci telefonu i znika po wyjściu.
 
 Quiz (`site/quiz.js`, `server/quizdata.js`): 300 pytań o bajki. Malowane obrazki są w `site/img/quiz/`, a `site/quiz-obrazki.js` przypisuje je do numerów pytań (jeden obrazek może pasować do kilku). Obrazek pokazuje scenę, nie odpowiedź. Pytania bez obrazka dostają emoji z `site/hints.js`. Obrazki powstały w Higgsfield.
 - Głos: pytania i odpowiedzi czytają nagrania `site/audio/quiz/<numer>.mp3` (jedno pytanie w pliku, długości kawałków w `site/quiz-glos.js`), a zdania wspólne są obok (`zle.mp3`, `koniec.mp3`…). Pytania tylko dla dorosłych mają numery od 301. Po dodaniu albo zmianie pytania trzeba uruchomić `narzedzia/quiz/nagraj_quiz.py` i `zloz_quiz.py`; bez nagrania pytanie czyta głos telefonu, który na iPhonie często milczy.

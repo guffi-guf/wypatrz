@@ -109,12 +109,26 @@ test('literówka i część hasła nic nie kosztują',async()=>{
 });
 test('rysunek trafia do zgadujących, śmieci są odrzucane',()=>{
   const {k,join,split,last,con}=setup(),cs=join(3);k.msg(cs[0],{t:'kal:start'});const {dr,gs}=split(cs);k.msg(dr,{t:'kal:pick',k:0});
-  k.msg(gs[0],{t:'kal:s',c:1,w:1,x:5,y:5});assert.equal(last(gs[1],'kal:s'),undefined,'zgadujący nie rysuje');
-  k.msg(dr,{t:'kal:s',c:1,w:1,x:5,y:5});k.msg(dr,{t:'kal:p',p:[10,10,20,99999]});k.msg(dr,{t:'kal:p',p:['a',1]});k.msg(dr,{t:'kal:s',c:99,w:1,x:5,y:5});
-  assert.deepEqual(last(gs[0],'kal:p').p,[10,10,20,1000]);assert.equal(last(dr,'kal:p'),undefined);
+  const s={t:'kal:s',c:1,b:0,w:1,z:7,x:5,y:5};
+  k.msg(gs[0],s);assert.equal(last(gs[1],'kal:o'),undefined,'zgadujący nie rysuje');
+  k.msg(dr,s);k.msg(dr,{t:'kal:p',p:[10,10,20,99999]});k.msg(dr,{t:'kal:p',p:['a',1]});
+  for(const zle of[{c:99},{c:-1},{c:1.5},{b:8},{b:undefined},{w:3},{z:10000},{z:'1'},{x:'5'},{y:NaN}])k.msg(dr,{...s,...zle});
+  assert.deepEqual(last(gs[0],'kal:o').o,{t:'k',c:1,b:0,g:1,z:7,p:[5,5]});assert.deepEqual(last(gs[0],'kal:p').p,[10,10,20,1000]);assert.equal(last(dr,'kal:p'),undefined);
   const l=con();k.msg(l,{t:'kal:join',code:last(cs[0],'kal:room').code,name:'Nowy',key:'9'.repeat(16)});
-  assert.deepEqual(last(l,'kal:phase').ops,[{c:1,w:1,p:[5,5,10,10,20,1000]}],'spóźniony widzi cały rysunek');
+  assert.deepEqual(last(l,'kal:phase').ops,[{t:'k',c:1,b:0,g:1,z:7,p:[5,5,10,10,20,1000]}],'spóźniony widzi cały rysunek');
   k.msg(dr,{t:'kal:u'});assert.ok(last(l,'kal:u'));k.stop();
+});
+test('wiaderko, gumka i czysta kartka też trafiają do zgadujących i dają się cofnąć',()=>{
+  const {k,join,split,last}=setup(),cs=join(2);k.msg(cs[0],{t:'kal:start'});const {dr,gs:[g]}=split(cs);k.msg(dr,{t:'kal:pick',k:0});
+  const r=[...k.rooms.values()][0],ile=()=>g.out.filter(m=>m.t==='kal:o').length;
+  k.msg(dr,{t:'kal:x'});assert.equal(r.ops.length,0,'pustej kartki nie ma co czyścić');
+  k.msg(dr,{t:'kal:w',c:3,u:2,x:500,y:400});assert.deepEqual(last(g,'kal:o').o,{t:'w',c:3,u:2,x:500,y:400});
+  k.msg(g,{t:'kal:w',c:3,u:2,x:500,y:400});for(const zle of[{c:20},{u:8},{u:undefined},{x:null}])k.msg(dr,{t:'kal:w',c:3,u:2,x:5,y:5,...zle});assert.equal(ile(),1);
+  k.msg(dr,{t:'kal:p',p:[1,1]});assert.equal(last(g,'kal:p'),undefined,'wiaderko nie ma dalszego ciągu');
+  k.msg(dr,{t:'kal:s',e:1,w:2,x:9,y:9});assert.deepEqual(last(g,'kal:o').o,{t:'g',g:2,p:[9,9]});k.msg(dr,{t:'kal:p',p:[30,30]});
+  k.msg(dr,{t:'kal:x'});k.msg(dr,{t:'kal:x'});assert.deepEqual(r.ops.map(o=>o.t),['w','g','x'],'dwa czyszczenia pod rząd to jedno');assert.deepEqual(last(g,'kal:o').o,{t:'x'});
+  k.msg(dr,{t:'kal:u'});assert.deepEqual(r.ops.map(o=>o.t),['w','g']);k.msg(dr,{t:'kal:u'});k.msg(dr,{t:'kal:u'});k.msg(dr,{t:'kal:u'});assert.equal(r.ops.length,0);
+  for(let i=0;i<70;i++)k.msg(dr,{t:'kal:w',c:1,u:0,x:i,y:i});assert.equal(r.ops.length,60,'najwyżej 60 wylań');k.stop();
 });
 test('powrót po zerwaniu połączenia zachowuje punkty',()=>{
   const {k,join,split,last,word,me,con}=setup(),cs=join(3);k.msg(cs[0],{t:'kal:start'});const {dr,gs}=split(cs);k.msg(dr,{t:'kal:pick',k:0});

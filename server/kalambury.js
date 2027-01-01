@@ -7,7 +7,7 @@ const WORDS=require('./kalambury-hasla.js');
 const W=require('./wiek.js');
 /* gdy każdy gra według wieku: ile obrazków do wyboru i ile z nich bardzo podobnych */
 const WYB={maly:{n:4,pod:0},sredni:{n:6,pod:2},duzy:{n:8,pod:7},dorosly:{n:12,pod:11}};
-const MAXP=6,OPTS=8,SIZE=1000,COLORS=10,WIDTHS=3,MAX_STROKES=600,MAX_COORDS=80000;
+const MAXP=6,OPTS=8,SIZE=1000,COLORS=20,WIDTHS=3,BRUSHES=8,PATTERNS=8,MAX_FILLS=60,MAX_STROKES=600,MAX_COORDS=80000;
 const TIMES={pick:15000,draw:60000,hint:30000,show:7000,lock:5000,away:12000,empty:25000,gone:180000};
 
 /* ---------- sprawdzanie odpowiedzi ---------- */
@@ -128,16 +128,19 @@ module.exports=function(H,cfg){
   const num=v=>Number.isFinite(v)?Math.max(0,Math.min(SIZE,Math.round(v))):null;
   function paint(r,p,m){
     if(r.phase!=='draw'||p.id!==r.drawer)return;
-    const last=r.ops[r.ops.length-1];
-    if(m.t==='kal:s'){
-      const x=num(m.x),y=num(m.y);if(x===null||y===null||!(Number.isInteger(m.c)&&m.c>=0&&m.c<COLORS)||!(Number.isInteger(m.w)&&m.w>=0&&m.w<WIDTHS)||r.ops.length>=MAX_STROKES)return;
-      r.ops.push({c:m.c,w:m.w,p:[x,y]});bc(r,{t:'kal:s',c:m.c,w:m.w,x,y},p);
+    const last=r.ops[r.ops.length-1],ile=(v,n)=>Number.isInteger(v)&&v>=0&&v<n;
+    if(m.t==='kal:s'){ // początek kreski: pędzel b w kolorze c albo gumka (e:1); z – ziarno losowości, żeby futro i brokat wyglądały wszędzie tak samo
+      const x=num(m.x),y=num(m.y);if(x===null||y===null||!ile(m.w,WIDTHS)||!(m.e===1||ile(m.c,COLORS)&&ile(m.b,BRUSHES)&&ile(m.z,10000))||r.ops.length>=MAX_STROKES)return;
+      const o=m.e===1?{t:'g',g:m.w,p:[x,y]}:{t:'k',c:m.c,b:m.b,g:m.w,z:m.z,p:[x,y]};r.ops.push(o);bc(r,{t:'kal:o',o:{...o,p:[x,y]}},p);
+    }else if(m.t==='kal:w'){ // wiaderko ze wzorem u
+      const x=num(m.x),y=num(m.y);if(x===null||y===null||!ile(m.c,COLORS)||!ile(m.u,PATTERNS)||r.ops.length>=MAX_STROKES||r.ops.filter(o=>o.t==='w').length>=MAX_FILLS)return;
+      const o={t:'w',c:m.c,u:m.u,x,y};r.ops.push(o);bc(r,{t:'kal:o',o},p);
     }else if(m.t==='kal:p'){
-      if(!last||!Array.isArray(m.p)||m.p.length%2||m.p.length>400||r.coords>MAX_COORDS)return;
+      if(!last||!last.p||!Array.isArray(m.p)||m.p.length%2||m.p.length>400||r.coords>MAX_COORDS)return;
       const q=m.p.map(num);if(!q.length||q.includes(null))return;
       last.p.push(...q);r.coords+=q.length;bc(r,{t:'kal:p',p:q},p);
-    }else if(m.t==='kal:u'){r.ops.pop();bc(r,{t:'kal:u'},p)}
-    else{r.ops=[];bc(r,{t:'kal:x'},p)}
+    }else if(m.t==='kal:u'){const o=r.ops.pop();if(o&&o.p)r.coords-=o.p.length-2;bc(r,{t:'kal:u'},p)}
+    else if(last&&last.t!=='x'&&r.ops.length<MAX_STROKES){r.ops.push({t:'x'});bc(r,{t:'kal:o',o:{t:'x'}},p)} // czysta kartka to też ruch, więc da się ją cofnąć
   }
 
   /* ---------- wejścia i wyjścia ---------- */
@@ -184,7 +187,7 @@ module.exports=function(H,cfg){
       case 'kal:start':if(p&&r.host===p.id&&r.state==='lobby'){if(here(r).length<2)send(c,{t:'err',msg:'Potrzeba przynajmniej dwóch graczy.'});else start(r)}break;
       case 'kal:pick':if(p&&r.phase==='pick'&&p.id===r.drawer&&Number.isInteger(m.k)&&r.choices[m.k])pick(r,m.k);break;
       case 'kal:guess':if(p)guess(r,p,m);break;
-      case 'kal:s':case 'kal:p':case 'kal:u':case 'kal:x':if(p)paint(r,p,m);break;
+      case 'kal:s':case 'kal:w':case 'kal:p':case 'kal:u':case 'kal:x':if(p)paint(r,p,m);break;
       case 'kal:leave':drop(c,true);break;
     }
   }

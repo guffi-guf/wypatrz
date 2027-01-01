@@ -2,8 +2,9 @@
 /* ---------- RYSOWANIE do „Śmiesznego stworka” ----------
    Kartka jest przezroczysta i ma 900 × 720 jednostek. Rysunek to lista ruchów (kreska z rodzajem pędzla b, gumka, wiaderko ze wzorem u, naklejka z kolorem c, x – czysta kartka), więc „cofnij” po prostu rysuje wszystko bez ostatniego.
    zloz() wycina gotowego stworka z kartki: to, co zamknięte w konturze, robi się białe, a dookoła zostaje biała ramka jak w naklejce. */
-window.StwRys=(()=>{
-const D=document,N=window.StwNaklejki,W=900,H=720,KOL=['#0b1a4a','#ff3b46','#ff9a2e','#ffd21f','#3cc15a','#35a4ff','#a45cf0','#ff8fc4','#a8683a','#ffffff','#ffcf9e','#b6e53a','#12b5a8','#8fdcff','#d6b3ff','#a3193a','#1f7c3a','#9aa7bf','#ffd9ea','#5a3418'],GR=[14,30,62],SZYJA=[[360,540],[330,570]]; // SZYJA – gdzie są kropki na złożeniach kartki: pod głową i pod brzuchem
+/* ten sam silnik rysuje też w Kalamburach, tylko na kwadratowej kartce (kalambury.js), więc wymiary i grubości kresek są do wyboru */
+window.zrobRys=(W,H,GR)=>{
+const D=document,N=window.StwNaklejki,KOL=['#0b1a4a','#ff3b46','#ff9a2e','#ffd21f','#3cc15a','#35a4ff','#a45cf0','#ff8fc4','#a8683a','#ffffff','#ffcf9e','#b6e53a','#12b5a8','#8fdcff','#d6b3ff','#a3193a','#1f7c3a','#9aa7bf','#ffd9ea','#5a3418'],SZYJA=[[360,540],[330,570]]; // SZYJA – gdzie są kropki na złożeniach kartki: pod głową i pod brzuchem
 const plotno=(w,h)=>{const c=D.createElement('canvas');c.width=w;c.height=h;return c};
 const rgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
 /* losowość z numeru kreski i miejsca na niej: po „cofnij” ta sama kreska wygląda tak samo */
@@ -59,7 +60,7 @@ function wylej(x,o,cz){
   const st=[Y*W+X];let L=W,P=0,g0=W,g1=-1,d0=W,d1=-1,ile=0;M[st[0]]=1;
   while(st.length){const i=st.pop(),y=(i/W)|0;let a=i-y*W,b=a;while(a>0&&!M[y*W+a-1]&&ten(y*W+a-1))M[y*W+--a]=1;while(b<W-1&&!M[y*W+b+1]&&ten(y*W+b+1))M[y*W+ ++b]=1;ile+=b-a+1;if(a<L)L=a;if(b>P)P=b;if(!y){g0=Math.min(g0,a);g1=Math.max(g1,b)}if(y===H-1){d0=Math.min(d0,a);d1=Math.max(d1,b)}
     for(const z of[y-1,y+1]){if(z<0||z>=H)continue;let w=false;for(let c=a;c<=b;c++){const j=z*W+c;if(!M[j]&&ten(j)){if(!w){st.push(j);M[j]=1;w=true}}else if(!M[j])w=false;else w=w&&true}}}
-  if(pusto&&(L===0||P===W-1||(g1>=0&&(cz===0||g1-g0>W*.62))||(d1>=0&&(cz===2||d1-d0>W*.62))))return false;
+  if(cz!==-1&&pusto&&(L===0||P===W-1||(g1>=0&&(cz===0||g1-g0>W*.62))||(d1>=0&&(cz===2||d1-d0>W*.62))))return false;
   const zm=(i,k)=>{const F=WD?[WD[k],WD[k+1],WD[k+2]]:F0;if(pusto){const a=q[k+3]/255;for(let c=0;c<3;c++)q[k+c]=q[k+c]*a+F[c]*(1-a);q[k+3]=255}else{const t=M[i]===1?1:Math.max(0,1-(Math.abs(q[k]-S[0])+Math.abs(q[k+1]-S[1])+Math.abs(q[k+2]-S[2]))/330);for(let c=0;c<3;c++)q[k+c]+=(F[c]-S[c])*t}};
   let brz=[];for(let i=0;i<M.length;i++)if(M[i]===1){const x0=i%W;if(x0&&!M[i-1])brz.push(i-1);if(x0<W-1&&!M[i+1])brz.push(i+1);if(i>=W&&!M[i-W])brz.push(i-W);if(i<M.length-W&&!M[i+W])brz.push(i+W)}
   for(let r=0;r<2;r++){const d=[];for(const i of brz)if(!M[i]){M[i]=2;const x0=i%W;if(!r)for(const j of[x0?i-1:i,x0<W-1?i+1:i,i>=W?i-W:i,i<M.length-W?i+W:i])if(!M[j])d.push(j)}brz=d} // dwa piksele pod kreskę, żeby nie było jasnej obwódki
@@ -105,4 +106,5 @@ const PRZ=[[
  [k_(0,0,[330,0,340,160,290,260,290,420]),k_(0,0,[570,0,560,160,610,260,610,420]),k_(0,0,[400,420,410,300,450,260,490,300,500,420]),k_(0,0,[290,420,400,420]),k_(0,0,[500,420,610,420]),w_(3,450,150),n_('stopazaby',285,520,1,0,1),n_('stopazaby',615,520,1)]
 ]];
 return{W,H,KOL,GR,PEDZLE,WZORY,wzor,SZYJA,plotno,kreska,nakl,ruch,narysuj,zloz,stwor,styk,PRZ};
-})();
+};
+window.StwRys=window.zrobRys(900,720,[14,30,62]);
