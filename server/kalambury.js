@@ -1,14 +1,14 @@
 'use strict';
 // Kalambury online – 2–6 graczy. Jedna osoba rysuje, reszta zgaduje: stuka obrazek albo wpisuje hasło.
 // Hasło zna tylko serwer i rysujący. Serwer pilnuje czasu i liczy punkty: 3, 2, potem po 1, a rysujący 1 za każdego, kto zgadł.
-// Zła odpowiedź: minus punkt (nie poniżej zera) i 20 s blokady. Literówka albo część hasła („blisko”) nic nie kosztuje.
+// Zła odpowiedź: minus punkt (nie poniżej zera) i 5 s blokady, tyle samo dla każdego wieku. Literówka albo część hasła („blisko”) nic nie kosztuje.
 const crypto=require('crypto');
 const WORDS=require('./kalambury-hasla.js');
 const W=require('./wiek.js');
-/* gdy każdy gra według wieku: ile obrazków do wyboru, ile z nich bardzo podobnych i jaka część blokady po pomyłce */
-const WYB={maly:{n:4,pod:0,blok:.35},sredni:{n:6,pod:2,blok:.6},duzy:{n:8,pod:7,blok:1},dorosly:{n:12,pod:11,blok:1}};
+/* gdy każdy gra według wieku: ile obrazków do wyboru i ile z nich bardzo podobnych */
+const WYB={maly:{n:4,pod:0},sredni:{n:6,pod:2},duzy:{n:8,pod:7},dorosly:{n:12,pod:11}};
 const MAXP=6,OPTS=8,SIZE=1000,COLORS=10,WIDTHS=3,MAX_STROKES=600,MAX_COORDS=80000;
-const TIMES={pick:15000,draw:120000,hint:60000,show:7000,lock:20000,away:12000,empty:25000,gone:180000};
+const TIMES={pick:15000,draw:60000,hint:30000,show:7000,lock:5000,away:12000,empty:25000,gone:180000};
 
 /* ---------- sprawdzanie odpowiedzi ---------- */
 const norm=s=>String(s==null?'':s).toLowerCase().replace(/ł/g,'l').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
@@ -113,7 +113,7 @@ module.exports=function(H,cfg){
     if(obrazki(r,p)){const o=opcje(r,p)[m.k];if(!Number.isInteger(m.k)||!o)return;res=o===r.word?'ok':'nie'}
     else res=check(r.word,m.g);
     if(res!=='ok'){
-      const near=res==='blisko',lock=near?Math.min(T.lock,300):Math.round(T.lock*(WYB[W.gr(r,p)]||{blok:1}).blok),loss=near||p.score<1?0:1;p.lock=Date.now()+lock;
+      const near=res==='blisko',lock=near?Math.min(T.lock,300):T.lock,loss=near||p.score<1?0:1;p.lock=Date.now()+lock;
       if(loss){p.score--;r.gains[p.id]=(r.gains[p.id]||0)-1;r.lost[p.id]=(r.lost[p.id]||0)+1;bc(r,{t:'kal:pts',scores:scores(r)})}
       return tell(p,{t:'kal:miss',near,loss,lock,k:m.k});
     }

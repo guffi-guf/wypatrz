@@ -134,3 +134,10 @@ test('pełna gra bez zgadywania kończy się po wszystkich turach',async()=>{
   assert.equal(cs[0].out.filter(m=>m.t==='kal:phase'&&m.phase==='show').length,4);assert.ok(cs[0].out.some(m=>m.t==='kal:hint'));
   cs.forEach(c=>k.leave(c));assert.equal(k.rooms.size,0);k.stop();
 });
+test('rysunek trwa 60 s, a blokada po złej odpowiedzi 5 s, bez względu na wiek',()=>{
+  for(const gr of['','maly','sredni','duzy','dorosly']){
+    const k=KAL({send:(c,o)=>c.out.push(JSON.parse(JSON.stringify(o))),clean:(s,d)=>String(s||'').slice(0,14)||d}),last=(c,t)=>[...c.out].reverse().find(m=>m.t===t),a={out:[],gr},b={out:[],gr};
+    k.msg(a,{t:'kal:create',name:'A',key:'0'.repeat(16),guess:'obrazki',laps:1});k.msg(b,{t:'kal:join',code:last(a,'kal:room').code,name:'B',key:'1'.repeat(16)});k.msg(a,{t:'kal:start'});
+    const d=last(a,'kal:phase').drawer,me=c=>last(c,'kal:room').you,dr=me(a)===d?a:b,g=dr===a?b:a;k.msg(dr,{t:'kal:pick',k:0});
+    const f=last(g,'kal:phase');assert.equal(f.phase,'draw');assert.equal(f.total,60000);const zle=f.opts.findIndex(o=>o.w!==last(dr,'kal:phase').word.w);k.msg(g,{t:'kal:guess',k:zle});assert.equal(last(g,'kal:miss').lock,5000,gr);k.stop&&k.stop()}
+});

@@ -252,7 +252,7 @@ $('#kHome').onclick=()=>{if(KS.ended||!KS.room||confirm('Wyjść z gry? Stracisz
 
 /* okno startowe: ikona palety w górnym pasku albo link z zaproszeniem */
 document.body.insertAdjacentHTML('beforeend',`<div id="kw"><div class="kcard" role="dialog" aria-labelledby="kwT"><button type="button" class="kx" id="kwX" aria-label="Zamknij">×</button>
- <h2 class="ku" id="kwT">Kalambury</h2><p>Jedna osoba rysuje, reszta zgaduje. 2–6 graczy, 2 minuty na rysunek. Zła odpowiedź: minus punkt i 20 sekund przerwy.</p>
+ <h2 class="ku" id="kwT">Kalambury</h2><p>Jedna osoba rysuje, reszta zgaduje. 2–6 graczy, 60 sekund na rysunek. Zła odpowiedź: minus punkt i 5 sekund przerwy.</p>
  <input id="kwName" maxlength="14" placeholder="Twoje imię" aria-label="Twoje imię" autocomplete="off">
  <div id="kwMake"><div class="kl">Jak zgadujecie?</div><div class="kset" data-o="g"><button type="button" data-v="obrazki">Obrazkami</button><button type="button" data-v="pisanie">Pisaniem</button></div>
  <div class="kl">Ile razy każdy rysuje?</div><div class="kset" data-o="n"><button type="button" data-v="1">1</button><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button></div>
