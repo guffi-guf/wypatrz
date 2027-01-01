@@ -3,7 +3,6 @@
 #wie.on{display:block}#wiC{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
 #wie button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent}#wie button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 #wiH{position:absolute;left:10px;top:max(10px,env(safe-area-inset-top));display:grid;gap:9px;justify-items:start;pointer-events:none}
-#wiDom{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,60,95,.25);pointer-events:auto;padding:0}#wiDom svg{width:24px;height:24px}
 #wiS{display:flex;gap:2px}#wiS svg{width:25px;height:25px;filter:drop-shadow(0 2px 2px rgba(0,30,70,.35));transition:transform .3s}#wiS path{fill:#ff4f6d;stroke:#fff;stroke-width:2;stroke-linejoin:round}#wiS .pus{transform:scale(.8)}#wiS .pus path{fill:rgba(255,255,255,.35)}
 #wiL{position:absolute;right:10px;top:max(10px,env(safe-area-inset-top));min-width:74px;padding:5px 12px 8px;border-radius:22px;background:#fff;text-align:center;box-shadow:0 3px 0 rgba(0,60,95,.25);pointer-events:none}
 #wiL b{display:block;font:900 34px/1 'Nunito',sans-serif;font-variant-numeric:tabular-nums}#wiL small{display:block;font-size:13px;line-height:1.1;color:#3b4a78}

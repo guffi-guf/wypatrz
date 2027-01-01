@@ -61,6 +61,8 @@ Wyścig zwierzaków (`site/wyscig.js`, `site/wyscig.css`, `site/wyscig-silnik.js
 
 Ekran startowy z logo jest na początku `<body>` w `site/index.html`; czas ustawia `ILE`.
 
+Przerwa (`site/przerwa.js`, `site/przerwa.css`) to jeden przycisk ‖ i jedno okno we wszystkich grach: gram dalej, od nowa, wyjdź i wyłącznik dźwięku. Nowa gra woła `Przerwa.guzik(przycisk, f)` i `Przerwa.otworz({nowa, wyjdz, dalej, net})`, a czas zatrzymuje sama, patrząc na `Przerwa.on`. Online nie ma „od nowa”. Wyjście wraca tam, skąd gra ruszyła: na mapę albo do Szukaj.
+
 Wiek gracza (`site/wiek.js`, `server/wiek.js`): wpisuje się go w profilu, zostaje w telefonie i na koncie. W grach online każdy dostaje zadania dla swojej grupy (3–5, 6–7, 8–12, dorosły), więc czterolatek i rodzic mogą grać przeciwko sobie. Inni gracze widzą tylko grupę. Gospodarz może to wyłączyć przełącznikiem „Każdy na swoim poziomie”; kto nie podał wieku, gra na poziomie pokoju.
 
 | Gra | Co się zmienia z wiekiem |

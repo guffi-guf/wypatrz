@@ -9,7 +9,7 @@ const BH=1.3584,PXU=208,ILE=8;              // wysokość cegły na ekranie, ska
 const G0=27,IDEAL=.13,ZACZEP=1.72,MAXK=.165;  // grawitacja, próg „idealnie”, najdalsze położenie, które się jeszcze trzyma, kąt runięcia
 const zap=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},odcz=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 D.body.insertAdjacentHTML('beforeend',`<section id="wie" aria-label="Wieża"><canvas id="wiC"></canvas>
- <div id="wiH"><button type="button" id="wiDom" aria-label="Wyjdź z gry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div id="wiS" aria-label="Serca"></div></div>
+ <div id="wiH"><button type="button" id="wiDom"></button><div id="wiS" aria-label="Serca"></div></div>
  <div id="wiL"><b>0</b><small>pięter</small></div>
  <div id="wiR" aria-hidden="true"><i></i></div><div id="wiU" role="status"></div>
  <div class="wio" id="wiStart"><div class="kar"><button type="button" class="wiz" id="wiZ" aria-label="Zamknij">×</button><h2>Wieża</h2><div class="wip"><img src="${BASE}b_2_1.webp" alt=""><img src="${BASE}b_0_1.webp" alt=""><img src="${BASE}parter.webp" alt=""></div><p>Stuknij, żeby upuścić cegłę. Układaj równo, bo krzywa wieża się przewróci!</p><p id="wiRek"></p><button type="button" class="wig" id="wiGo">Budujemy!</button></div></div>
@@ -201,7 +201,7 @@ const TWA={};function rywale(){ // przerywana linia z buźką na wysokości, do 
     X.fillStyle='#0b1a4a';X.fillText(r.name,x0+32,yy+5,w)}X.globalAlpha=1}
 function smugi(){const m=Math.min(1,S.wiatr);X.strokeStyle='#fff';X.lineCap='round';for(let k=0;k<14;k++){const y=vh*(.16+.5*los(k+500)),v=(czas*(520+los(k+520)*420)+los(k+540)*vw*2)%(vw*1.6)-vw*.3,l=50+los(k+560)*90;X.globalAlpha=m*(.35+.45*los(k+580));X.lineWidth=2+los(k+590)*2;X.beginPath();X.moveTo(v,y);X.quadraticCurveTo(v+l*.5,y-9,v+l,y);X.stroke()}X.globalAlpha=1}
 const WYS=1.15*Math.cos(14*Math.PI/180)-(-.75+1.2)*Math.sin(14*Math.PI/180); // środek rysunku wyspy nad linią postawienia cegły
-function petla(t){raf=requestAnimationFrame(petla);const dt=Math.min(.05,(t-ost)/1000||0);ost=t;if(!S||!gotowe)return;reszta+=dt;while(reszta>1/120){krok(1/120);reszta-=1/120}rysuj();waga()}
+function petla(t){raf=requestAnimationFrame(petla);const dt=Math.min(.05,(t-ost)/1000||0);ost=t;if(!S||!gotowe||Przerwa.on&&!S.net)return;reszta+=dt;while(reszta>1/120){krok(1/120);reszta-=1/120}rysuj();waga()}
 
 /* ---------- ekran ---------- */
 function hud(){const n=S.b.length-1;if(n>S.best)S.best=n;if(S.net&&Wieza.naWysokosc&&S.zgl!==n){S.zgl=n;Wieza.naWysokosc(n,S.best)}Q('#wiL b').textContent=n;Q('#wiL small').textContent=pietra(n).split(' ')[1];R.classList.toggle('net',S.net);Q('#wiS').innerHTML=S.net?'':[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<S.serca?'':'pus'}"><path d="M12 21C5 15.500 2.500 12 2.500 8.300A5 5 0 0 1 12 6a5 5 0 0 1 9.500 2.300C21.500 12 19 15.500 12 21z"/></svg>`).join('')}
@@ -222,10 +222,13 @@ function zamknij(){cancelAnimationFrame(raf);raf=0;S=null;R.classList.remove('on
 const ostrzez0=()=>{Q('#wiU').className=''};
 C.addEventListener('pointerdown',e=>{e.preventDefault();upusc()});R.addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if(!R.classList.contains('on'))return;if(/^( |Enter|ArrowDown)$/.test(e.key)&&S&&S.stan==='gra'&&!e.repeat){e.preventDefault();upusc()}});
-Q('#wiGo').onclick=graj;Q('#wiJ').onclick=graj;Q('#wiW').onclick=zamknij;Q('#wiZ').onclick=zamknij;Q('#wiDom').onclick=()=>{if(S&&S.net){if(Wieza.wyjscieNet)Wieza.wyjscieNet();return}S&&S.stan==='gra'&&S.b.length>3?(S.max=S.b.length-1,koniec(false),S.ile=0):zamknij()};
+Q('#wiGo').onclick=graj;Q('#wiJ').onclick=graj;Q('#wiW').onclick=zamknij;Q('#wiZ').onclick=zamknij;
+// przerwanie gry liczy to, co już stoi: rekord i punkty nie przepadają
+const zlicz=()=>{if(S&&S.stan==='gra'&&S.b.length>3){S.max=S.b.length-1;karta()}};
+Przerwa.guzik(Q('#wiDom'),()=>{if(!S)return zamknij();const net=S.net;Przerwa.otworz({net,nowa:net?null:()=>{zlicz();graj()},wyjdz:net?()=>Wieza.wyjscieNet():()=>{zlicz();zamknij()}})});
 let ot=0;addEventListener('resize',()=>{clearTimeout(ot);ot=setTimeout(()=>{if(!R.classList.contains('on'))return;rozmiar();if(S)S.cel=kamCel()},100)});
 function otworz(){R.classList.add('on');rozmiar();S=null;start();wczytaj().then(()=>{if(!S&&R.classList.contains('on')){nowa();S.stan='pokaz'}},()=>{});ost=performance.now();if(!raf)raf=requestAnimationFrame(petla)}
 // gra w sieci: przygotuj wieżę i czekaj na sygnał, potem buduj do sygnału końca
 const sieciowa=()=>wczytaj().then(()=>{Q('#wiStart').classList.remove('on');Q('#wiKon').classList.remove('on');nowa(true);S.stan='czeka';ostrzez(0)}),rusz=()=>{if(S&&S.net){S.stan='gra';reka()}},stoj=()=>{if(S&&S.net){S.stan='stop';S.h=S.f=null;ostrzez(0)}},wieje=s=>{if(S)S.wiatr=Math.max(S.wiatr,s)};
-return{poziom:k=>{lv=LV[k]||LV['']},otworz,start,sieciowa,rusz,stoj,wieje,dz:(k,v)=>dz(k,v),konfetti:n=>S&&konfetti(n),napis:(tx,k)=>S&&napis(tx,S.kx,szczyt()+2,k||'#ffffff'),rywale:[],naWysokosc:null,naWiatr:null,wyjscieNet:null,upusc,get S(){return S},wahadlo,rownowaga,poz,krok,naKoniec:null,poWyjsciu:null};
+return{poziom:k=>{lv=LV[k]||LV['']},otworz,start,sieciowa,rusz,stoj,wieje,dz:(k,v)=>dz(k,v),konfetti:n=>S&&konfetti(n),napis:(tx,k)=>S&&napis(tx,S.kx,szczyt()+2,k||'#ffffff'),zamknij,rywale:[],naWysokosc:null,naWiatr:null,wyjscieNet:null,upusc,get S(){return S},wahadlo,rownowaga,poz,krok,naKoniec:null,poWyjsciu:null};
 })();

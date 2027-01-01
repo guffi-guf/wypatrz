@@ -9,7 +9,7 @@ const KOL=[['#ff7b6b','#e23b36','#8f1d1d'],['#ffdf5c','#f7a90f','#a86404'],['#5f
 const NAZ={latwy:'Łatwy',sredni:'Średni',trudny:'Trudny'},OPIS={latwy:'3 klocki, tylko przesuwasz',sredni:'4 klocki, tylko przesuwasz',trudny:'5 klocków, stuknięcie obraca'};
 const zap=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},odcz=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 D.body.insertAdjacentHTML('beforeend',`<section id="tra" aria-label="Tratwa"><canvas id="trC"></canvas>
- <div id="trH"><button type="button" id="trDom" aria-label="Wyjdź z gry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div id="trN" role="status"></div><button type="button" id="trPod"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.7.500 1 1.200 1 2.100h5c0-.9.3-1.600 1-2.100A6 6 0 0 0 12 3z"/></svg>Pomóż</button></div>
+ <div id="trH"><button type="button" id="trDom"></button><div id="trN" role="status"></div><button type="button" id="trPod"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.7.500 1 1.200 1 2.100h5c0-.9.3-1.600 1-2.100A6 6 0 0 0 12 3z"/></svg>Pomóż</button></div>
  <button type="button" id="trOdw" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8 7L3 12l5 5M16 7l5 5-5 5"/></svg>Odwróć</button>
  <div id="trT" role="status"></div>
  <div class="tro" id="trStart"><div class="kar"><button type="button" class="trz" id="trZ" aria-label="Zamknij">×</button><h2>Tratwa</h2><canvas id="trOb" width="640" height="330" aria-hidden="true"></canvas><p>Załataj dziurę klockami, zanim dopłynie rekin!</p><p class="trs">Zagraj samemu</p><div id="trPo">${Object.keys(NAZ).map(k=>`<button type="button" data-p="${k}"><b>${NAZ[k]}</b><small>${OPIS[k]}</small><i></i></button>`).join('')}</div></div></div>
@@ -193,7 +193,7 @@ function rysuj(){
   if(W&&W.ru){X.save();X.shadowColor='rgba(0,25,60,.45)';X.shadowBlur=14*dpr;X.shadowOffsetY=12*dpr;rysKl(W.k,W.x,W.y,S.c);X.restore()}
   for(const p of S.isk){const f=1-p.t/p.T;X.save();X.translate(p.x,p.y);X.rotate(p.r);X.globalAlpha=Math.min(1,f*2);if(p.k){X.fillStyle=p.k;X.beginPath();X.arc(0,0,p.s*f,0,7);X.fill()}else X.drawImage(Z.gwiazda,-p.s/2,-p.s/2,p.s,p.s);X.restore()}
   X.textAlign='center';X.lineJoin='round';for(const n of S.nap){const k=Math.min(1,n.t*6),r=k*(1+.2*Math.sin(Math.min(1,n.t*4)*Math.PI)),fs=Math.max(26,Math.min(vw*.115,54));X.save();X.globalAlpha=n.t>1.15?Math.max(0,(1.5-n.t)/.35):1;X.font=`900 ${fs}px Nunito,sans-serif`;const mw=X.measureText(n.tx).width,sk=Math.min(1,(2*Math.min(n.x,vw-n.x)-fs*.3)/mw);X.translate(n.x,n.y-n.t*22);X.scale(r*sk,r*sk);X.lineWidth=fs*.26;X.strokeStyle='#0b1a4a';X.strokeText(n.tx,0,0);X.fillStyle=n.k;X.fillText(n.tx,0,0);X.restore()}X.globalAlpha=1}
-function petla(t){raf=requestAnimationFrame(petla);const dt=Math.min(.05,(t-ost)/1000||0);ost=t;if(!S||!gotowe||S.stan==='koniec')return;krok(dt);if(S.stan!=='koniec')rysuj()}
+function petla(t){raf=requestAnimationFrame(petla);const dt=Math.min(.05,(t-ost)/1000||0);ost=t;if(!S||!gotowe||S.stan==='koniec'||Przerwa.on&&!S.net)return;krok(dt);if(S.stan!=='koniec')rysuj()}
 /* ---------- ekrany ---------- */
 function hud(){Q('#trN').innerHTML=`Tratwa ${Math.min(S.ziarna.length,S.nr+1)} z ${S.ziarna.length}`;Q('#trOdw').hidden=!U.POZ[S.poz].odw;Q('#trPod').style.visibility=S.net?'hidden':'';Q('#trPod').disabled=S.stan!=='gra'&&S.stan!=='wplywa'}
 function okladka(k){ // obrazek na karcie startowej: tratwa z krainy, od której zacznie się rejs
@@ -210,7 +210,7 @@ function karta(){
 function zamknij(){cancelAnimationFrame(raf);raf=0;S=null;W=null;R.classList.remove('on');['#trStart','#trKon'].forEach(q=>Q(q).classList.remove('on'));Q('#trT').className='';if(Tratwa.poWyjsciu)Tratwa.poWyjsciu()}
 Q('#trPo').onclick=e=>{const b=e.target.closest('button');if(b)graj(b.dataset.p)};Q('#trJ').onclick=()=>graj(ostPoz);Q('#trI').onclick=start;Q('#trW').onclick=zamknij;Q('#trZ').onclick=zamknij;Q('#trPod').onclick=pomoz;
 Q('#trOdw').onclick=()=>{if(!S||S.stan!=='gra')return;const k=S.wyb&&!S.wyb.na?S.wyb:S.k.find(k=>!k.na);if(k)obroc(k,true)};
-Q('#trDom').onclick=()=>{if(S&&S.net){if(Tratwa.wyjscieNet)Tratwa.wyjscieNet();return}start()};
+Przerwa.guzik(Q('#trDom'),()=>{const net=!!(S&&S.net);Przerwa.otworz({net,nowa:net?null:()=>graj(ostPoz),wyjdz:net?()=>Tratwa.wyjscieNet():zamknij})});
 let ot=0;addEventListener('resize',()=>{clearTimeout(ot);ot=setTimeout(()=>{if(R.classList.contains('on'))rozmiar()},80)});
 function otworz(){R.classList.add('on');S=null;rozmiar();start();ost=performance.now();if(!raf)raf=requestAnimationFrame(petla)}
 return{otworz,start,sieciowa:(p,z,nr)=>wczytaj((z[0]+(nr||0))%KOLEJ.length).then(()=>{Q('#trStart').classList.remove('on');Q('#trKon').classList.remove('on');nowa(p,z,true,nr)}),rusz,zegar,koniecRundy,nastepna,dymek,

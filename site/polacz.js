@@ -9,7 +9,7 @@ const KOLO=['#ff4d5e','#ffb020','#21b35a','#2b8bff','#a95cf5','#ff6fb8'],KOLK=['
 const WIEK={maly:'3–5 lat',sredni:'6–7 lat',duzy:'8+ lat'};
 const zap=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},odcz=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 const GW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6.100 6.600.9-4.800 4.600 1.200 6.600L12 17.500l-5.900 3.200 1.200-6.600L2.500 9.500l6.600-.9z" fill="currentColor" stroke="currentColor" stroke-width="1.500" stroke-linejoin="round"/></svg>';
-const IK={wstecz:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',glos:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L13 19V5L7.500 9.500z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round"/></svg>',
+const IK={glos:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L13 19V5L7.500 9.500z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round"/></svg>',
  reka:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M24 30V10a5 5 0 0 1 10 0v16l12 3c5 1 7 4 6 9l-2 12c-1 6-5 9-11 9h-7c-4 0-7-2-9-5L12 40c-2-3-1-6 1-7s5-1 7 1z" fill="#fff" stroke="#0b1a4a" stroke-width="3.500" stroke-linejoin="round"/></svg>'};
 /* ---------- kawałek puzzli ---------- */
 /* obrys: w,h – bok kawałka, s – 0 wypustka, 1 wcięcie, szer – łączenie w pionie (wypustka na dole); zwraca ścieżkę i długość wypustki */
@@ -41,7 +41,7 @@ const opis=c=>c.txt!=null?String(c.txt):c.p||(c.ile?c.ile+' obrazków':c.zeg?`ze
 const mini=(a,b,odl)=>`<div class="lcM" style="--o:${odl}px"><div class="lck st0">${kawalek(a,0,92,66,false,0)}</div><div class="lck st1">${kawalek(b,1,92,66,false,1)}</div></div>`;
 const X_=w=>`<button type="button" class="lcz" data-w="${w}" aria-label="Zamknij">×</button>`;
 D.body.insertAdjacentHTML('beforeend',`<section id="lac" aria-label="Połącz w pary"><div id="lcT"></div>
- <div id="lcH"><button type="button" id="lcB" aria-label="Wyjdź z gry">${IK.wstecz}</button><div id="lcP" aria-hidden="true"></div><button type="button" id="lcG" aria-label="Powtórz polecenie">${IK.glos}</button></div>
+ <div id="lcH"><button type="button" id="lcB"></button><div id="lcP" aria-hidden="true"></div><button type="button" id="lcG" aria-label="Powtórz polecenie">${IK.glos}</button></div>
  <div id="lcI"><img src="${IMG}bomba/g_lis_rad.webp" alt=""><p role="status"></p></div>
  <div id="lcK"></div><canvas id="lcC" aria-hidden="true"></canvas><div id="lcR">${IK.reka}</div><div id="lcN" role="status"></div>
  <div class="lcs" id="lcW"><div class="kar">${X_('zamknij')}<h2>Połącz w pary</h2><div id="lcO">${mini({txt:3},{ile:3,z:113},0)}${mini({txt:'blue',ma:1},{plama:'#1f6fe6'},0)}${mini({txt:'A'},{obr:61},17)}</div><p>Złóż puzzle z tego, co do siebie pasuje.</p><div id="lcA" role="group" aria-label="Wiek">${Object.entries(WIEK).map(([k,n])=>`<button type="button" data-wiek="${k}">${n}</button>`).join('')}</div><button type="button" class="lcg" data-w="graj">Gramy!</button><button type="button" class="lcj" data-w="wybor">Wybierz, co łączymy</button></div></div>
@@ -120,12 +120,12 @@ const POK=[];function pokaz(){if(!S||S.rusz||S.stop)return;const a=karta(0,0),b=
 /* ---------- iskierki ---------- */
 function iskry(x,y,n,k){for(let i=0;i<n;i++){const a=Math.random()*TAU,v=70+Math.random()*190;ISK.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,t:0,T:.6+Math.random()*.5,r:Math.random()*6,s:7+Math.random()*9,k:k||KOLO[Math.floor(Math.random()*6)]})}}
 const gwP=new Path2D('M0-10L2.900-3.900 9.500-3 4.700 1.600 5.900 8.200 0 5-5.900 8.200-4.700 1.600-9.500-3-2.900-3.900Z');
-function petla(t){raf=requestAnimationFrame(petla);const dt=Math.min(.05,(t-ost)/1000||0);ost=t;if(S&&!S.stop){S.t+=dt;if(S.t>9&&!W){S.t=0;const i=S.ok.indexOf(0);if(i>=0&&S.p){Q('#lcI').classList.remove('w');void Q('#lcI').offsetWidth;Q('#lcI').classList.add('w')}}}
+function petla(t){raf=requestAnimationFrame(petla);const dt=Math.min(.05,(t-ost)/1000||0);ost=t;if(S&&!S.stop&&!Przerwa.on){S.t+=dt;if(S.t>9&&!W){S.t=0;const i=S.ok.indexOf(0);if(i>=0&&S.p){Q('#lcI').classList.remove('w');void Q('#lcI').offsetWidth;Q('#lcI').classList.add('w')}}}
   if(!ISK.length&&!petla.br)return;petla.br=ISK.length>0;X.setTransform(dpr,0,0,dpr,0,0);X.clearRect(0,0,vw,vh);for(const p of ISK){p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=430*dt;const f=1-p.t/p.T;if(f<=0)continue;X.save();X.translate(p.x,p.y);X.rotate(p.r+p.t*5);X.scale(p.s/10,p.s/10);X.globalAlpha=Math.min(1,f*2);X.fillStyle=p.k;X.fill(gwP);X.restore()}ISK=ISK.filter(p=>p.t<p.T)}
 /* ---------- przyciski ---------- */
 R.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.wiek){wiek=b.dataset.wiek;zap('wypatrz.lacz.wiek',wiek);wiekUi();dz('bierz');return}if(b.dataset.rodzaj!=null&&!b.dataset.w){graj(b.dataset.rodzaj);return}
   switch(b.dataset.w){case 'graj':graj(b.dataset.rodzaj||'');break;case 'wybor':wybor();break;case 'menu':start();break;case 'zamknij':zamknij();break}});
-Q('#lcB').onclick=()=>{mow([]);start()};Q('#lcG').onclick=()=>{if(S)mow(['i_'+S.p.rodzaj])};Q('#lcI').onclick=()=>{if(S)mow(['i_'+S.p.rodzaj])};
+Przerwa.guzik(Q('#lcB'),()=>{if(!G)return;const r=G.rodzaj;mow([]);Przerwa.otworz({nowa:()=>graj(r),wyjdz:zamknij,dalej:()=>{if(S&&!S.stop)mow(['i_'+S.p.rodzaj])}})});Q('#lcG').onclick=()=>{if(S)mow(['i_'+S.p.rodzaj])};Q('#lcI').onclick=()=>{if(S)mow(['i_'+S.p.rodzaj])};
 let ot=0;addEventListener('resize',()=>{clearTimeout(ot);ot=setTimeout(()=>{if(R.classList.contains('on'))uklad()},70)});
 function otworz(){R.classList.add('on');start();uklad();KL.maluj(Q('#lcO'));KL.wczytaj().then(()=>{if(!R.classList.contains('on'))return;KL.maluj(Q('#lcO'));if(S)uklad()});ost=performance.now();if(!raf)raf=requestAnimationFrame(petla);nag('zasady')}
 function zamknij(){mow([]);cancelAnimationFrame(raf);raf=0;S=null;G=null;W=null;R.classList.remove('on','gra');okno('');}

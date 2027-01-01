@@ -8,9 +8,8 @@ document.querySelector('#krStart .kar').insertAdjacentHTML('beforeend','<button 
 document.querySelector('#kro').insertAdjacentHTML('beforeend',`<div id="hoG"></div>
 <div class="kro" id="hoW"><div class="kar"><button type="button" class="krz" data-w="x" aria-label="Zamknij">×</button><h2>Króliki online</h2><p>Wszyscy macie te same króliki i minutę. Kto zdobędzie więcej punktów?</p><button type="button" class="krg" data-w="nowy">Załóż pokój</button><p class="wolub">albo dołącz do znajomych</p><form class="woj"><input id="hoK" maxlength="4" placeholder="KOD" aria-label="Kod pokoju" autocomplete="off" autocapitalize="characters" spellcheck="false"><button disabled>Dołącz</button></form><p class="woe" id="hoE" role="alert"></p></div></div>
 <div class="kro" id="hoP"><div class="kar"><button type="button" class="krz" data-w="wyjdz" aria-label="Wyjdź z pokoju">×</button><p class="wok">Kod pokoju</p><div id="hoKod"></div><button type="button" class="krj" data-w="link" id="hoL">Wyślij link</button><div id="hoPl"></div><div id="hoCz"></div><p id="hoM"></p><button type="button" class="krg" data-w="start" id="hoS">Start</button></div></div>
-<div class="kro" id="hoR"><div class="kar"><h2></h2><div id="hoRk"></div><p id="hoPk"></p><button type="button" class="krg" data-w="pokoj">Jeszcze raz</button><button type="button" class="krj" data-w="wyjdz">Wyjdź</button></div></div>
-<div class="kro" id="hoQ"><div class="kar"><h2>Wyjść z gry?</h2><p>Inni grają dalej, a Twoje punkty przepadną.</p><button type="button" class="krg" data-w="zostan">Gram dalej</button><button type="button" class="krj" data-w="wyjdz">Wyjdź</button></div></div>`);
-const ho=s=>document.querySelector(s),hokna=id=>['#krStart','#krKon','#hoW','#hoP','#hoR','#hoQ'].forEach(s=>ho(s).classList.toggle('on',s===id));
+<div class="kro" id="hoR"><div class="kar"><h2></h2><div id="hoRk"></div><p id="hoPk"></p><button type="button" class="krg" data-w="pokoj">Jeszcze raz</button><button type="button" class="krj" data-w="wyjdz">Wyjdź</button></div></div>`);
+const ho=s=>document.querySelector(s),hokna=id=>['#krStart','#krKon','#hoW','#hoP','#hoR'].forEach(s=>ho(s).classList.toggle('on',s===id));
 const hsend=o=>{try{if(HO.ws&&HO.ws.readyState===1)HO.ws.send(JSON.stringify(o))}catch(e){}};
 const HPOZ={latwy:'Łatwy',sredni:'Średni',trudny:'Trudny'};
 
@@ -87,12 +86,12 @@ ho('#kro').addEventListener('click',e=>{
   switch(b.dataset.w){
     case 'x':hokna('#krStart');break;case 'nowy':hoGraj('');break;case 'link':hoLink();break;case 'start':hsend({t:'kro:start'});break;
     case 'pokoj':if(HO.room){HO.ph='lobby';if(HO.room.state==='lobby'){hokna('#hoP');hoPokoj()}}else hokna('#hoW');break;
-    case 'zostan':hokna('');break;case 'wyjdz':hoZamknij();hokna('');Kroliki.otworz();break;
+    case 'wyjdz':hoZamknij();hokna('');Kroliki.otworz();break;
   }
 });
 ho('#hoW .woj').addEventListener('submit',e=>{e.preventDefault();const k=ho('#hoK').value.trim().toUpperCase();if(k.length===4)hoGraj(k)});
 ho('#hoK').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');ho('#hoW .woj button').disabled=e.target.value.length!==4});
 ho('#krOnl').onclick=()=>hoOtworz('');
-Kroliki.naPunkty=pkt=>{if(Kroliki.S&&Kroliki.S.net)hsend({t:'kro:pkt',pkt})};Kroliki.wyjscieNet=()=>hokna('#hoQ');
+Kroliki.naPunkty=pkt=>{if(Kroliki.S&&Kroliki.S.net)hsend({t:'kro:pkt',pkt})};Kroliki.wyjscieNet=()=>{hoZamknij();hokna('');Kroliki.zamknij()};
 document.addEventListener('wiek',e=>hsend(e.detail));
 if(window.__kro){mapa(true);hoOtworz(window.__kro)} // link z zaproszeniem

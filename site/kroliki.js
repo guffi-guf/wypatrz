@@ -11,7 +11,7 @@ const POZ={maluch:{dur:[2.6,2.1],gap:[1.05,.80],max:[2,3],jez:0,gar:0,zloty:.07}
 const PKT={szary:1,bialy:1,braz:1,gar:3,zloty:5,jez:-3};
 const zap=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},odcz=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 D.body.insertAdjacentHTML('beforeend',`<section id="kro" aria-label="Króliki"><canvas id="krC"></canvas>
- <div id="krH"><button type="button" id="krDom" aria-label="Wyjdź z gry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><div id="krT" role="timer"></div><div id="krS"><i></i><b>0</b></div></div>
+ <div id="krH"><button type="button" id="krDom"></button><div id="krT" role="timer"></div><div id="krS"><i></i><b>0</b></div></div>
  <div class="kro" id="krStart"><div class="kar"><button type="button" class="krz" id="krZ" aria-label="Zamknij">×</button><h2>Króliki</h2><canvas id="krOb" width="640" height="300" aria-hidden="true"></canvas><p>Pacnij królika, zanim schowa się z marchewką!</p>
   <ul id="krLeg"><li><img src="${BASE}szary_norm.webp" alt="Królik"><b>1</b></li><li><img src="${BASE}gar_norm.webp" alt="Królik w garnku"><b>3</b><small>pacnij 2 razy</small></li><li><img src="${BASE}zloty_norm.webp" alt="Złoty królik"><b>5</b></li><li class="nie"><img src="${BASE}jez.webp" alt="Jeż"><b>−3</b><small>nie pacaj!</small></li></ul>
   <div id="krPo">${Object.keys(NAZ).map(k=>`<button type="button" data-p="${k}"><b>${NAZ[k]}</b><small>${OPIS[k]}</small><i></i></button>`).join('')}</div></div></div>
@@ -111,7 +111,7 @@ function rysuj(){
   X.textAlign='center';X.lineJoin='round';const tekst=(tx,x,y,fs,k,al,sk)=>{X.save();X.globalAlpha=al;X.font=`900 ${fs}px Nunito,sans-serif`;const mw=X.measureText(tx).width,z=Math.min(1,(2*Math.min(x,vw-x)-10)/(mw+fs*.3)),zz=Math.max(z,.6);X.translate(Math.max(mw*zz/2+8,Math.min(vw-mw*zz/2-8,x)),y);X.scale(sk*zz,sk*zz);X.lineWidth=fs*.26;X.strokeStyle='#0b1a4a';X.strokeText(tx,0,0);X.fillStyle=k;X.fillText(tx,0,0);X.restore()};
   for(const n of S.nap){const k=Math.min(1,n.t*8),r=k*(1+.25*Math.sin(Math.min(1,n.t*5)*Math.PI));tekst(n.tx,n.x,n.y-n.t*30,Math.max(24,E.U*.95)*n.d,n.k,n.t>n.T-.25?Math.max(0,(n.T-n.t)/.25):1,r)}
   if(S.stan==='licz'){const z=Math.ceil(-S.t),q=1-(-S.t-(z-1));if(z>0&&z<=3)tekst(String(z),vw/2,vh*.5,Math.min(vw,vh)*.36,'#ffd21f',Math.min(1,(1-q)*4),1+.35*Math.exp(-q*9))}}
-function petla(t){raf=requestAnimationFrame(petla);const dt=Math.min(.05,(t-ost)/1000||0);ost=t;if(!S||!gotowe||S.stan==='karta')return;krok(dt);if(S&&S.stan!=='karta')rysuj()}
+function petla(t){raf=requestAnimationFrame(petla);const dt=Math.min(.05,(t-ost)/1000||0);ost=t;if(!S||!gotowe||S.stan==='karta'||Przerwa.on&&!S.net)return;krok(dt);if(S&&S.stan!=='karta')rysuj()}
 /* ---------- ekrany ---------- */
 function okladka(){const c=Q('#krOb'),x=c.getContext('2d');x.imageSmoothingQuality='high';const g=x.createLinearGradient(0,0,0,120);g.addColorStop(0,'#59bdf2');g.addColorStop(1,'#c9efff');x.fillStyle=g;x.fillRect(0,0,640,300);x.drawImage(Z.trawa,0,110,640,640);x.drawImage(Z.plot,-130,-80,900,196);
   const U=50;[[130,250,'bialy_norm',.86],[330,262,'szary_bum',1],[528,250,'jez',.80]].forEach(([X0,Y0,n,h])=>{x.drawImage(Z.norka,X0-U*2.167,Y0-U*1.25,U*4.333,U*2.5);const im=Z[n],w=U*3.75,hh=w*im.height/im.width;x.save();x.beginPath();x.rect(X0-150,-60,300,Y0-U*.183+60);x.ellipse(X0,Y0-U*.183,U*.94,U*.435,0,0,Math.PI);x.clip();x.translate(X0,Y0+U*.5+(1-h)*hh);if(n==='szary_bum')x.scale(1.08,.88);x.drawImage(im,-w/2,-hh,w,hh);x.restore()});
@@ -123,12 +123,12 @@ function karta(){const b=odcz('wypatrz.kroliki.rekord',{}),r=b[S.poz]||0,nr=S.pk
   Q('#krKon h2').textContent=nr&&r?'Nowy rekord!':S.traf>=25?'Brawo!':S.traf?'Koniec gry!':'Króliki górą!';Q('#krN').innerHTML=`<b>${S.pkt}</b> ${S.pkt===1?'punkt':S.pkt%10>=2&&S.pkt%10<=4&&(S.pkt%100<12||S.pkt%100>14)?'punkty':'punktów'}`;Q('#krO').innerHTML=(d?`<span>${d}</span>`:'')+`<small>Pacnięte: ${kro(S.traf)} · najdłuższa seria: ${S.naj}</small>`+(r&&!nr?`<small>Twój rekord: ${r}</small>`:'');Q('#krKon').classList.add('on');dz(nr?'rekord':'brawo')}
 function zamknij(){cancelAnimationFrame(raf);raf=0;S=null;R.classList.remove('on');['#krStart','#krKon'].forEach(q=>Q(q).classList.remove('on'));if(Kroliki.poWyjsciu)Kroliki.poWyjsciu()}
 Q('#krPo').onclick=e=>{const b=e.target.closest('button');if(b)graj(b.dataset.p)};Q('#krJ').onclick=()=>graj(ostPoz);Q('#krI').onclick=start;Q('#krW').onclick=zamknij;Q('#krZ').onclick=zamknij;
-Q('#krDom').onclick=()=>{if(S&&S.net){if(Kroliki.wyjscieNet)Kroliki.wyjscieNet();return}start()};
+Przerwa.guzik(Q('#krDom'),()=>{const net=!!(S&&S.net);Przerwa.otworz({net,nowa:net?null:()=>graj(ostPoz),wyjdz:net?()=>Kroliki.wyjscieNet():zamknij})});
 let ot=0;addEventListener('resize',()=>{clearTimeout(ot);ot=setTimeout(()=>{if(R.classList.contains('on')){rozmiar();if(!S||S.stan==='karta'){X.setTransform(1,0,0,1,0,0);X.drawImage(T,0,0)}}},80)});
 document.addEventListener('visibilitychange',()=>{ost=performance.now()});
 function otworz(){R.classList.add('on');S=null;rozmiar();Q('#krT').textContent='1:00';Q('#krS b').textContent='0';Q('#krS i').textContent='';Q('#krS').className='';start();const p=()=>{if(!S&&R.classList.contains('on')){X.setTransform(1,0,0,1,0,0);X.drawImage(T,0,0)}};p();wczytaj().then(p,()=>{});ost=performance.now();if(!raf)raf=requestAnimationFrame(petla)}
 /* --- online: zegar(ms) – ile zostało do startu (ujemne: ile już trwa gra) --- */
 function zegar(ms){if(S)S.c0=performance.now()+ms}
 function sieciowa(poz,ziarno,ms){return wczytaj().then(()=>{Q('#krStart').classList.remove('on');Q('#krKon').classList.remove('on');nowa(poz,ziarno,true);zegar(ms)})}
-return{otworz,start,plan,nowa,uderz,dz,wys,sieciowa,zegar,napis:(t,k)=>{if(S)napis(t,vw/2,E.hor+E.rh*.75,k,1.45)},get S(){return S},get E(){return E},naKoniec:null,naPunkty:null,wyjscieNet:null,poWyjsciu:null};
+return{otworz,zamknij,start,plan,nowa,uderz,dz,wys,sieciowa,zegar,napis:(t,k)=>{if(S)napis(t,vw/2,E.hor+E.rh*.75,k,1.45)},get S(){return S},get E(){return E},naKoniec:null,naPunkty:null,wyjscieNet:null,poWyjsciu:null};
 })();

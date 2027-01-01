@@ -10,21 +10,20 @@ const glw=z=>`img/bomba/g_${z}_rad.webp`;
 const GW='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.500l2.900 6.100 6.600.9-4.800 4.600 1.200 6.600L12 17.500l-5.900 3.200 1.200-6.600L2.500 9.500l6.600-.9z" fill="currentColor" stroke="currentColor" stroke-width="1.500" stroke-linejoin="round"/></svg>';
 const ik={glos:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L13 19V5L7.500 9.500z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round"/></svg>',
   zycie:'<svg viewBox="0 0 32 30" aria-hidden="true"><path class="s1" d="M16 28C7 21 1.500 16 1.500 9.500 1.500 5 5 1.800 9 1.800c3 0 5.500 1.600 7 4.200 1.500-2.600 4-4.200 7-4.200 4 0 7.500 3.200 7.500 7.700C30.500 16 25 21 16 28z"/><path class="s2" d="M5.300 9.800c0-2.700 1.700-4.300 3.800-4.300" fill="none" stroke-width="2.600" stroke-linecap="round"/><path class="s3" d="M17 6.500l-3.200 5.200 4.800 3.300-3.600 5.500 1.300 5" fill="none" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/></svg>',
-  menu:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"/></svg>',
+  
   ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 12.500l5 5L19.500 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   oko:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1.500 12S5.500 5 12 5s10.500 7 10.500 7-4 7-10.500 7S1.500 12 1.500 12z" fill="#fff" stroke="#0b1a4a" stroke-width="2"/><circle cx="12" cy="12" r="4" fill="#0b1a4a"/><circle cx="13.500" cy="10.500" r="1.300" fill="#fff"/></svg>',
   wys:'<svg viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="17" rx="10" ry="4.500" fill="#5fb233"/><path d="M13 16V4" stroke="#0b1a4a" stroke-width="2" stroke-linecap="round"/><path d="M13.500 4l7 2.700-7 2.700z" fill="#ff3b4e"/></svg>'};
 const X_=w=>`<button type="button" class="lwz" data-w="${w}" aria-label="Zamknij">×</button>`,wyb=g=>`<div class="lwwi" role="group" aria-label="Wiek">${Object.entries(S.WIEK).map(([k,w])=>`<button type="button" class="w-${k}" data-wiek="${k}" data-g="${g}">${w.n}</button>`).join('')}</div>`;
 const siatka=(kl,w)=>`<div class="lwzw ${kl}" role="group" aria-label="Twój zwierzak">${ZWK.map(z=>`<button type="button" data-zw="${z}" data-gdzie="${w}" aria-label="${ZW[z][0]}" style="--k:${ZW[z][1]}"><img src="${glw(z)}" alt=""></button>`).join('')}</div>`;
 D.body.insertAdjacentHTML('beforeend',`<section id="law" aria-label="Podłoga to lawa"><canvas id="lwC"></canvas>
- <div id="lwH"><div id="lwT"></div><div id="lwZy" role="status"></div><button type="button" id="lwS" aria-label="Przerwa">${ik.menu}</button></div>
+ <div id="lwH"><div id="lwT"></div><div id="lwZy" role="status"></div><button type="button" id="lwS"></button></div>
  <div id="lwN" role="status"></div><div id="lwM" role="status"></div><div id="lwNa" role="status"></div><div id="lwTa"></div>
  <div class="lws" id="lwW"><div class="kar">${X_('zamknij')}<div class="lwtyt"><h2>Podłoga to lawa!</h2></div><p>Zapamiętaj, które kamienie świecą, i skacz po nich na wyspę. Masz <b>3 życia</b>. Każdy błąd zabiera jedno, a lawa przyspiesza!</p>${siatka('','ja')}${wyb('ja')}<p id="lwRe"></p><button type="button" class="lwg" data-w="graj">Skaczemy!</button><div class="lw2"><button type="button" class="lwj" data-w="online">Z innymi<small>na kilku telefonach</small></button><button type="button" class="lwj" data-w="zasady">${ik.glos}Zasady</button></div></div></div>
  <div class="lws" id="lwK"><div class="kar">${X_('menu')}<h2>Skaczemy razem</h2><p>Każde dziecko na swoim telefonie, od 2 do 6. Wszyscy widzą tę samą drogę. Kto pierwszy na wyspie?</p><button type="button" class="lwg" data-w="nowy">Załóż pokój</button><p class="wolub">albo dołącz do znajomych</p><form class="woj"><input id="lwKo" maxlength="4" placeholder="KOD" aria-label="Kod pokoju" autocomplete="off" autocapitalize="characters" spellcheck="false"><button disabled>Dołącz</button></form><p class="woe" id="lwE" role="alert"></p></div></div>
  <div class="lws" id="lwP"><div class="kar">${X_('wyjdz')}<div id="lwKq"><div><p class="wok">Kod pokoju</p><div id="lwKod"></div><button type="button" class="lwj" data-w="link" id="lwLi">Wyślij link</button></div><div id="lwQr"></div></div><div id="lwPl"></div>${siatka('ma','pokoj')}<div id="lwOp">${wyb('pokoj')}</div><p id="lwPm"></p><button type="button" class="lwg" data-w="start" id="lwSt">Start</button></div></div>
- <div class="lws" id="lwR"><div class="kar"><h2></h2><div id="lwPd"></div><div id="lwRk"></div><p id="lwPk"></p><p id="lwRm"></p><button type="button" class="lwg" data-w="dalej" id="lwDa">Jeszcze raz</button><button type="button" class="lwj" data-w="zmien" id="lwZm">Zmień ustawienia</button><button type="button" class="lwj" data-w="wyjdz">Wyjdź</button></div></div>
- <div class="lws" id="lwQ"><div class="kar"><h2>Przerwa</h2><button type="button" class="lwg zie" data-w="wroc">${ik.ok}Gram dalej</button><label class="lwsw"><b>Dźwięki i głos</b><input type="checkbox" id="lwDz"><span></span></label><button type="button" class="lwj" data-w="wyjdz">Wyjdź z gry</button></div></div></section>`);
-const R=Q('#law'),C=Q('#lwC'),X=C.getContext('2d'),okno=id=>D.querySelectorAll('#law .lws').forEach(e=>e.classList.toggle('on','#'+e.id===id)),okna=()=>!!Q('#law .lws.on');
+ <div class="lws" id="lwR"><div class="kar"><h2></h2><div id="lwPd"></div><div id="lwRk"></div><p id="lwPk"></p><p id="lwRm"></p><button type="button" class="lwg" data-w="dalej" id="lwDa">Jeszcze raz</button><button type="button" class="lwj" data-w="zmien" id="lwZm">Zmień ustawienia</button><button type="button" class="lwj" data-w="wyjdz">Wyjdź</button></div></div></section>`);
+const R=Q('#law'),C=Q('#lwC'),X=C.getContext('2d'),okno=id=>D.querySelectorAll('#law .lws').forEach(e=>e.classList.toggle('on','#'+e.id===id)),okna=()=>Przerwa.on||!!Q('#law .lws.on');
 /* ---------- grafika ---------- */
 const O={};function obr(n,src){if(!O[n]){O[n]=new Image();O[n].src=src||IMG+n+'.webp'}return O[n]}const jest=i=>i&&i.complete&&i.naturalWidth>0;
 function wczytaj(){for(const n of['kamienie','wyspa_n','wyspa_f','lawa1','lawa2'])obr(n)}
@@ -273,7 +272,8 @@ function wieki(g,w,blok_){R.querySelectorAll(`[data-wiek][data-g=${g}]`).forEach
 const mojZw=()=>Q('#lwW .lwzw').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.zw===zw));
 document.addEventListener('wiek',e=>{const d=e.detail,k=d.t==='lat'&&grupaWieku(d.lat);if(k&&k!==wiek){wiek=k;lsSet('wypatrz.law.wiek',wiek);wieki('ja',wiek)}wyslij(d)});
 function menu(){mojZw();wieki('ja',wiek);okno('#lwW')}
-function przerwa(){if(!G)return;Q('#lwDz').checked=!cicho();milcz();okno('#lwQ')}
+function przerwa(){if(!G)return;milcz();Przerwa.otworz({net:G.net,nowa:G.net?null:graj,wyjdz:zamknij,dalej:wroc})}
+function wroc(){if(!G)return;ost=perf();G.ruch=perf();if(!G.net&&(G.st==='pokaz'||G.st==='gra'&&G.B.w<0&&!G.an)){G.pok=teraz()+300;pokaz(1)}}
 C.addEventListener('pointerdown',e=>{e.preventDefault();const r=C.getBoundingClientRect();stuk(e.clientX-r.left,e.clientY-r.top)});
 R.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.zw){dz('klik');if(d.gdzie==='pokoj')wyslij({t:'law:zw',zw:d.zw});else{zw=d.zw;lsSet('wypatrz.law.zw',zw);wczytajZw([zw]);mojZw()}return}
@@ -281,9 +281,9 @@ R.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;c
   switch(d.w){
     case 'zamknij':zamknij();break;case 'menu':milcz();menu();break;case 'graj':graj();break;case 'zasady':mow(['zasady'],true);break;
     case 'online':if(mName())pokojOkno('');else openProf(()=>pokojOkno(''));break;case 'nowy':wPokoju('');break;case 'link':link();break;case 'start':wyslij({t:'law:start'});break;
-    case 'dalej':if(N.on)wyslij({t:'law:start'});else graj();break;case 'zmien':if(N.on)wyslij({t:'law:lobby'});else menu();break;case 'wroc':okno('');if(G){ost=perf();G.ruch=perf();if(!G.net&&(G.st==='pokaz'||G.st==='gra'&&G.B.w<0&&!G.an)){G.pok=teraz()+300;pokaz(1)}}break;
+    case 'dalej':if(N.on)wyslij({t:'law:start'});else graj();break;case 'zmien':if(N.on)wyslij({t:'law:lobby'});else menu();break;
     case 'wyjdz':{const on=N.on;rozlacz();zGry();if(on){okno('#lwK');Q('#lwE').textContent=''}else menu();break}}});
-Q('#lwS').onclick=przerwa;Q('#lwDz').onchange=e=>{try{if(muted===e.target.checked)$('#mSnd').click()}catch(_){}if(!e.target.checked)milcz()};
+Przerwa.guzik(Q('#lwS'),przerwa);
 Q('#lwK .woj').addEventListener('submit',e=>{e.preventDefault();const k=Q('#lwKo').value.trim().toUpperCase();if(k.length===4)wPokoju(k)});
 Q('#lwKo').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');Q('#lwK .woj button').disabled=e.target.value.length!==4});
 C.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});R.addEventListener('contextmenu',e=>e.preventDefault());

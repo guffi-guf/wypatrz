@@ -12,7 +12,7 @@ const Q=s=>document.querySelector(s),D=document;
 const zap=(k,v)=>{try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const odcz=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
 D.body.insertAdjacentHTML('beforeend',`<section id="puz" aria-label="Puzzle">
- <div class="pzh"><button type="button" id="pzDom" aria-label="Wyjdź z puzzli"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+ <div class="pzh"><button type="button" id="pzDom"></button>
   <div id="pzIle" role="status"></div>
   <button type="button" id="pzBrz" aria-pressed="false">Brzegi</button>
   <button type="button" id="pzOko" aria-pressed="true" aria-label="Podgląd obrazka"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
@@ -168,7 +168,8 @@ function wczytaj(){
 Q('#pzStart').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.o)wybierz(+b.dataset.o,'plynnie');else if(b.id==='pzDalej')zacznij(+b.dataset.n,true);else if(b.dataset.n)zacznij(+b.dataset.n,false)});
 function zamknij(){if(G&&G.ok<G.n)zapisz();R.classList.remove('on','koniec','pelny');G=null;if(Puzzle.poWyjsciu)Puzzle.poWyjsciu()}
 Q('#pzZ').onclick=zamknij;Q('#pzWyj').onclick=zamknij;Q('#pzJesz').onclick=()=>{o=OBR[(OBR.indexOf(o)+1)%OBR.length];start()};
-Q('#pzDom').onclick=()=>{if(G&&G.ok<G.n)zapisz();start()};
+Przerwa.guzik(Q('#pzDom'),()=>{if(!G)return;const g=G,rusz=()=>{g.t0=Date.now()};zapisz();g.czas+=(Date.now()-g.t0)/1000;rusz(); // czas przerwy się nie liczy
+  Przerwa.otworz({nowa:()=>zacznij(g.n,false),wyjdz:()=>{rusz();zamknij()},dalej:rusz})});
 Q('#pzBrz').onclick=()=>brzegi(!G.brz);Q('#pzOko').onclick=()=>podglad(PL.classList.contains('bez'));
 let ot=0;addEventListener('resize',()=>{clearTimeout(ot);ot=setTimeout(uklad,120)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&G.ok<G.n)zapisz()});

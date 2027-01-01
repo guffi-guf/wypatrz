@@ -28,7 +28,6 @@
 
 /* górny pasek */
 .kh{display:flex;align-items:center;gap:10px;flex:none;background:linear-gradient(180deg,#1c2b52,#2b1736 88%);border-radius:999px;padding:5px 16px 5px 5px;min-height:54px}
-#kHome{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#7c3aed);font-size:24px;flex:none;line-height:1}
 #kTitle{flex:1;min-width:0;display:flex;align-items:center;gap:9px;font-family:'Ultra',Georgia,serif;font-size:18px;line-height:1.1}
 #kTitle img{width:44px;height:44px;border-radius:12px;background:#fff;object-fit:contain;flex:none}
 #kTitle span:last-child{overflow:hidden;text-overflow:ellipsis}

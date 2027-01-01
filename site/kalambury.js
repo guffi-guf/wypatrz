@@ -9,7 +9,7 @@ const KNAMES=['Czarny','Czerwony','Pomarańczowy','Żółty','Zielony','Niebiesk
 const ksend=o=>{try{if(KS.ws&&KS.ws.readyState===1)KS.ws.send(JSON.stringify(o))}catch(e){}};
 
 document.body.insertAdjacentHTML('beforeend',`<section id="kal" class="screen">
- <div class="kh"><button type="button" id="kHome" aria-label="Wyjdź z gry">⌂</button><div id="kTitle"></div><span id="kRound"></span><span id="kTime"></span></div>
+ <div class="kh"><button type="button" id="kHome"></button><div id="kTitle"></div><span id="kRound"></span><span id="kTime"></span></div>
  <div class="kbar"><i id="kBar"></i></div>
  <div class="mpl" id="kPl"></div>
  <div id="kArea"><div id="kBoard"><canvas id="kCv" width="10" height="10"></canvas><div id="kNote" role="status"></div></div><div id="kSide"><div id="kMask"></div><div id="kDock"></div></div></div>
@@ -248,7 +248,7 @@ function kalMsg(m){
     case 'kal:end':kEnd(m);break;
   }
 }
-$('#kHome').onclick=()=>{if(KS.ended||!KS.room||confirm('Wyjść z gry? Stracisz punkty.'))closeKal()};
+Przerwa.guzik($('#kHome'),()=>{if(KS.ended||!KS.room)closeKal();else Przerwa.otworz({net:true,wyjdz:closeKal})});
 
 /* okno startowe: ikona palety w górnym pasku albo link z zaproszeniem */
 document.body.insertAdjacentHTML('beforeend',`<div id="kw"><div class="kcard" role="dialog" aria-labelledby="kwT"><button type="button" class="kx" id="kwX" aria-label="Zamknij">×</button>

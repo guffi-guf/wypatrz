@@ -8,7 +8,7 @@ const D=document,Q=s=>D.querySelector(s),S=window.WysSilnik,P=window.LabPytania,
 const ZW={lis:['Lisek','#12b5ad'],mis:['Miś','#f0343c'],panda:['Panda','#ff5fb0'],zaba:['Żabka','#8f4df0'],krolik:['Królik','#2b86ff'],kot:['Kotek','#f0a800'],pingwin:['Pingwin','#ff8a1c'],jez:['Jeżyk','#35b04c']},ZWK=S.ZW,KIM={lis:'liskiem',mis:'misiem',panda:'pandą',zaba:'żabką',krolik:'królikiem',kot:'kotkiem',pingwin:'pingwinem',jez:'jeżykiem'};
 const glw=z=>`img/bomba/g_${z}_rad.webp`;
 const ik={glos:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L13 19V5L7.500 9.500z" fill="currentColor"/><path d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2.300" stroke-linecap="round"/></svg>',
-  menu:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke="currentColor" stroke-width="4.500" stroke-linecap="round"/></svg>',
+  
   ok:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 12.500l5 5L19.500 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   jab:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7.500C9 4.500 3 6 3 12.500 3 17.500 6.500 22 9.300 22c1.200 0 1.700-.6 2.700-.6s1.500.6 2.700.6C17.500 22 21 17.500 21 12.500 21 6 15 4.500 12 7.500z" fill="#f0323c"/><path d="M12 7.500C12 5 12.500 3.500 14 2" fill="none" stroke="#7a4522" stroke-width="2" stroke-linecap="round"/><path d="M13 5c2-3 5-3 6-2.500C18.500 5 16 6.500 13 5z" fill="#3fae45"/></svg>',
   flaga:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 2v20" stroke="#0b1a4a" stroke-width="2.600" stroke-linecap="round"/><path d="M6 3h15v11H6z" fill="#fff" stroke="#0b1a4a" stroke-width="1.600"/><path d="M6 3h5v3.700H6zM16 3h5v3.700h-5zM11 6.700h5v3.700h-5zM6 10.400h5V14H6zM16 10.400h5V14h-5z" fill="#0b1a4a"/></svg>'};
@@ -17,15 +17,14 @@ const TIK={mix:'<b class="wygl">?!</b>',kolory:kul('#f0323c','#ffd21f','#2b7fff'
 const X_=w=>`<button type="button" class="wyz" data-w="${w}" aria-label="Zamknij">×</button>`,wyb=g=>`<div class="wywi" role="group" aria-label="Wiek">${Object.entries(P.WIEK).map(([k,w])=>`<button type="button" class="w-${k}" data-wiek="${k}" data-g="${g}">${w.n}</button>`).join('')}</div><div class="wyte" data-g="${g}" role="group" aria-label="Temat"></div>`;
 const siatka=(kl,w)=>`<div class="wyzw ${kl}" role="group" aria-label="Twój zwierzak">${ZWK.map(z=>`<button type="button" data-zw="${z}" data-gdzie="${w}" aria-label="${ZW[z][0]}" style="--k:${ZW[z][1]}"><img src="${glw(z)}" alt=""></button>`).join('')}</div>`;
 D.body.insertAdjacentHTML('beforeend',`<section id="wys" aria-label="Wyścig zwierzaków"><canvas id="wyC"></canvas>
- <div id="wyH"><div id="wyM" aria-label="Miejsce"><b>1</b></div><div id="wyT"><span></span>${ik.flaga}</div><button type="button" id="wyS" aria-label="Przerwa">${ik.menu}</button></div>
+ <div id="wyH"><div id="wyM" aria-label="Miejsce"><b>1</b></div><div id="wyT"><span></span>${ik.flaga}</div><button type="button" id="wyS"></button></div>
  <div id="wyN" role="status"></div><div id="wyNa" role="status"></div>
  <div id="wyD"><button type="button" id="wyPy" data-w="powtorz"><i>${ik.glos}</i><b></b></button><div id="wyO">${[0,1,2].map(i=>`<button type="button" data-i="${i}"><canvas></canvas></button>`).join('')}</div></div>
  <div class="wys" id="wyW"><div class="kar">${X_('zamknij')}<h2>Wyścig zwierzaków</h2><p>Dobra odpowiedź: zwierzak przyspiesza. Zła: potyka się i traci czas!</p>${siatka('','ja')}${wyb('ja')}<button type="button" class="wyg" data-w="graj">Ścigamy się!</button><div class="wy2"><button type="button" class="wyj" data-w="online">Z innymi<small>na kilku telefonach</small></button><button type="button" class="wyj" data-w="zasady">${ik.glos}Zasady</button></div></div></div>
  <div class="wys" id="wyK"><div class="kar">${X_('menu')}<h2>Wyścig z innymi</h2><p>Każde dziecko na swoim telefonie, od 2 do 6. Wolne tory zajmą zwierzaki komputera.</p><button type="button" class="wyg" data-w="nowy">Załóż pokój</button><p class="wolub">albo dołącz do znajomych</p><form class="woj"><input id="wyKo" maxlength="4" placeholder="KOD" aria-label="Kod pokoju" autocomplete="off" autocapitalize="characters" spellcheck="false"><button disabled>Dołącz</button></form><p class="woe" id="wyE" role="alert"></p></div></div>
  <div class="wys" id="wyP"><div class="kar">${X_('wyjdz')}<div id="wyKq"><div><p class="wok">Kod pokoju</p><div id="wyKod"></div><button type="button" class="wyj" data-w="link" id="wyLi">Wyślij link</button></div><div id="wyQr"></div></div><div id="wyPl"></div>${siatka('ma','pokoj')}<div id="wyOp">${wyb('pokoj')}</div><p id="wyMs"></p><button type="button" class="wyg" data-w="start" id="wySt">Start</button></div></div>
- <div class="wys" id="wyR"><div class="kar"><h2></h2><div id="wyPd"></div><div id="wyRk"></div><p id="wyPk"></p><p id="wyRm"></p><button type="button" class="wyg" data-w="dalej" id="wyDa">Jeszcze raz</button><button type="button" class="wyj" data-w="zmien" id="wyZm">Zmień pytania</button><button type="button" class="wyj" data-w="wyjdz">Wyjdź</button></div></div>
- <div class="wys" id="wyQ"><div class="kar"><h2>Przerwa</h2><button type="button" class="wyg zie" data-w="wroc">${ik.ok}Biegnę dalej</button><label class="wysw"><b>Dźwięki i głos</b><input type="checkbox" id="wyDz"><span></span></label><button type="button" class="wyj" data-w="wyjdz">Wyjdź z wyścigu</button></div></div></section>`);
-const R=Q('#wys'),C=Q('#wyC'),X=C.getContext('2d'),okno=id=>D.querySelectorAll('#wys .wys').forEach(e=>e.classList.toggle('on','#'+e.id===id)),okna=()=>!!Q('#wys .wys.on');
+ <div class="wys" id="wyR"><div class="kar"><h2></h2><div id="wyPd"></div><div id="wyRk"></div><p id="wyPk"></p><p id="wyRm"></p><button type="button" class="wyg" data-w="dalej" id="wyDa">Jeszcze raz</button><button type="button" class="wyj" data-w="zmien" id="wyZm">Zmień pytania</button><button type="button" class="wyj" data-w="wyjdz">Wyjdź</button></div></div></section>`);
+const R=Q('#wys'),C=Q('#wyC'),X=C.getContext('2d'),okno=id=>D.querySelectorAll('#wys .wys').forEach(e=>e.classList.toggle('on','#'+e.id===id)),okna=()=>Przerwa.on||!!Q('#wys .wys.on');
 /* ---------- grafika ---------- */
 const O={};function obr(n,src){if(!O[n]){O[n]=new Image();O[n].src=src||IMG+n+'.webp'}return O[n]}const jest=i=>i&&i.complete&&i.naturalWidth>0;
 function wczytaj(){for(const n of['kloda','meta'])obr(n);obr('plot','img/kroliki/plot.webp');for(const i of[1,2,3])obr('ch'+i,`img/wieza/chmura${i}.webp`);for(const n of['kwiaty','grzyby','pien'])obr('o_'+n,`img/labirynt/o_${n}.webp`)}
@@ -177,7 +176,7 @@ function nastPyt(){const b=G.m.B[G.ja],p=G.m.pytanie(b.n,G.ja);G.pyt={n:b.n,p,od
 function stuk(i){if(!G||G.stan!=='bieg'||!G.pyt||G.pyt.wyb!=null||okna())return;const t=teraz(),e=G.m.odpowiedz(G.ja,G.pyt.n,i,Math.round(t));if(!e)return;G.pyt.wyb=i;if(G.net)wyslij({t:'wys:odp',n:e.n,i,d:e.t});milcz();kafelki();zdarz(e)}
 let kiedyP=0;function pasek(n,sila){if(!sila&&n-kiedyP<110)return;kiedyP=n;const t=teraz(),k=G.m.kolejnosc(t),i=k.indexOf(G.ja),M=Q('#wyM');if(+M.dataset.m!==i+1){M.dataset.m=i+1;M.firstChild.textContent=i+1;M.classList.remove('w');void M.offsetWidth;M.classList.add('w')}
   for(const id of k){const e=G.v[id].el;if(e)e.style.left=ogr(S.gdzie(G.m.B[id],t)/G.m.L*100,0,100)+'%'}}
-function petla(t0){raf=requestAnimationFrame(petla);const dt=Math.min(.05,(t0-ost)/1000||0);ost=t0;if(!G||!U)return;const n=perf();if(!G.net&&!Q('#wyQ').classList.contains('on')&&G.stan!=='wynik')G.t+=dt*1000;const t=teraz();
+function petla(t0){raf=requestAnimationFrame(petla);const dt=Math.min(.05,(t0-ost)/1000||0);ost=t0;if(!G||!U)return;const n=perf();if(!G.net&&!Przerwa.on&&G.stan!=='wynik')G.t+=dt*1000;const t=teraz();
   if(G.stan==='odlicz'){const s=Math.ceil(-t/1000);if(s!==G.licz){G.licz=s;const e=Q('#wyN');if(s>0&&s<4){e.textContent=s;dz('pik')}else e.textContent=s<=0?'Start!':'';e.classList.remove('w');void e.offsetWidth;e.classList.add('w')}if(t>=0){G.stan='bieg';dz('start');wibr(60);setTimeout(()=>{Q('#wyN').textContent=''},850)}}
   for(const e of G.m.tik(t))zdarz(e);
   if(G.stan==='bieg'){const b=G.m.B[G.ja];if(t>350&&(!G.pyt||G.pyt.wyb!=null&&t>=b.wolny))nastPyt();else if(G.pyt&&G.pyt.wyb==null&&G.pyt.ile<2&&t-G.pyt.od>9500&&!mowa&&!okna()){G.pyt.od=t;G.pyt.ile++;mow(G.pyt.p.mow)}}
@@ -234,7 +233,7 @@ function link(){const u=adres(),ok=()=>{Q('#wyLi').textContent='Link skopiowany 
 /* ---------- okna i przyciski ---------- */
 function tematy(g,w,t,blok_){R.querySelectorAll(`[data-wiek][data-g=${g}]`).forEach(b=>{b.classList.toggle('on',b.dataset.wiek===w);b.disabled=!!blok_});Q(`.wyte[data-g=${g}]`).innerHTML=['mix',...P.WIEK[w].t].map(k=>`<button type="button" data-temat="${k}" class="${k===t?'on':''}"${blok_?' disabled':''}>${TIK[k]}<span>${k==='mix'?'Wszystko':P.TEMAT[k]}</span></button>`).join('')}
 const mojZw=()=>Q('#wyW .wyzw').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.zw===zw));
-function przerwa(){Q('#wyDz').checked=!cicho();milcz();okno('#wyQ')}
+function przerwa(){if(!G)return;milcz();Przerwa.otworz({net:G.net,nowa:G.net?null:graj,wyjdz:zamknij,dalej:()=>{if(G&&G.pyt&&G.pyt.wyb==null)mow(G.pyt.p.mow)}})}
 Q('#wyO').addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(b&&!b.disabled){e.preventDefault();stuk(+b.dataset.i)}});Q('#wyO').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail===0)stuk(+b.dataset.i)}); // detail 0: klawiatura
 R.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
   if(d.zw){dz('klik');if(d.gdzie==='pokoj')wyslij({t:'wys:zw',zw:d.zw});else{zw=d.zw;lsSet('wypatrz.wys.zw',zw);mojZw()}return}
@@ -242,9 +241,9 @@ R.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;c
   switch(d.w){
     case 'zamknij':zamknij();break;case 'menu':milcz();mojZw();okno('#wyW');break;case 'graj':graj();break;case 'zasady':mow(['zasady'],true);break;case 'powtorz':if(G&&G.pyt&&G.pyt.wyb==null){G.pyt.od=teraz();mow(G.pyt.p.mow,true)}break;
     case 'online':if(mName())pokojOkno('');else openProf(()=>pokojOkno(''));break;case 'nowy':wPokoju('');break;case 'link':link();break;case 'start':wyslij({t:'wys:start'});break;
-    case 'dalej':if(N.on)wyslij({t:'wys:start'});else graj();break;case 'zmien':if(N.on)wyslij({t:'wys:lobby'});else{G=null;mojZw();okno('#wyW')}break;case 'wroc':okno('');if(G&&G.pyt&&G.pyt.wyb==null)mow(G.pyt.p.mow);break;
+    case 'dalej':if(N.on)wyslij({t:'wys:start'});else graj();break;case 'zmien':if(N.on)wyslij({t:'wys:lobby'});else{G=null;mojZw();okno('#wyW')}break;
     case 'wyjdz':{const on=N.on;rozlacz();G=null;R.classList.remove('gra','pyta','meta');czuwaj(false);mojZw();okno(on?'#wyK':'#wyW');Q('#wyE').textContent='';break}}});
-Q('#wyS').onclick=przerwa;Q('#wyDz').onchange=e=>{try{if(muted===e.target.checked)$('#mSnd').click()}catch(_){}if(!e.target.checked)milcz()};
+Przerwa.guzik(Q('#wyS'),przerwa);
 Q('#wyK .woj').addEventListener('submit',e=>{e.preventDefault();const k=Q('#wyKo').value.trim().toUpperCase();if(k.length===4)wPokoju(k)});
 Q('#wyKo').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');Q('#wyK .woj button').disabled=e.target.value.length!==4});
 C.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});R.addEventListener('contextmenu',e=>e.preventDefault());

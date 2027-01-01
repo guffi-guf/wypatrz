@@ -8,9 +8,8 @@ document.querySelector('#wiStart .kar').insertAdjacentHTML('beforeend','<button 
 document.querySelector('#wie').insertAdjacentHTML('beforeend',`<div id="woT"></div><div id="woG"></div><div id="woC" role="status"></div>
 <div class="wio" id="woW"><div class="kar"><button type="button" class="wiz" data-w="x" aria-label="Zamknij">×</button><h2>Wieża online</h2><p>Budujecie w tym samym czasie. Kto zbuduje najwyższą wieżę?</p><button type="button" class="wig" data-w="nowy">Załóż pokój</button><p class="wolub">albo dołącz do znajomych</p><form class="woj"><input id="woK" maxlength="4" placeholder="KOD" aria-label="Kod pokoju" autocomplete="off" autocapitalize="characters" spellcheck="false"><button disabled>Dołącz</button></form><p class="woe" id="woE" role="alert"></p></div></div>
 <div class="wio" id="woP"><div class="kar"><button type="button" class="wiz" data-w="wyjdz" aria-label="Wyjdź z pokoju">×</button><p class="wok">Kod pokoju</p><div id="woKod"></div><button type="button" class="wij" data-w="link" id="woL">Wyślij link</button><div id="woPl"></div><div id="woCz"></div><p id="woM"></p><button type="button" class="wig" data-w="start" id="woS">Start</button></div></div>
-<div class="wio" id="woR"><div class="kar"><h2></h2><div id="woRk"></div><p id="woPk"></p><button type="button" class="wig" data-w="pokoj">Jeszcze raz</button><button type="button" class="wij" data-w="wyjdz">Wyjdź</button></div></div>
-<div class="wio" id="woQ"><div class="kar"><h2>Wyjść z gry?</h2><p>Inni budują dalej, a Twoja wieża przepadnie.</p><button type="button" class="wig" data-w="zostan">Buduję dalej</button><button type="button" class="wij" data-w="wyjdz">Wyjdź</button></div></div>`);
-const wo=s=>document.querySelector(s),wokna=id=>['#wiStart','#wiKon','#woW','#woP','#woR','#woQ'].forEach(s=>wo(s).classList.toggle('on',s===id));
+<div class="wio" id="woR"><div class="kar"><h2></h2><div id="woRk"></div><p id="woPk"></p><button type="button" class="wig" data-w="pokoj">Jeszcze raz</button><button type="button" class="wij" data-w="wyjdz">Wyjdź</button></div></div>`);
+const wo=s=>document.querySelector(s),wokna=id=>['#wiStart','#wiKon','#woW','#woP','#woR'].forEach(s=>wo(s).classList.toggle('on',s===id));
 const wsend=o=>{try{if(WO.ws&&WO.ws.readyState===1)WO.ws.send(JSON.stringify(o))}catch(e){}};
 const wpi=n=>n+(n===1?' piętro':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?' piętra':' pięter');
 
@@ -91,12 +90,12 @@ wo('#wie').addEventListener('click',e=>{
   switch(b.dataset.w){
     case 'x':wokna('#wiStart');break;case 'nowy':woGraj('');break;case 'link':woLink();break;case 'start':wsend({t:'wie:start'});break;
     case 'pokoj':if(WO.room){WO.ph='lobby';if(WO.room.state==='lobby'){wokna('#woP');woPokoj()}}else wokna('#woW');break;
-    case 'zostan':wokna('');break;case 'wyjdz':woZamknij();wokna('');Wieza.otworz();break;
+    case 'wyjdz':woZamknij();wokna('');Wieza.otworz();break;
   }
 });
 wo('.woj').addEventListener('submit',e=>{e.preventDefault();const k=wo('#woK').value.trim().toUpperCase();if(k.length===4)woGraj(k)});
 wo('#woK').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z]/g,'');wo('.woj button').disabled=e.target.value.length!==4});
 wo('#wiOnl').onclick=()=>woOtworz('');
-Wieza.naWysokosc=h=>wsend({t:'wie:h',h});Wieza.naWiatr=()=>wsend({t:'wie:wiatr'});Wieza.wyjscieNet=()=>wokna('#woQ');
+Wieza.naWysokosc=h=>wsend({t:'wie:h',h});Wieza.naWiatr=()=>wsend({t:'wie:wiatr'});Wieza.wyjscieNet=()=>{woZamknij();wokna('');Wieza.zamknij()};
 document.addEventListener('wiek',e=>wsend(e.detail));
 if(window.__wie){mapa(true);woOtworz(window.__wie)} // link z zaproszeniem
