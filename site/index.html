@@ -500,6 +500,7 @@ button{font-family:inherit;color:inherit;cursor:pointer}
 <link rel="stylesheet" href="polacz.css">
 <link rel="stylesheet" href="stworek.css">
 <link rel="stylesheet" href="skarb.css">
+<link rel="stylesheet" href="lina.css">
 <link rel="stylesheet" href="przerwa.css">
 <link rel="stylesheet" href="mapa.css">
 <link rel="stylesheet" href="konto.css">
@@ -1351,7 +1352,7 @@ $('#bHint').addEventListener('click',()=>{});
 $('#go').onclick=startGame;
 
 /* ---------- konto i osiągnięcia ---------- */
-const STAT0=()=>({found:0,games:0,flawless:0,timedOk:0,timedFast:0,flashPerfect:0,fivePerfect:0,onlineRounds:0,onlineWins:0,onlineGames:0,quizPts:0,pairs:0,kalPts:0,puzPts:0,wiePts:0,traPts:0,kroPts:0,mozPts:0,misPts:0,bomPts:0,labPts:0,wysPts:0,lawPts:0,lacPts:0,stwPts:0,skaPts:0,maps:{},modes:{}});
+const STAT0=()=>({found:0,games:0,flawless:0,timedOk:0,timedFast:0,flashPerfect:0,fivePerfect:0,onlineRounds:0,onlineWins:0,onlineGames:0,quizPts:0,pairs:0,kalPts:0,puzPts:0,wiePts:0,traPts:0,kroPts:0,mozPts:0,misPts:0,bomPts:0,labPts:0,wysPts:0,lawPts:0,lacPts:0,stwPts:0,skaPts:0,linPts:0,maps:{},modes:{}});
 let STATS=Object.assign(STAT0(),lsGet('wypatrz.stats',{}));STATS.maps=STATS.maps||{};STATS.modes=STATS.modes||{};
 let ACH=lsGet('wypatrz.ach',{}),ACC=lsGet('wypatrz.acc',null);
 const nm=s=>Object.keys(s.maps).length;
@@ -1415,7 +1416,7 @@ async function logout(){
 $('#ava').onclick=()=>openAcc();
 if(ACC){lockName();apiCall('me',undefined,ACC.token).then(j=>{adopt(j.data);checkAch();scheduleSync()}).catch(e=>{if(e.status===401)dropSession()})}else lockName();
 
-try{const q=new URLSearchParams(location.search).get('room');if(q&&/^[A-Za-z]{4}$/.test(q)){if(new URLSearchParams(location.search).get('g')==='pary'){openPw(q.toUpperCase())}else if(new URLSearchParams(location.search).get('g')==='quiz'){window.__quiz=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='kal'){window.__kal=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='wie'){window.__wie=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='tra'){window.__tra=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='kro'){window.__kro=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='moz'){window.__moz=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='mis'){window.__mis=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='bal'){window.__bal=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='bom'){window.__bom=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='lab'){window.__lab=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='wys'){window.__wys=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='law'){window.__law=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='stw'){window.__stw=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='ska'){window.__ska=q.toUpperCase()}else{ST.mode='online';RC.value=q.toUpperCase()}}else if(new URLSearchParams(location.search).get('g')==='moz')window.__moz='';else if(new URLSearchParams(location.search).get('g')==='mis')window.__mis='';else if(new URLSearchParams(location.search).get('g')==='bal')window.__bal='';else if(new URLSearchParams(location.search).get('g')==='bom')window.__bom='';else if(new URLSearchParams(location.search).get('g')==='lab')window.__lab='';else if(new URLSearchParams(location.search).get('g')==='wys')window.__wys='';else if(new URLSearchParams(location.search).get('g')==='law')window.__law='';else if(new URLSearchParams(location.search).get('g')==='stw')window.__stw='';else if(new URLSearchParams(location.search).get('g')==='ska')window.__ska=''}catch(e){}
+try{const q=new URLSearchParams(location.search).get('room');if(q&&/^[A-Za-z]{4}$/.test(q)){if(new URLSearchParams(location.search).get('g')==='pary'){openPw(q.toUpperCase())}else if(new URLSearchParams(location.search).get('g')==='quiz'){window.__quiz=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='kal'){window.__kal=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='wie'){window.__wie=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='tra'){window.__tra=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='kro'){window.__kro=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='moz'){window.__moz=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='mis'){window.__mis=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='bal'){window.__bal=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='bom'){window.__bom=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='lab'){window.__lab=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='wys'){window.__wys=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='law'){window.__law=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='stw'){window.__stw=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='ska'){window.__ska=q.toUpperCase()}else if(new URLSearchParams(location.search).get('g')==='lin'){window.__lin=q.toUpperCase()}else{ST.mode='online';RC.value=q.toUpperCase()}}else if(new URLSearchParams(location.search).get('g')==='moz')window.__moz='';else if(new URLSearchParams(location.search).get('g')==='mis')window.__mis='';else if(new URLSearchParams(location.search).get('g')==='bal')window.__bal='';else if(new URLSearchParams(location.search).get('g')==='bom')window.__bom='';else if(new URLSearchParams(location.search).get('g')==='lab')window.__lab='';else if(new URLSearchParams(location.search).get('g')==='wys')window.__wys='';else if(new URLSearchParams(location.search).get('g')==='law')window.__law='';else if(new URLSearchParams(location.search).get('g')==='stw')window.__stw='';else if(new URLSearchParams(location.search).get('g')==='ska')window.__ska='';else if(new URLSearchParams(location.search).get('g')==='lin')window.__lin=''}catch(e){}
 buildMenu();showBest();syncAva();
 window.__dbg={get G(){return G},ST,OPT,V}; // pomoc przy testowaniu
 </script>
@@ -1691,5 +1692,7 @@ if(window.__quiz)qOpen('on',window.__quiz);
 <script src="stworek.js"></script>
 <script src="skarb-silnik.js"></script>
 <script src="skarb.js"></script>
+<script src="lina-silnik.js"></script>
+<script src="lina.js"></script>
 </body>
 </html>
