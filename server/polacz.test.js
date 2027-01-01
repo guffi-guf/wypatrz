@@ -16,4 +16,4 @@ test('mieszanka: sześć różnych rodzajów, a najpierw te, których dawno nie 
 test('są wszystkie obrazki, cienie i nagrania',()=>{
   const g=new Set(),o=new Set(),c=new Set(),K=x=>{if(x.g)g.add(x.g);for(const k of[x.obr,x.z,x.pol])if(k)o.add(k);if(x.cien)c.add(x.cien)};
   for(const w of Object.keys(P.ILEK))for(const[k,R]of Object.entries(P.ROD)){g.add('i_'+k);if(R.poz.includes(w))for(let z=1;z<500;z++)for(const[a,b,n]of P.plansza(k,w,w==='maly'?4:5,z*31).pary){K(a);K(b);n.forEach(q=>g.add(q))}}
-  for(const k of o)assert.ok(fs.existsSync(S+`img/kal/${P.k3(k)}.webp`),'obrazek '+k);for(const k of c)assert.ok(fs.existsSync(S+`img/polacz/c${P.k3(k)}.webp`),'cień '+k);for(const k of g)assert.ok(fs.existsSync(S+`audio/polacz/${P.plik(k)}.mp3`),'nagranie '+k)});
+  for(const k of o)assert.ok(fs.existsSync(S+`img/polacz/k${P.k3(k)}.webp`),'obrazek '+k);for(const k of c)assert.ok(fs.existsSync(S+`img/polacz/c${P.k3(k)}.webp`),'cień '+k);for(const k of g)assert.ok(fs.existsSync(S+`audio/polacz/${P.plik(k)}.mp3`),'nagranie '+k)});

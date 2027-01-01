@@ -4,7 +4,7 @@
    (można też dotknąć jednego, a potem drugiego).
    Rodzaje par i losowanie są w polacz-pary.js (LaczPary). Gra to sześć plansz, za każdą do trzech gwiazdek. Otwieranie: Lacz.otworz(). */
 window.Lacz=(()=>{
-const D=document,Q=s=>D.querySelector(s),P=window.LaczPary,IMG='img/',TAU=6.2832;
+const D=document,Q=s=>D.querySelector(s),P=window.LaczPary,KL=window.LaczKlocki,IMG='img/',TAU=6.2832;
 const KOLO=['#ff4d5e','#ffb020','#21b35a','#2b8bff','#a95cf5','#ff6fb8'],KOLK=['#ff5a6a','#2b8bff','#ffb020','#21b35a','#a95cf5','#ff6fb8'];
 const WIEK={maly:'3–5 lat',sredni:'6–7 lat',duzy:'8+ lat'};
 const zap=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},odcz=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}};
@@ -17,21 +17,22 @@ function obrys(w,h,s,szer){
   const W=szer?h:w,H=szer?w:h,z=Math.min(w,h)*.30,r=Math.min(w,h)*.15,c=H/2,a=z*.19,R=z*.40,n=z*.10,f=z*.13,o=x=>Math.round(x*10)/10,m=(x,y)=>szer?`${o(y)} ${o(x)}`:`${o(x)} ${o(y)}`,luk=(R,d,k,x,y)=>`A${o(R)} ${o(R)} 0 ${d} ${szer?1-k:k} ${m(x,y)}`;
   const d=s?`M${m(r,0)}L${m(W-r,0)}${luk(r,0,1,W,r)}L${m(W,H-r)}${luk(r,0,1,W-r,H)}L${m(r,H)}${luk(r,0,1,0,H-r)}L${m(0,c+a+f)}Q${m(0,c+a)} ${m(n,c+a)}${luk(R,1,0,n,c-a)}Q${m(0,c-a)} ${m(0,c-a-f)}L${m(0,r)}${luk(r,0,1,r,0)}Z`
     :`M${m(r,0)}L${m(W-r,0)}${luk(r,0,1,W,r)}L${m(W,c-a-f)}Q${m(W,c-a)} ${m(W+n,c-a)}${luk(R,1,1,W+n,c+a)}Q${m(W,c+a)} ${m(W,c+a+f)}L${m(W,H-r)}${luk(r,0,1,W-r,H)}L${m(r,H)}${luk(r,0,1,0,H-r)}L${m(0,r)}${luk(r,0,1,r,0)}Z`;
-  return{d,wyp:n+Math.sqrt(R*R-a*a)+R}}
+  const do_=Math.sqrt(R*R-a*a);return{d,wyp:n+do_+R,R,sx:W+n+do_,sy:c}} // sx, sy – środek wypustki
 let nrk=0;function kawalek(c,s,w,h,szer,j){ // rysunek kawałka i jego treść
-  const{d,wyp}=obrys(w,h,s,szer),gl=Math.max(3,Math.min(w,h)*.035),id='lcq'+(++nrk);let sr='';
-  if(c.pol){const Q=szer?Math.min(w-8,2*(h-6)):Math.min(h-8,2*(w-6)),x=szer?(w-Q)/2:s?-Q/2:w-Q/2,y=szer?(s?-Q/2:h-Q/2):(h-Q)/2;sr=`<clipPath id="${id}"><path d="${d}"/></clipPath><image href="${kal(c.pol)}" x="${x}" y="${y}" width="${Q}" height="${Q}" clip-path="url(#${id})"/>`}
-  const b=Math.min(w,h)*.07+3,wc=s?wyp*.66:0,lx=b+(szer?0:wc),ly=b+(szer?wc:0),bw=w-lx-b,bh=h-ly-b;
-  return`<span class="wn" style="--w:${bw.toFixed(1)}px;--h:${bh.toFixed(1)}px"><svg class="kw" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><path class="gr" d="${d}" transform="translate(0 ${gl.toFixed(1)})"/><path class="tl" d="${d}"/>${sr}<path class="ob" d="${d}"/></svg>${c.pol?'':`<span class="tr" style="left:${lx.toFixed(1)}px;top:${ly.toFixed(1)}px;width:${bw.toFixed(1)}px;height:${bh.toFixed(1)}px">${tresc(c,j)}</span>`}</span>`}
+  const g=obrys(w,h,s,szer),{d,wyp}=g,m=Math.min(w,h),id='lcq'+(++nrk),cale=!!c.pol,pl=k=>`<canvas class="kl${k}" data-k="${KL.opisz({w,h,s,szer,cale,g,d})}" data-n="${j}"></canvas>`;let sr='';
+  if(cale){const Q=szer?Math.min(w-8,2*(h-6)):Math.min(h-8,2*(w-6)),x=szer?(w-Q)/2:s?-Q/2:w-Q/2,y=szer?(s?-Q/2:h-Q/2):(h-Q)/2;sr=`<clipPath id="${id}"><path d="${d}"/></clipPath><image href="${kal(c.pol)}" x="${x}" y="${y}" width="${Q}" height="${Q}" clip-path="url(#${id})"/>`}
+  const b=m*.085+3,wc=s?wyp*(szer?.7:.88):0,lx=b+(szer?0:wc),ly=b+(szer?wc:0),bw=w-lx-b,bh=h-ly-b,ob=(k,t)=>`<svg class="kw ${k}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${t}</svg>`;
+  return`<span class="wn" style="--w:${bw.toFixed(1)}px;--h:${bh.toFixed(1)}px">${ob('pod1',`<path class="ob" d="${d}"/>`)}${pl('')}${cale?ob('',sr)+pl(' gora'):`<span class="tr" style="left:${lx.toFixed(1)}px;top:${ly.toFixed(1)}px;width:${bw.toFixed(1)}px;height:${bh.toFixed(1)}px">${tresc(c,j,bw,bh)}</span>`}</span>`}
 /* ---------- treść ---------- */
-const kal=k=>`${IMG}kal/${P.k3(k)}.webp`,esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const kal=k=>`${IMG}polacz/k${P.k3(k)}.webp`, // obrazki z Kalamburów wycięte z tła i zrobione na drewniane figurki
+ esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const KSZT={kolo:'<circle cx="50" cy="50" r="40"/>',kwadrat:'<rect x="13" y="13" width="74" height="74" rx="5"/>',trojkat:'<path d="M50 12L91 86H9z"/>',serce:'<path d="M50 88C18 64 8 48 8 32 8 18 18 9 29 9c9 0 17 5 21 13C54 14 62 9 71 9c11 0 21 9 21 23 0 16-10 32-42 56z"/>',gwiazda:'<path d="M50 7l13 28 30 4-22 21 6 31-27-15-27 15 6-31L7 39l30-4z"/>',prostokat:'<rect x="26" y="7" width="48" height="86" rx="5"/>'};
 const ksz=(f,k)=>`<svg class="ks" viewBox="0 0 100 100" fill="${k}" stroke="#0b1a4a" stroke-width="5" stroke-linejoin="round">${KSZT[f]}</svg>`;
 function zegar([h,m]){let t='';for(let i=1;i<=12;i++){const a=i*TAU/12,x=50+Math.sin(a)*34,y=50-Math.cos(a)*34;t+=`<text x="${x.toFixed(1)}" y="${(y+4.3).toFixed(1)}">${i}</text>`}const w=(a,r,g,k)=>`<path d="M50 50L${(50+Math.sin(a)*r).toFixed(1)} ${(50-Math.cos(a)*r).toFixed(1)}" stroke="${k}" stroke-width="${g}" stroke-linecap="round"/>`;return`<svg class="ks ze" viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="#fff" stroke="#0b1a4a" stroke-width="5"/>${t}${w((h%12+m/60)*TAU/12,17,6,'#e23b36')}${w(m/60*TAU,27,4,'#1f6fe6')}<circle cx="50" cy="50" r="4.500" fill="#0b1a4a"/></svg>`}
 const plama=k=>`<svg class="ks" viewBox="0 0 100 100"><path d="M50 9c15-4 30 3 34 16 3 9 11 15 9 28-2 12-10 15-16 24-7 11-19 16-32 12-10-3-18-3-26-12C9 67 6 57 9 45c2-10 9-14 15-22 7-9 15-11 26-14z" fill="${k}" stroke="#0b1a4a" stroke-width="5" stroke-linejoin="round"/><path d="M28 36c4-7 9-11 16-13" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".55"/></svg>`;
-function tresc(c,j){ // j – numer na planszy, tylko do koloru kształtu
+function tresc(c,j,w,h){ // j – numer na planszy, tylko do koloru kształtu; w, h – miejsce na desce
   const pod=c.p?`<span class="pod" style="--l:${c.p.length}">${c.l?`<b>${esc(c.p[0].toUpperCase())}</b>${esc(c.p.slice(1))}`:esc(c.p)}</span>`:'',o=(s,a)=>`<img src="${s}" alt="" draggable="false"${a||''}>`;
-  if(c.txt!=null){const t=String(c.txt),l=t.length;return`<span class="txt${c.ma?' sl':''}" style="--l:${l}">${esc(t)}</span>`}
+  if(c.txt!=null){const t=String(c.txt),l=t.length;return`<canvas class="nap" data-t="${esc(t)}" data-f="${(c.ma?Math.min(h*.5,w*1.5/l,64):Math.min(h*.84,w*1.42/l,104)).toFixed(1)}"></canvas>`}
   if(c.ile){const k=c.ile,kol=k<2?1:k<5?2:3;return`<span class="ile" style="--k:${kol};--r:${Math.ceil(k/kol)}">${o(kal(c.z)).repeat(k)}</span>`}
   if(c.plama)return plama(c.plama)+pod;if(c.ksz)return ksz(c.ksz,KOLK[j%6]);if(c.zeg)return zegar(c.zeg);
   if(c.cien)return o(`${IMG}polacz/c${P.k3(c.cien)}.webp`);return o(kal(c.obr))+pod}
@@ -75,11 +76,13 @@ function plansza(){
   mow(['i_'+p.rodzaj]);for(const[a,b,g]of p.pary){if(a.g)nag(a.g);if(b.g)nag(b.g);g.forEach(nag)}if(G.nr+1<G.pl.length)nag('i_'+G.pl[G.nr+1].rodzaj);if(!odcz('wypatrz.lacz.umie',false))setTimeout(pokaz,1000)}
 /* ---------- układ: w pionie dwie kolumny i łączenie na boki, w poziomie dwa rzędy i łączenie z góry na dół ---------- */
 function uklad(){
-  vw=R.clientWidth;vh=R.clientHeight;if(!vw)return;dpr=Math.min(2,window.devicePixelRatio||1);C.width=vw*dpr;C.height=vh*dpr;const szer=vw>vh*1.1;R.classList.toggle('szer',szer);if(!S)return;
-  const g=Q('#lcI').getBoundingClientRect().bottom-R.getBoundingClientRect().top+(szer?6:10),n=S.n,od=szer?12:Math.max(9,Math.min(18,vh*.016)),H=vh-g-14;let w,h,x0,y0,k=0;
+  vw=R.clientWidth;vh=R.clientHeight;if(!vw)return;dpr=Math.min(2,window.devicePixelRatio||1);KL.skala(window.devicePixelRatio||1);C.width=vw*dpr;C.height=vh*dpr;const szer=vw>vh*1.1;R.classList.toggle('szer',szer);if(!S)return;
+  const g=Q('#lcI').getBoundingClientRect().bottom-R.getBoundingClientRect().top+(szer?6:10),n=S.n,od=szer?12:Math.max(14,Math.min(26,vh*.022)),H=vh-g-16;let w,h,x0,y0,k=0;
   if(szer){h=Math.min((H-26)/2.25,230);w=Math.min((Math.min(vw-28,1180)-od*(n-1))/n,h*1.3);h=Math.min(h,w*1.1);x0=(vw-(w*n+od*(n-1)))/2;y0=g+Math.max(0,(H-h*2.9)/2)}
   else{k=Math.min(vw,640);w=k*.405;h=Math.min((H-od*(n-1))/n,w*1.03,225);w=Math.min(w,h*1.5);x0=(vw-k)/2+Math.max(10,(k-w*2.52)/2);y0=g+(H-(h*n+od*(n-1)))*.4}
-  S.uk={w,h,szer,x0,y0,od,y1:szer?Math.min(vh-14-h,y0+h*1.9):0};K.querySelectorAll('.lck').forEach(e=>{const i=+e.dataset.i,s=+e.dataset.s;e.style.width=w+'px';e.style.height=h+'px';e.innerHTML=kawalek(S.p.pary[i][s],s,w,h,szer,i)});K.classList.add('bez');ustaw();void K.offsetWidth;K.classList.remove('bez')}
+  S.uk={w,h,szer,x0,y0,od,y1:szer?Math.min(vh-14-h,y0+h*1.9):0};K.querySelectorAll('.lck').forEach(e=>{const i=+e.dataset.i,s=+e.dataset.s;e.style.width=w+'px';e.style.height=h+'px';e.innerHTML=kawalek(S.p.pary[i][s],s,w,h,szer,i)});
+  const q=S,kol=[...K.querySelectorAll('.lck')].sort((a,b)=>S.rz[+a.dataset.s][+a.dataset.i]-S.rz[+b.dataset.s][+b.dataset.i]),krok=()=>{const e=kol.shift();if(S!==q||!e)return;KL.maluj(e,S.ok[+e.dataset.i]?'ziel':'');setTimeout(krok)};krok(); // po jednym, żeby słabszy telefon się nie zaciął
+  K.classList.add('bez');ustaw();void K.offsetWidth;K.classList.remove('bez')}
 function poz(i,s){const{w,h,szer,x0,y0,od,y1}=S.uk,r=S.rz[s][i];if(szer){const x=x0+r*(w+od),sr=(y0+y1+h)/2;return[x,S.ok[i]?(s?sr:sr-h):s?y1:y0]}const y=y0+r*(h+od);return[S.ok[i]?(s?vw/2:vw/2-w):s?vw-x0-w:x0,y]}
 function ustaw(){K.querySelectorAll('.lck').forEach(e=>{if(W&&W.e===e)return;const[x,y]=e.xy=poz(+e.dataset.i,+e.dataset.s);e.style.transform=`translate(${x}px,${y}px)`})}
 const karta=(i,s)=>K.querySelector(`.lck[data-i="${i}"][data-s="${s}"]`);
@@ -103,7 +106,7 @@ function dotkniety(){S.t=0;if(!S.rusz){S.rusz=true;Q('#lcR').classList.remove('o
 function sprawdz(a,b){ // a – kawałek z palca, b – ten, do którego trafił
   const i=+a.dataset.i,k=+b.dataset.i,s=+a.dataset.s,L=s?b:a,Pp=s?a:b;
   if(i===k){const r=S.rz[1-s][i],j=S.rz[s].indexOf(r);S.rz[s][j]=S.rz[s][i];S.rz[s][i]=r;S.ok[i]=1;S.ile++;ustaw(); // kawałek, który leżał obok, zamienia się miejscami, więc para ma cały rząd dla siebie
-    for(const e of[L,Pp])e.classList.remove('pod2','zle');setTimeout(()=>{for(const e of[L,Pp])e.classList.add('ok')},150);const q=S;setTimeout(()=>{if(S!==q)return;const[x,y]=styk(L,L.xy);iskry(x,y,16,null);dz('para',S.ile-1);if(navigator.vibrate&&!cicho())try{navigator.vibrate(15)}catch(e){}},170);zap('wypatrz.lacz.umie',true);
+    for(const e of[L,Pp])e.classList.remove('pod2','zle');setTimeout(()=>{for(const e of[L,Pp]){e.classList.add('ok');KL.maluj(e,'ziel')}},150);const q=S;setTimeout(()=>{if(S!==q)return;const[x,y]=styk(L,L.xy);iskry(x,y,16,null);dz('para',S.ile-1);if(navigator.vibrate&&!cicho())try{navigator.vibrate(15)}catch(e){}},170);zap('wypatrz.lacz.umie',true);
     const zd=S.p.pary[i][3];if(zd)Q('#lcI p').textContent=zd;const kon=S.ile===S.n;if(kon)S.stop=true;let m=false;const dalej=()=>{if(m||S!==q)return;m=true;if(kon)setTimeout(koniecPl,250)};mow(S.p.pary[i][2],dalej);if(kon)setTimeout(dalej,cicho()?700:4200);return}
   S.bl++;S.pom[+L.dataset.i]++;dz('zle');ustaw();for(const e of[a,b]){e.classList.remove('zle');void e.offsetWidth;e.classList.add('zle');setTimeout(()=>e.classList.remove('zle'),560)}mow(['zle'+(1+S.bl%3)]);
   if(S.pom[+L.dataset.i]>=2){const e=karta(+L.dataset.i,1);L.classList.add('pod2');e.classList.add('pod2');setTimeout(()=>{L.classList.remove('pod2');e.classList.remove('pod2')},2600)}} // po dwóch pomyłkach dobra para się kołysze
@@ -124,7 +127,7 @@ R.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;i
   switch(b.dataset.w){case 'graj':graj(b.dataset.rodzaj||'');break;case 'wybor':wybor();break;case 'menu':start();break;case 'zamknij':zamknij();break}});
 Q('#lcB').onclick=()=>{mow([]);start()};Q('#lcG').onclick=()=>{if(S)mow(['i_'+S.p.rodzaj])};Q('#lcI').onclick=()=>{if(S)mow(['i_'+S.p.rodzaj])};
 let ot=0;addEventListener('resize',()=>{clearTimeout(ot);ot=setTimeout(()=>{if(R.classList.contains('on'))uklad()},70)});
-function otworz(){R.classList.add('on');start();uklad();ost=performance.now();if(!raf)raf=requestAnimationFrame(petla);nag('zasady')}
+function otworz(){R.classList.add('on');start();uklad();KL.maluj(Q('#lcO'));KL.wczytaj().then(()=>{if(!R.classList.contains('on'))return;KL.maluj(Q('#lcO'));if(S)uklad()});ost=performance.now();if(!raf)raf=requestAnimationFrame(petla);nag('zasady')}
 function zamknij(){mow([]);cancelAnimationFrame(raf);raf=0;S=null;G=null;W=null;R.classList.remove('on','gra');okno('');}
 return{otworz,zamknij,graj,plansza:p=>{G={rodzaj:'',wiek,pl:[p],nr:0,gw:[]};okno('');R.classList.add('gra');plansza()},get S(){return S},get G(){return G},karta};
 })();
