@@ -119,3 +119,12 @@ Przeciąganie liny (`site/lina.js`, `site/lina.css`, `site/lina-silnik.js`, `ser
 - Nagrania: `site/audio/lina/`. Testy: `node --test server/lina.test.js`.
 
 Ranking (`openRank` w `site/mapa.js`): grę wybiera się z wysuwanej półki z miniaturami wysp. Nowa gra potrzebuje wpisu w `RTAB` i nazwy obrazka w `RMIN`.
+
+## Druga połówka (podgląd, nie ma jej na mapie)
+
+Gra w rysowanie odbicia (`site/lustro.js`, `site/lustro.css`, `site/lustro-obrazki.js`): widać pół obrazka, dziecko palcem dorysowuje drugą, a rysunek sam się koloruje i trafia do albumu (`wypatrz.lustro` w `localStorage`). Otwiera się tylko z linku `?g=lustro`.
+
+- 36 obrazków z Kalamburów w trzech poziomach. `narzedzia/lustro/polowki.py` odbija połowę, rozdziela kolor od kreski (`img/lustro/<nr>.webp` i `<nr>k.webp`) i zapisuje punkty na liniach. Nowy obrazek to nowy wpis w `L` i uruchomienie skryptu.
+- Młodszym kropki pokazują całą linię, a kreska jest lekko przyciągana (`POZ` w `lustro.js`); od 8 lat zostaje sama kratka, a co drugi obrazek rysuje się z lewej strony.
+- Gwiazdki: ile punktów linii jest narysowanych, minus kreski obok (`wynik`, `PROG`). Nie liczy się do rankingu.
+- Głos: `narzedzia/lustro/nagraj_lustro.py`, nazwy obrazków z `audio/kal`. `podglad.py KATALOG` robi samodzielną stronę do obejrzenia.
