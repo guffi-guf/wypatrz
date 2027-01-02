@@ -3,7 +3,7 @@
    Widać pół obrazka, a dziecko palcem dorysowuje odbicie. Na koniec rysunek dziecka sam się koloruje i trafia do albumu.
    Obrazki i punkty na liniach są w lustro-obrazki.js (LUSTRO), robi je narzedzia/lustro/polowki.py z obrazków Kalamburów.
    Punkty mówią, co już narysowane i gdzie brakuje; kreska młodszych dzieci jest do nich lekko przyciągana.
-   Na razie tylko z linku ?g=lustro, dopóki czeka na akceptację. Korzysta z: lsSet, lsGet, muted, mapa, Przerwa, grupaWieku. */
+   Link prosto do gry: ?g=lustro. Korzysta z: lsSet, lsGet, muted, mapa, Przerwa, grupaWieku. */
 window.Lustro=(()=>{
 const D=document,I='img/lustro/',KRESKA='#0c1130',TAU=Math.PI*2,cicho=matchMedia('(prefers-reduced-motion:reduce)'),ogr=(x,a,b)=>x<a?a:x>b?b:x,wy=t=>1-(1-t)**3;
 const WIEK={maly:'3–5 lat',sredni:'6–7 lat',duzy:'8+ lat'};
@@ -99,4 +99,4 @@ function otworz(){on=true;R.classList.add('on');wiek=lsGet('wypatrz.lustroW','')
 function zamknij(){tok++;on=false;milcz();reka(false);czuwaj(0);cancelAnimationFrame(raf);iskry=[];o=null;faza='';R.classList.remove('on','gra','wybor')}
 return{otworz,wejdz:otworz,zamknij,zacznij,get o(){return o},get u(){return u},get lewa(){return lewa},get faza(){return faza},get kr(){return kr},get wynik(){return o?wynik():null}};
 })();
-if(new URLSearchParams(location.search).get('g')==='lustro'){mapa(true);Lustro.otworz()} // na razie tylko z linku, dopóki gra czeka na akceptację
+if(new URLSearchParams(location.search).get('g')==='lustro'){mapa(true);Lustro.otworz()} // link prosto do gry
